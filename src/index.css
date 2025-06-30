@@ -1,0 +1,53 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+@import url('https://fonts.googleapis.com/css2?family=Vollkorn&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Mulish&display=swap');
+
+@font-face {
+	font-family: 'Inter';
+	font-weight: 400;
+	src: url('./assets/fonts/Inter_18pt-Regular.ttf');
+}
+@font-face {
+	font-family: 'Inter';
+	font-weight: 500;
+	src: url('./assets/fonts/Inter_18pt-Medium.ttf');
+}
+@font-face {
+	font-family: 'Inter';
+	font-weight: 600;
+	src: url('./assets/fonts/Inter_18pt-SemiBold.ttf');
+}
+@font-face {
+	font-family: 'Inter';
+	font-weight: 700;
+	src: url('./assets/fonts/Inter_18pt-Bold.ttf');
+}
+@font-face {
+	font-family: 'Inter';
+	font-weight: 900;
+	src: url('./assets/fonts/Inter_18pt-ExtraBold.ttf');
+}
+
+* {
+	margin: 0;
+	box-sizing: border-box;
+	font-family: 'Inter';
+}
+p {
+	font-family: 'Inter';
+}
+h1,
+h2,
+h3,
+a {
+	margin: 0;
+	text-decoration: none;
+}
+ul,
+li {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
