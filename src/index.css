@@ -1,0 +1,111 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+@import url('https://fonts.googleapis.com/css2?family=Vollkorn&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Mulish&display=swap');
+
+@font-face {
+	font-family: 'Inter';
+	font-weight: 400;
+	src: url('./assets/fonts/Inter_18pt-Regular.ttf');
+}
+@font-face {
+	font-family: 'Inter';
+	font-weight: 500;
+	src: url('./assets/fonts/Inter_18pt-Medium.ttf');
+}
+@font-face {
+	font-family: 'Inter';
+	font-weight: 600;
+	src: url('./assets/fonts/Inter_18pt-SemiBold.ttf');
+}
+@font-face {
+	font-family: 'Inter';
+	font-weight: 700;
+	src: url('./assets/fonts/Inter_18pt-Bold.ttf');
+}
+@font-face {
+	font-family: 'Inter';
+	font-weight: 900;
+	src: url('./assets/fonts/Inter_18pt-ExtraBold.ttf');
+}
+
+* {
+	margin: 0;
+	box-sizing: border-box;
+	font-family: 'Inter';
+}
+p {
+	font-family: 'Inter';
+}
+h1,
+h2,
+h3,
+a {
+	margin: 0;
+	text-decoration: none;
+}
+ul,
+li {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+
+.marquee {
+	overflow: hidden;
+	padding: 24px 0 0 0;
+  }
+  
+  .marquee-wrapper {
+	display: flex;
+	width: 500%;
+	gap: 53px;
+  }
+  
+  .marquee-group {
+	display: flex;
+	gap: 32px;
+	animation: scroll-x 80s linear infinite;
+  }
+  
+  /* .marquee-group img {
+	max-width: 200px;
+	width: 100%;
+  } */
+  
+  @keyframes scroll-x {
+	0% {
+	  transform: translateX(0);
+	}
+	100% {
+	  transform: translateX(calc(-100% - 80px));
+	}
+  }
+  
+  /* @media (max-width: 1200px) {
+	.marquee-group img {
+	  width: 120px;
+	}
+  } */
+  
+  @media (max-width: 768px) {
+	.marquee-wrapper {
+	  gap: 50px;
+	}
+	.marquee-group {
+	  gap: 50px;
+	}
+  
+  }
+  
+  @media (max-width: 480px) {
+	.marquee-wrapper {
+	  gap: 20px;
+	}
+	.marquee-group {
+	  gap: 20px;
+	}
+  }
+  
