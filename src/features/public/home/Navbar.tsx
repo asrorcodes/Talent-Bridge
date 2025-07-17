@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/assets/icons/Logo.png";
-import { Button } from "@/components/ui/button";
 
 const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -54,7 +53,6 @@ const Navbar: React.FC = () => {
           </button>
         </Link>
       </div>
-      <Button variant="outline">Button</Button>
     </div>
   );
 };
