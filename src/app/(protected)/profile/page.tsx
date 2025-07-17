@@ -1,7 +1,12 @@
-import React from "react";
+import { ProfilePage } from '@/features/protected'
+import React from 'react'
 
 const page = () => {
-  return <div>page</div>;
-};
+	return (
+		<>
+			<ProfilePage />
+		</>
+	)
+}
 
-export default page;
+export default page

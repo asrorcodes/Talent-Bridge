@@ -1,0 +1,27 @@
+import React from 'react'
+import { FiSearch } from 'react-icons/fi'
+import ProfileMainHeading from './ProfileMainHeading'
+
+const YourSkils = () => {
+	const inputClass =
+		'w-full rounded-xl bg-white border border-[#E2E6F5] p-4 opacity-100 outline-none font-medium text-[16px] leading-[20px] text-[#697696]'
+
+	return (
+		<div className='flex items-start justify-between gap-20'>
+			<ProfileMainHeading
+				title='Your skills'
+				description='This will help startups hone in on your strengths.'
+			/>
+			<div className='relative w-full'>
+				<FiSearch className='absolute left-4 top-1/2 transform -translate-y-1/2 text-[#99A7C4] text-2xl' />
+				<input
+					type='text'
+					placeholder='e.g. Python , React'
+					className={'pl-12 pr-4 py-4 ' + inputClass}
+				/>
+			</div>
+		</div>
+	)
+}
+
+export default YourSkils
