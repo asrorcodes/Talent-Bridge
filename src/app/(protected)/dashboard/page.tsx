@@ -1,7 +1,11 @@
-import React from "react";
+import { GeneralInfo } from "@/features/protected";
 
-const page = () => {
-  return <div>page</div>;
+const DashboardPage = () => {
+  return (
+    <>
+      <GeneralInfo />
+    </>
+  );
 };
 
-export default page;
+export default DashboardPage;
