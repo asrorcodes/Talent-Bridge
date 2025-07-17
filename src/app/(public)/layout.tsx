@@ -1,7 +1,7 @@
-import { Footer, Navbar } from '@/features/public'
 "use client"
+import { Footer, Navbar } from '@/features/public'
 
-import { Footer, Navbar } from "@/components";
+// import { Footer, Navbar } from "@/components";
 import { usePathname } from "next/navigation";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
