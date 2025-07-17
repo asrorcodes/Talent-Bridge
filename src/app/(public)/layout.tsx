@@ -1,11 +1,11 @@
-import { Footer, Navbar } from "@/components";
+import { Footer, Navbar } from '@/features/public'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <main className="px-4 py-6 ">{children}</main>
-      <Footer />
-    </div>
-  );
+	return (
+		<div className='min-h-screen bg-gray-50'>
+			<Navbar />
+			<main>{children}</main>
+			<Footer />
+		</div>
+	)
 }
