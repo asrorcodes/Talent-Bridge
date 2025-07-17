@@ -7,6 +7,11 @@ module.exports = {
 			fontFamily: {
 				sans: ['var(--font-inter)', 'sans-serif'],
 			},
+			boxShadow: {
+				'profile-shadow': '0px 0px 1px rgba(28, 41, 61, 0.08)',
+				'profile-button':
+					'0 1px 2px rgba(16, 24, 40, 0.06), 0 3px 3px rgba(16, 24, 40, 0.10)',
+			},
 			borderRadius: {
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',

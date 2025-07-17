@@ -1,6 +1,16 @@
-export {default as Navbar} from "./Navbar"
-export {default as Statistic} from "./dashboard/Statistic"
-export {default as GeneralInfo} from "./dashboard/GeneralInfo"
-export {default as SideBar} from "./dashboard/SideBar"
-export {default as CompanyCard} from "./dashboard/CompanyCard"
-export {default as ProfileCard} from "./dashboard/ProfileCard"
+export { default as Navbar } from './Navbar'
+export { default as Statistic } from './dashboard/Statistic'
+export { default as GeneralInfo } from './dashboard/GeneralInfo'
+export { default as SideBar } from './dashboard/SideBar'
+export { default as CompanyCard } from './dashboard/CompanyCard'
+export { default as ProfileCard } from './dashboard/ProfileCard'
+export { default as ProfilePage } from './profile/ProfilePage'
+export { default as ProfileMainHeading } from './profile/ProfileMainHeading'
+export { default as ProfileAbout } from './profile/ProfileAbout'
+export { default as ProfileSocial } from './profile/ProfieSocial'
+export { default as WorkExperience } from './profile/WorkExperience'
+export { default as EducationExperience } from './profile/EducationExperience '
+export { default as YourSkils } from './profile/YourSkils'
+export { default as Achievements } from './profile/Achievements'
+export { default as Identity } from './profile/Identity'
+export { default as ResumeUploadForm } from './profile/ResumeUploadForm'
