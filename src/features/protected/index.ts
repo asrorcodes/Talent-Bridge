@@ -1,0 +1,6 @@
+export {default as Navbar} from "./Navbar"
+export {default as Statistic} from "./dashboard/Statistic"
+export {default as GeneralInfo} from "./dashboard/GeneralInfo"
+export {default as SideBar} from "./dashboard/SideBar"
+export {default as CompanyCard} from "./dashboard/CompanyCard"
+export {default as ProfileCard} from "./dashboard/ProfileCard"

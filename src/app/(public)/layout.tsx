@@ -1,3 +1,4 @@
+import { Footer, Navbar } from '@/features/public'
 "use client"
 
 import { Footer, Navbar } from "@/components";
