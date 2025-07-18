@@ -1,9 +1,11 @@
-import React from 'react'
+import { DiscoverPage } from '@/features/protected'
 
-const page = () => {
-  return (
-    <div>page</div>
-  )
+const Discover = () => {
+	return (
+		<>
+			<DiscoverPage />
+		</>
+	)
 }
 
-export default page
+export default Discover
