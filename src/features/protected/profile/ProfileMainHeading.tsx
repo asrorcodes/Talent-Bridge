@@ -1,6 +1,14 @@
 import React from 'react'
 
-const ProfileMainHeading = ({ title, description }) => {
+interface ProfileMainHeadingProps {
+	title: string
+	description: string
+}
+
+const ProfileMainHeading: React.FC<ProfileMainHeadingProps> = ({
+	title,
+	description,
+}) => {
 	return (
 		<div className='w-[400px]'>
 			<h3 className='font-semibold text-[18px] leading-none tracking-normal text-[#282F3D]'>
