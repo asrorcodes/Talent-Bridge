@@ -1,7 +1,7 @@
 import { ProfilePage } from '@/features/protected'
 import React from 'react'
 
-const page = () => {
+const Profile = () => {
 	return (
 		<>
 			<ProfilePage />
@@ -9,4 +9,4 @@ const page = () => {
 	)
 }
 
-export default page
+export default Profile
