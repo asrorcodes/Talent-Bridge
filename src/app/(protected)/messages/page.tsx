@@ -1,7 +1,12 @@
-import React from "react";
+import { MessagesPage } from '@/features/protected'
+import React from 'react'
 
-const page = () => {
-  return <div>page</div>;
-};
+const Messages = () => {
+	return (
+		<>
+			<MessagesPage />
+		</>
+	)
+}
 
-export default page;
+export default Messages
