@@ -1,9 +1,11 @@
-import React from 'react'
+import { AssessmentsPage } from '@/features/protected'
 
-const page = () => {
-  return (
-    <div>page</div>
-  )
+const Assessments = () => {
+	return (
+		<>
+			<AssessmentsPage />
+		</>
+	)
 }
 
-export default page
+export default Assessments
