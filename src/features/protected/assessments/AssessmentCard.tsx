@@ -79,7 +79,9 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 						width={50}
 						height={50}
 						className='rounded'
+						style={{ height: 'auto' }}
 					/>
+
 					<div>
 						<h2 className='text-lg font-semibold text-gray-900'>{position}</h2>
 						<div className='flex items-center gap-1 mt-1'>
