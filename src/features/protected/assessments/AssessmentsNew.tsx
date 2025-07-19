@@ -1,6 +1,8 @@
-import React from 'react'
+'use client'
+import React, { useState } from 'react'
 import appleLogo from '@/assets/icons/apple-logo.png'
 import { AssessmentCard } from '..'
+import AssessmentModal from './AssessmentModal'
 
 const baseAssessment = {
 	logo: appleLogo.src,
@@ -32,15 +34,26 @@ const baseAssessment = {
 const assessments = Array(4).fill(baseAssessment)
 
 const AssessmentsNew = () => {
+	const [modalOpen, setModalOpen] = useState(false)
+
 	return (
 		<div className='w-full mt-5 space-y-5'>
 			{assessments.map((item, index) => (
 				<AssessmentCard
 					key={index}
 					{...item}
-					onAction={() => alert(`Starting assessment ${index + 1}...`)}
+					onAction={() => setModalOpen(true)}
 				/>
 			))}
+			<AssessmentModal
+				isOpen={modalOpen}
+				onClose={() => setModalOpen(false)}
+				onStart={() => {
+					setModalOpen(false)
+					console.log('Assessment started!')
+					// yoki navigate qiling yoki boshqa action
+				}}
+			/>
 		</div>
 	)
 }
