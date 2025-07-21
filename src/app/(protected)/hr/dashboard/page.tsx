@@ -1,5 +1,11 @@
+import { DashboardPage } from '@/features/protected/hr'
+
 const Dashboard = () => {
-	return <div>Dashboard</div>
+	return (
+		<>
+			<DashboardPage />
+		</>
+	)
 }
 
 export default Dashboard
