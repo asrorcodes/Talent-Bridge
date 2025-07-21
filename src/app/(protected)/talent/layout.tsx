@@ -1,7 +1,6 @@
 'use client'
 import { usePathname } from 'next/navigation'
-import { SideBar } from '@/features/protected/talent'
-import { Navbar } from '@/features/public'
+import { Navbar, SideBar } from '@/features/protected/talent'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname()
