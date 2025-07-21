@@ -48,9 +48,9 @@ const Navbar: React.FC = () => {
 					<option value='ru'>RU</option>
 					<option value='uz'>UZ</option>
 				</select>
-				<Link href='/login'>
+				<Link href='#'>
 					<button className='py-2 px-5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-md'>
-						Login as Talent
+						Login
 					</button>
 				</Link>
 			</div>
