@@ -1,5 +1,12 @@
 'use client'
 import React, { useState, useEffect } from 'react'
+import {
+	FaEnvelope,
+	FaLock,
+	FaEye,
+	FaEyeSlash,
+	FaMapMarkerAlt,
+} from 'react-icons/fa'
 
 const SignUpForm = () => {
 	const [firstName, setFirstName] = useState('')
@@ -9,6 +16,8 @@ const SignUpForm = () => {
 	const [confirmPassword, setConfirmPassword] = useState('')
 	const [city, setCity] = useState('')
 	const [isFormValid, setIsFormValid] = useState(false)
+	const [showPassword, setShowPassword] = useState(false)
+	const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
 	useEffect(() => {
 		const isValid =
@@ -27,60 +36,107 @@ const SignUpForm = () => {
 		e.preventDefault()
 		if (!isFormValid) return
 		console.log({ firstName, lastName, email, password, city })
-		// You can add actual sign-up logic here
 	}
+
+	const renderInput = (
+		type: string,
+		placeholder: string,
+		value: string,
+		onChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
+		Icon?: React.ElementType,
+		options?: { isPassword?: boolean; toggleShow?: () => void; show?: boolean }
+	) => (
+		<div className='relative w-full'>
+			<input
+				type={options?.isPassword && options.show ? 'text' : type}
+				placeholder={placeholder}
+				value={value}
+				onChange={onChange}
+				className={`py-[14px] ${
+					Icon ? 'px-[45px]' : 'px-[16px]'
+				} w-full bg-white rounded-[12px] border border-[#E2E6F5] focus:outline-[#99A7C4] placeholder:text-[#697696]`}
+			/>
+			{Icon && (
+				<Icon
+					className='absolute left-4 top-1/2 transform -translate-y-1/2 text-[#99A7C4]'
+					size={18}
+				/>
+			)}
+			{options?.isPassword && (
+				<div
+					className='absolute right-4 top-1/2 transform -translate-y-1/2 text-[#697696] cursor-pointer'
+					onClick={options.toggleShow}
+				>
+					{options.show ? <FaEye size={18} /> : <FaEyeSlash size={18} />}
+				</div>
+			)}
+		</div>
+	)
 
 	return (
 		<form className='space-y-4 mt-6' onSubmit={handleSubmit}>
-			<div className='grid grid-cols-2 gap-4'>
-				<input
-					type='text'
-					value={firstName}
-					onChange={e => setFirstName(e.target.value)}
-					placeholder='Enter your first name'
-					className='input-style'
-				/>
-				<input
-					type='text'
-					value={lastName}
-					onChange={e => setLastName(e.target.value)}
-					placeholder='Enter your last name'
-					className='input-style'
-				/>
-			</div>
-			<input
-				type='email'
-				value={email}
-				onChange={e => setEmail(e.target.value)}
-				placeholder='Enter your email'
-				className='input-style w-full'
-			/>
-			<input
-				type='password'
-				value={password}
-				onChange={e => setPassword(e.target.value)}
-				placeholder='Password'
-				className='input-style w-full'
-			/>
-			<input
-				type='password'
-				value={confirmPassword}
-				onChange={e => setConfirmPassword(e.target.value)}
-				placeholder='Confirm password'
-				className='input-style w-full'
-			/>
-			<input
-				type='text'
-				value={city}
-				onChange={e => setCity(e.target.value)}
-				placeholder='Search for your city'
-				className='input-style w-full'
-			/>
+			<div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+				{/* First name (no icon) */}
+				{renderInput('text', 'Enter your first name', firstName, e =>
+					setFirstName(e.target.value)
+				)}
 
-			<p className='text-[#697696] text-[12px] font-[400] pt-2'>
+				{/* Last name (no icon) */}
+				{renderInput('text', 'Enter your last name', lastName, e =>
+					setLastName(e.target.value)
+				)}
+			</div>
+
+			{/* Email with icon */}
+			{renderInput(
+				'email',
+				'Enter your email',
+				email,
+				e => setEmail(e.target.value),
+				FaEnvelope
+			)}
+
+			{/* Password with eye toggle */}
+			{renderInput(
+				'password',
+				'Password',
+				password,
+				e => setPassword(e.target.value),
+				FaLock,
+				{
+					isPassword: true,
+					toggleShow: () => setShowPassword(!showPassword),
+					show: showPassword,
+				}
+			)}
+
+			{/* Confirm Password with eye toggle */}
+			{renderInput(
+				'password',
+				'Confirm password',
+				confirmPassword,
+				e => setConfirmPassword(e.target.value),
+				FaLock,
+				{
+					isPassword: true,
+					toggleShow: () => setShowConfirmPassword(!showConfirmPassword),
+					show: showConfirmPassword,
+				}
+			)}
+
+			{/* City with icon */}
+			{renderInput(
+				'text',
+				'Search for your city',
+				city,
+				e => setCity(e.target.value),
+				FaMapMarkerAlt
+			)}
+
+			<p className='font-medium text-[12px] leading-[16px] text-center text-[#697696] pt-8 px-6'>
 				By registering or continuing to use the service, you agree to the{' '}
-				<span className='underline'>privacy policy</span> and consent to the
-				processing of your personal data.
+				<span className='text-[#07B012]'>privacy policy</span> and consent to
+				the processing of your personal data.
 			</p>
 
 			<button

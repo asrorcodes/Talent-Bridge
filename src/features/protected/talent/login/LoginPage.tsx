@@ -12,7 +12,7 @@ const LoginPage = () => {
 	}, [email, password])
 
 	return (
-		<div className='flex items-start h-full bg-white'>
+		<div className='flex bg-white'>
 			<LoginBanner />
 			<div className='p-[64px] w-full flex justify-center h-screen'>
 				<div className='flex flex-col justify-between max-w-[552px] w-full h-full'>

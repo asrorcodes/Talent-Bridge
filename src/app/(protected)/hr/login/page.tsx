@@ -1,7 +1,11 @@
-import React from 'react'
+import { LoginPage } from '@/features/protected/hr'
 
-const page = () => {
-	return <div>page</div>
+const Login = () => {
+	return (
+		<>
+			<LoginPage />
+		</>
+	)
 }
 
-export default page
+export default Login

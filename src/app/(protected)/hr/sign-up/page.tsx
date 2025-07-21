@@ -1,7 +1,5 @@
-import React from 'react'
-
-const page = () => {
+const SignUp = () => {
 	return <div>page</div>
 }
 
-export default page
+export default SignUp

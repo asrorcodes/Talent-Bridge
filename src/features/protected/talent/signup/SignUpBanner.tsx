@@ -9,7 +9,7 @@ import telegram from '@/assets/icons/signupTelegram.svg'
 const SignUpBanner = () => {
 	return (
 		<div
-			className='w-[628px] min-h-screen bg-cover bg-center bg-no-repeat p-[48px] flex flex-col justify-between'
+			className='w-[628px] min-h-[880px] bg-cover bg-top bg-no-repeat p-[48px] flex flex-col justify-between'
 			style={{ backgroundImage: `url(${signUpImg.src})` }}
 		>
 			<div>

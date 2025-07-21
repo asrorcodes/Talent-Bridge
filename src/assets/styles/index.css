@@ -66,8 +66,3 @@ li {
 		gap: 20px;
 	}
 }
-
-/* Tailwindda bu classlarni global stylega yozib qo'yish mumkin: */
-.input-style {
-	@apply border border-[#D4D7E3] rounded-[12px] px-[16px] py-[14px] outline-none text-sm;
-}

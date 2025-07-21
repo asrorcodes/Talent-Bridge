@@ -24,7 +24,7 @@ const SocialLoginButtons = () => {
 				{buttons.map(({ icon, label }, idx) => (
 					<div
 						key={idx}
-						className='max-w-[178px] w-full py-[16px] border-[1px] border-[#E2E6F5] flex items-center justify-center gap-2 rounded-[12px]'
+						className='max-w-[178px] w-full py-[16px] border-[1px] border-[#E2E6F5] flex items-center justify-center gap-2 rounded-[12px] cursor-pointer'
 					>
 						<Image src={icon} alt={label} />
 						<p className='text-[#364057] text-[16px] font-[500]'>{label}</p>
