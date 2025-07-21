@@ -5,6 +5,7 @@ import Image from 'next/image'
 import HeroImage from '@/assets/images/heroImage.png'
 import people from '@/assets/images/heroPeople.png'
 import arrow from '@/assets/icons/whiteArrowRight.svg'
+import Link from 'next/link'
 
 const Hero: React.FC = () => {
 	return (
@@ -36,7 +37,10 @@ const Hero: React.FC = () => {
 						<button className='py-3 px-6 text-[18px] font-medium rounded-[14px] h-[52px] bg-[#EBEFFA] text-[#282F3D]'>
 							Start assessment
 						</button>
-						<button className='flex items-center gap-2 py-3 px-6 text-[18px] font-medium rounded-[14px] h-[52px] bg-[#07B012] text-white shadow-lg'>
+						<Link
+							href='/hr/login'
+							className='flex items-center gap-2 py-3 px-6 text-[18px] font-medium rounded-[14px] h-[52px] bg-[#07B012] text-white shadow-lg'
+						>
 							Find your way
 							<Image
 								src={arrow}
@@ -44,7 +48,7 @@ const Hero: React.FC = () => {
 								className='animate-bounce-horizontal'
 								style={{ animation: 'bounceHorizontal 1s infinite' }}
 							/>
-						</button>
+						</Link>
 					</div>
 				</div>
 
