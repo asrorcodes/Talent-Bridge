@@ -94,7 +94,7 @@ const ScheduleCard = () => {
 						July , 2025
 					</p>
 					<Image
-						src={scheduleArrowLeft}
+						src={scheduleArrowRight}
 						alt='image'
 						className='cursor-pointer'
 					/>
