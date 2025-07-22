@@ -1,0 +1,95 @@
+'use client'
+
+import React from 'react'
+import InfoBox from './InfoBox'
+import Image, { StaticImageData } from 'next/image'
+import Link from 'next/link'
+import { IoTime } from 'react-icons/io5'
+import { HiOutlineGlobeAlt } from 'react-icons/hi'
+import { FaUserTie } from 'react-icons/fa'
+
+interface RecommendedTalentCardProps {
+	id: string
+	name: string
+	role: string
+	price: string
+	avatar: StaticImageData | string
+	skills: string[]
+}
+
+const RecommendedTalentCard: React.FC<RecommendedTalentCardProps> = ({
+	id,
+	name,
+	role,
+	price,
+	avatar,
+	skills,
+}) => {
+	const info = [
+		{
+			label: 'Working hours overlap',
+			value: '8 hours with your time zone',
+			icon: <IoTime className='text-xl' />,
+		},
+		{
+			label: 'Time zone',
+			value: 'Uzbekistan (GMT+5:00)',
+			icon: <HiOutlineGlobeAlt className='text-xl' />,
+		},
+		{
+			label: 'Professional experience',
+			value: '3 years',
+			icon: <FaUserTie className='text-xl' />,
+		},
+	]
+
+	return (
+		<Link
+			href={`/hr/dashboard/talent-details/${id}`}
+			className='block w-full rounded-2xl p-5 shadow border border-[#E2E6F5] mt-5 hover:shadow-md transition'
+		>
+			<div className='flex justify-between items-start'>
+				<div className='flex items-center gap-4'>
+					<Image
+						src={avatar}
+						alt='avatar'
+						width={50}
+						height={50}
+						className='rounded-full object-cover'
+					/>
+					<div>
+						<h3 className='font-semibold text-[#282F3D]'>{name}</h3>
+						<p className='text-sm text-[#697696] mt-1'>{role}</p>
+					</div>
+				</div>
+				<span className='text-xs font-medium text-[#027A48] bg-[#ECFDF3] px-3 py-1 rounded-full'>
+					Open to offers
+				</span>
+			</div>
+
+			<p className='text-[#282F3D] text-lg font-semibold mt-4'>
+				{price}
+				<span className='text-sm font-normal text-[#697696]'> / month</span>
+			</p>
+
+			<div className='grid grid-cols-3 gap-4 mt-6'>
+				{info.map((item, idx) => (
+					<InfoBox key={idx} {...item} />
+				))}
+			</div>
+
+			<div className='flex flex-wrap gap-2 mt-5'>
+				{skills.map(skill => (
+					<span
+						key={skill}
+						className='bg-[#F2F4F7] text-[#344054] text-sm px-3 py-1 rounded-full'
+					>
+						{skill}
+					</span>
+				))}
+			</div>
+		</Link>
+	)
+}
+
+export default RecommendedTalentCard

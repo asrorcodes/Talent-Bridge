@@ -13,3 +13,9 @@ export { default as LoginForm } from './login/LoginForm'
 export { default as LoginActions } from './login/LoginActions'
 
 // Job Details
+export { default as JobDetailsPage } from './dashboard/job-details/JobDetailsPage'
+export { default as RecommendedTalentCard } from './dashboard/job-details/RecommendedTalentCard'
+export { default as InfoBox } from './dashboard/job-details/InfoBox'
+
+// Talent Details
+export { default as TalentDetailsPage } from './dashboard/talent-details/TalentDetailsPage'
