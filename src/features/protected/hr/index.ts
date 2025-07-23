@@ -27,3 +27,11 @@ export { default as AchievementsTab } from './dashboard/talent-details/Achieveme
 export { default as EducationTab } from './dashboard/talent-details/EducationTab'
 export { default as SkillsTab } from './dashboard/talent-details/SkillsTab'
 export { default as MoreDetailsTab } from './dashboard/talent-details/MoreDetailsTab'
+
+// Talents
+export { default as Talents } from './talents/TalentsPage'
+export { default as TalentCard } from './talents/TalentCard'
+
+// Jobs
+export { default as JobsPage } from './jobs/JobsPage'
+export { default as JobCard } from './jobs/JobCard'
