@@ -1,7 +1,11 @@
-import React from 'react'
+import { JobsPage } from '@/features/protected/hr'
 
-const page = () => {
-	return <div>page</div>
+const Jobs = () => {
+	return (
+		<>
+			<JobsPage />
+		</>
+	)
 }
 
-export default page
+export default Jobs
