@@ -4,7 +4,6 @@ import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-// Filled-style icons
 import { IoHome } from 'react-icons/io5'
 import {
 	IoPeopleSharp,
@@ -24,7 +23,7 @@ const menuItems = [
 	{
 		label: 'Talents',
 		href: '/hr/talents',
-		icon: <IoPeopleSharp className='text-xl' />, // Filled version of people
+		icon: <IoPeopleSharp className='text-xl' />,
 	},
 	{
 		label: 'Jobs',
@@ -39,7 +38,7 @@ const menuItems = [
 	{
 		label: 'My plan',
 		href: '/hr/my-plan',
-		icon: <IoWalletSharp className='text-xl' />, // Represents plan/budget
+		icon: <IoWalletSharp className='text-xl' />,
 	},
 	{
 		label: 'Pricing',
@@ -57,16 +56,16 @@ const SideBar = () => {
 	const pathname = usePathname()
 
 	return (
-		<div className='w-64 min-h-screen p-4'>
+		<div className='w-64 min-h-screen'>
 			<nav className='space-y-2'>
 				{menuItems.map(item => {
-					const isActive = pathname === item.href
+					const isActive = pathname.startsWith(item.href)
 					return (
 						<Link
 							key={item.href}
 							href={item.href}
 							className={`flex items-center gap-3 p-2 rounded-md transition-colors hover:text-[#282F3D]
-								${isActive ? 'text-[#282F3D] ' : 'text-[#99A7C4] '}`}
+								${isActive ? 'text-[#282F3D]' : 'text-[#99A7C4]'}`}
 						>
 							{item.icon}
 							<span className='text-sm'>{item.label}</span>

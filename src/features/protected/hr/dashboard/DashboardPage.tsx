@@ -1,11 +1,13 @@
+'use client'
+
 import { JobsCard, ScheduleCard } from '..'
 
 const DashboardPage = () => {
 	return (
-		<div className='flex justify-between gap-5'>
+		<section className='flex flex-col lg:flex-row gap-5 w-full'>
 			<JobsCard />
 			<ScheduleCard />
-		</div>
+		</section>
 	)
 }
 
