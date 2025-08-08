@@ -4,18 +4,14 @@ import Bro from '@/assets/icons/bro.svg'
 import Link from 'next/link'
 
 import {
-	FaHeart,
 	FaBell,
-	FaRocket,
-	FaLock,
-	FaVolumeUp,
-	FaCircle,
 	FaUser,
 	FaSignOutAlt,
 	FaCog,
 	FaTrophy,
 	FaBullhorn,
 	FaQuestionCircle,
+	FaCalendarAlt,
 } from 'react-icons/fa'
 import Image from 'next/image'
 import { Statistic } from './index'
@@ -41,7 +37,7 @@ const Navbar: React.FC = () => {
 						<FaBell className='text-xl' />
 					</span>
 					<span className='bg-[#1C7229] p-3 rounded-lg text-white hover:bg-[#1a5e26] transition-colors cursor-pointer'>
-						<FaHeart className='text-lg' />
+						<FaCalendarAlt className='text-lg' />
 					</span>
 
 					{/* Profile Dropdown */}
