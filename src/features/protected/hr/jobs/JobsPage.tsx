@@ -2,6 +2,14 @@
 
 import React from 'react'
 import { JobCard } from '../index'
+import { FiSearch, FiChevronDown, FiChevronUp } from 'react-icons/fi'
+
+const filterOptions = [
+	'Location',
+	'Minimum Overlapping Hours',
+	'Rate Range',
+	'Years of Experience',
+]
 
 const jobs = [
 	{
@@ -57,7 +65,7 @@ const jobs = [
 		budget: '$8,100.00 to $19,000.00',
 	},
 	{
-		id: '1',
+		id: '5',
 		title: 'Product Designer',
 		createdBy: 'Alex',
 		createdAt: 'October 15, 2025 2:45 pm',
@@ -73,54 +81,42 @@ const jobs = [
 
 const JobsPage = () => {
 	return (
-		<div className='p-6 space-y-6'>
-			{/* Header */}
-			<div className='space-y-2'>
-				<h1 className='text-[24px] font-bold text-[#282F3D]'>Jobs</h1>
-			</div>
+		<div className=''>
+			<div className='w-full p-5 bg-white rounded-2xl shadow-[0px_0px_1px_0px_rgba(28,41,61,0.08)] flex flex-col gap-4'>
+				{/* Title */}
+				<h2 className='text-slate-800 text-2xl font-bold leading-loose'>
+					Jobs
+				</h2>
 
-			{/* Filters */}
-			<div className='grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-4'>
-				<input
-					type='text'
-					placeholder='UI UX designer'
-					className='w-full h-12 px-4 py-2 border border-[#E2E6F5] rounded-lg text-sm text-[#344054] placeholder-[#697696] bg-white focus:outline-none focus:ring-2 focus:ring-[#32C949]'
-				/>
+				{/* Search bar and button */}
+				<div className='flex flex-col sm:flex-row gap-3 w-full'>
+					<div className='flex-1 h-12 pl-4 pr-3 py-2 bg-white rounded-xl shadow-[0px_1px_2px_0px_rgba(37,40,45,0.10)] outline outline-1 outline-slate-200 flex items-center gap-2'>
+						<FiSearch className='text-slate-400 w-4 h-4' />
+						<input
+							type='text'
+							placeholder='UI UX designer'
+							className='flex-1 bg-transparent text-base text-slate-500 placeholder-slate-500 font-normal leading-tight focus:outline-none'
+						/>
+					</div>
+					<button className='px-6 py-3 bg-green-600 text-white text-lg font-medium rounded-xl shadow-[0px_1px_1px_-1px_rgba(0,0,0,0.18),0px_2px_2px_-2px_rgba(0,0,0,0.17),0px_6px_6px_-3px_rgba(0,0,0,0.15),0px_20px_20px_-4px_rgba(0,0,0,0.06)]'>
+						Create job
+					</button>
+				</div>
 
-				{[
-					{
-						label: 'Create job',
-						options: ['New Job', 'Saved Template'],
-					},
-					{
-						label: 'Location',
-						options: ['Uzbekistan', 'USA', 'Germany', 'Remote'],
-					},
-					{
-						label: 'Minimum Overlapping Hours',
-						options: ['2+', '4+', '6+', '8+'],
-					},
-					{
-						label: 'Rate Range',
-						options: ['$1000 - $3000', '$3000 - $6000', '$6000+'],
-					},
-					{
-						label: 'Years of Experience',
-						options: ['1 year', '2 years', '3+ years'],
-					},
-				].map((filter, index) => (
-					<select
-						key={index}
-						className='w-full h-12 px-4 py-2 border border-[#E2E6F5] rounded-lg text-sm text-[#344054] bg-white focus:outline-none focus:ring-2 focus:ring-[#32C949]'
-					>
-						<option selected>{filter.label}</option>
-						{filter.options.map((opt, idx) => (
-							<option key={idx} value={opt}>
-								{opt}
-							</option>
-						))}
-					</select>
-				))}
+				{/* Filter dropdowns */}
+				<div className='grid grid-cols-4 gap-3'>
+					{filterOptions.map((label, idx) => (
+						<div
+							key={idx}
+							className='flex items-center justify-between p-3 bg-white rounded-[10px] shadow-[0px_1px_2px_0px_rgba(37,40,45,0.10)] outline outline-1 outline-slate-200'
+						>
+							<span className='text-slate-500 text-sm font-normal leading-tight'>
+								{label}
+							</span>
+							<FiChevronUp className='w-5 h-5 text-black transform rotate-180' />
+						</div>
+					))}
+				</div>
 			</div>
 
 			{/* Job Cards */}

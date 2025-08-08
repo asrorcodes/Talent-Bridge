@@ -1,23 +1,21 @@
 'use client'
 
-import React from 'react'
 import StatisticCard from './StatisticCard'
-import Image from 'next/image'
 import { FaChevronCircleRight } from 'react-icons/fa'
-import statistic1 from '@/assets/icons/statistic-hr1.png'
-import statistic2 from '@/assets/icons/statistic-hr2.png'
-import statistic3 from '@/assets/icons/statistic-hr3.png'
+import statistic1 from '@/assets/icons/statistic-hr1.svg'
+import statistic2 from '@/assets/icons/statistic-hr2.svg'
+import statistic3 from '@/assets/icons/statistic-hr3.svg'
 
 const Statistic = () => {
 	return (
 		<div
-			className='w-full flex flex-col lg:flex-row justify-between gap-4 px-5 py-6'
+			className='w-full flex flex-col lg:flex-row justify-between gap-5 px-10 py-10'
 			style={{
 				background: 'linear-gradient(271.73deg, #2D8934 0%, #166727 100%)',
 			}}
 		>
 			{/* Cards */}
-			<div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full lg:w-[75%]'>
+			<div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full lg:w-[75%]'>
 				<StatisticCard
 					icon={statistic1}
 					percentage='80.12%'
@@ -42,14 +40,15 @@ const Statistic = () => {
 			</div>
 
 			{/* CTA Box */}
-			<div className='w-full lg:w-[25%] bg-[#07B012] p-5 rounded-xl relative h-[175px] flex flex-col justify-between'>
-				<h1 className='text-white font-semibold text-[18px] leading-[24px]'>
+			<div className='flex-1 h-[175px] px-5 py-4 relative rounded-2xl bg-[#07B012] flex flex-col justify-between items-end overflow-hidden'>
+				<div className='text-white text-xl font-semibold'>
 					Post a job and find the right talent for your project.
-				</h1>
-				<button className='flex items-center gap-2 bg-white text-[#07B012] py-2 px-5 rounded-lg self-end hover:bg-[#eafaea] transition'>
-					<span className='text-sm font-medium'>Create job</span>
+				</div>
+				<button className='px-4 py-3 bg-white rounded-xl shadow-md flex items-center gap-2 text-green-600 text-sm font-semibold'>
+					<span>Create job</span>
 					<FaChevronCircleRight />
 				</button>
+				<div className='w-2 h-32 absolute left-[-4px] top-5 bg-gradient-to-b from-yellow-200 to-lime-700 rounded-md' />
 			</div>
 		</div>
 	)
