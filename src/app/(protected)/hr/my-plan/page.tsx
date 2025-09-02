@@ -1,7 +1,11 @@
-import React from 'react'
+import { MyPlanPage } from '@/features/protected/hr'
 
-const page = () => {
-	return <div>page</div>
+const MyPlan = () => {
+	return (
+		<>
+			<MyPlanPage />
+		</>
+	)
 }
 
-export default page
+export default MyPlan
