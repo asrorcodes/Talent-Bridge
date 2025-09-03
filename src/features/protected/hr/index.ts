@@ -38,3 +38,4 @@ export { default as JobCard } from './jobs/JobCard'
 
 // My plans
 export { default as MyPlanPage } from './my-plan/MyPlanPage'
+export { default as PricingPage } from './pricing/PricingPage'
