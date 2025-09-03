@@ -1,11 +1,12 @@
-import React from 'react'
+import { PlanCard } from './PlanCard'
 
-const MyPlanPage = () => {
+const MyPlanPage: React.FC = () => {
 	return (
-		<div className='bg-white shadow-[0_0_1px_0_#1C293D14] rounded-2xl p-5'>
-			<h3 className='font-bold text-[20px] leading-[28px] tracking-[0%] text-[#282F3D]'>
+		<div className='w-full p-5 bg-white rounded-2xl shadow flex flex-col gap-5'>
+			<h1 className='text-slate-800 text-xl md:text-2xl font-bold leading-7'>
 				Your plan
-			</h3>
+			</h1>
+			<PlanCard />
 		</div>
 	)
 }
