@@ -1,7 +1,11 @@
-import React from 'react'
+import { PricingPage } from '@/features/protected/hr'
 
-const page = () => {
-	return <div>page</div>
+const Pricing = () => {
+	return (
+		<>
+			<PricingPage />
+		</>
+	)
 }
 
-export default page
+export default Pricing
