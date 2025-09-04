@@ -1,7 +1,9 @@
 'use client'
+
 import React from 'react'
 import Image from 'next/image'
-import icon from '@/assets/icons/education-icon.png' // ← bu rasm sizda bo'lishi kerak
+import { Card, CardContent } from '@/components/ui/card'
+import icon from '@/assets/icons/education-icon.png'
 
 interface EducationItem {
 	degree: string
@@ -44,38 +46,38 @@ const EducationTab = () => {
 			</div>
 
 			{/* Education Items */}
-			{educationData.map((edu, idx) => (
-				<div
-					key={idx}
-					className='flex gap-3 items-start bg-[#fff] px-4 py-3 rounded-md border border-[#E2E6F5] hover:shadow-sm transition'
-				>
-					<div className='flex flex-col gap-3'>
-						{/* Icon */}
-						<Image
-							src={icon}
-							alt='Education Icon'
-							width={36}
-							height={36}
-							className='object-contain mt-1'
-						/>
-						{/* Text */}
-						<div className=''>
-							<p className='text-[#282F3D] text-[16px] font-semibold leading-none'>
-								{edu.degree}
-							</p>
-							<div className='flex gap-1 items-center'>
-								<p className='text-[#344054] text-[14px] font-normal leading-none mt-1'>
-									{edu.university}
+			<div className='space-y-4'>
+				{educationData.map((edu, idx) => (
+					<Card
+						key={idx}
+						className='flex gap-3 items-start px-4 py-3 rounded-md border border-[#E2E6F5] hover:shadow-sm transition'
+					>
+						<CardContent className='flex flex-col gap-3 p-0'>
+							<Image
+								src={icon}
+								alt='Education Icon'
+								width={36}
+								height={36}
+								className='object-contain mt-1'
+							/>
+							<div>
+								<p className='text-[#282F3D] text-[16px] font-semibold leading-none'>
+									{edu.degree}
 								</p>
-								<p>•</p>
-								<p className='text-[#697696] text-[14px] font-normal leading-none mt-1'>
-									{edu.period}
-								</p>
+								<div className='flex gap-1 items-center'>
+									<p className='text-[#344054] text-[14px] font-normal leading-none mt-1'>
+										{edu.university}
+									</p>
+									<p>•</p>
+									<p className='text-[#697696] text-[14px] font-normal leading-none mt-1'>
+										{edu.period}
+									</p>
+								</div>
 							</div>
-						</div>
-					</div>
-				</div>
-			))}
+						</CardContent>
+					</Card>
+				))}
+			</div>
 		</div>
 	)
 }

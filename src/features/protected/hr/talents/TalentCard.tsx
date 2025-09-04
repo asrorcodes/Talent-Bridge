@@ -7,6 +7,7 @@ import { IoTime } from 'react-icons/io5'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaUserTie } from 'react-icons/fa'
 import { InfoBox } from '../index'
+import { Badge } from '@/components/ui/badge'
 import broAvatar from '@/assets/images/bro.png'
 
 interface TalentCardProps {
@@ -52,7 +53,7 @@ const TalentCard: React.FC<TalentCardProps> = ({
 	return (
 		<Link
 			href={`/hr/dashboard/talent-details/${encodedName}`}
-			className='block w-full rounded-2xl p-5 shadow border border-[#E2E6F5] hover:border-[#32C949] mt-5 hover:shadow-md transition bg-white'
+			className='block w-full rounded-2xl p-5 shadow-[0_0_1px_0_#1C293D14] border border-[#E2E6F5] mt-5 transition bg-white'
 		>
 			{/* Header */}
 			<div className='flex justify-between items-start'>
@@ -69,7 +70,7 @@ const TalentCard: React.FC<TalentCardProps> = ({
 						<p className='text-sm text-[#697696] mt-1'>{role}</p>
 					</div>
 				</div>
-				<span className='text-xs font-medium text-[#027A48] bg-[#ECFDF3] px-3 py-1 rounded-full'>
+				<span className='text-xs font-medium text-[#07B012] bg-[#07B0121A] px-3 py-1 rounded-full'>
 					Open to offers
 				</span>
 			</div>
@@ -90,12 +91,13 @@ const TalentCard: React.FC<TalentCardProps> = ({
 			{/* Skills */}
 			<div className='flex flex-wrap gap-2 mt-5'>
 				{skills.map(skill => (
-					<span
+					<Badge
 						key={skill}
-						className='bg-[#F2F4F7] text-[#344054] text-sm px-3 py-1 rounded-full'
+						variant='secondary'
+						className='text-sm px-3 py-1 bg-[#F2F4F7] text-[#344054] rounded-fullfont-medium text-[12px] leading-5 tracking-normal text-center'
 					>
 						{skill}
-					</span>
+					</Badge>
 				))}
 			</div>
 		</Link>

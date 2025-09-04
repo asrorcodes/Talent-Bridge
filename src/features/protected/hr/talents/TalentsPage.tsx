@@ -2,7 +2,16 @@
 
 import React from 'react'
 import { TalentCard } from '..'
-import { FiSearch, FiChevronDown, FiChevronUp } from 'react-icons/fi'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import { FiSearch, FiChevronDown } from 'react-icons/fi'
 
 const filterOptions = [
 	'Location',
@@ -44,10 +53,10 @@ const talents = [
 	},
 ]
 
-const TalentsPage = () => {
+const TalentsPage: React.FC = () => {
 	return (
 		<>
-			<div className='w-full p-5 bg-white rounded-2xl shadow-[0px_0px_1px_0px_rgba(28,41,61,0.08)] flex flex-col gap-4'>
+			<div className='w-full p-5 bg-white rounded-2xl shadow-[0px_0px_1px_0px_#1C293D14] flex flex-col gap-4'>
 				{/* Title */}
 				<h2 className='text-slate-800 text-2xl font-bold leading-loose'>
 					Search for Talent
@@ -55,31 +64,30 @@ const TalentsPage = () => {
 
 				{/* Search bar and button */}
 				<div className='flex flex-col sm:flex-row gap-3 w-full'>
-					<div className='flex-1 h-12 pl-4 pr-3 py-2 bg-white rounded-xl shadow-[0px_1px_2px_0px_rgba(37,40,45,0.10)] outline outline-1 outline-slate-200 flex items-center gap-2'>
+					<div className='flex-1 flex items-center  bg-white rounded-xl outline outline-1 outline-slate-200 h-12 px-3'>
 						<FiSearch className='text-slate-400 w-4 h-4' />
-						<input
-							type='text'
+						<Input
 							placeholder='UI UX designer'
-							className='flex-1 bg-transparent text-base text-slate-500 placeholder-slate-500 font-normal leading-tight focus:outline-none'
+							className='bg-transparent border-none focus:ring-0 focus:outline-none'
 						/>
 					</div>
-					<button className='px-6 py-3 bg-green-600 text-white text-lg font-medium rounded-xl shadow-[0px_1px_1px_-1px_rgba(0,0,0,0.18),0px_2px_2px_-2px_rgba(0,0,0,0.17),0px_6px_6px_-3px_rgba(0,0,0,0.15),0px_20px_20px_-4px_rgba(0,0,0,0.06)]'>
+					<Button className='px-6 h-12 bg-[#07B012] hover:bg-green-600 text-white text-lg font-medium rounded-xl'>
 						Find Talent
-					</button>
+					</Button>
 				</div>
 
 				{/* Filter dropdowns */}
 				<div className='grid grid-cols-4 gap-3'>
 					{filterOptions.map((label, idx) => (
-						<div
-							key={idx}
-							className='flex items-center justify-between p-3 bg-white rounded-[10px] shadow-[0px_1px_2px_0px_rgba(37,40,45,0.10)] outline outline-1 outline-slate-200'
-						>
-							<span className='text-slate-500 text-sm font-normal leading-tight'>
-								{label}
-							</span>
-							<FiChevronUp className='w-5 h-5 text-black transform rotate-180' />
-						</div>
+						<Select key={idx}>
+							<SelectTrigger className='flex items-center justify-between p-3 bg-white rounded-[10px] outline outline-1 outline-slate-200'>
+								<SelectValue placeholder={label} />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value='Option 1'>Option 1</SelectItem>
+								<SelectItem value='Option 2'>Option 2</SelectItem>
+							</SelectContent>
+						</Select>
 					))}
 				</div>
 			</div>
