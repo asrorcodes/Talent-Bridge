@@ -6,8 +6,17 @@ import { IoHome, IoCalendarNumber, IoTime } from 'react-icons/io5'
 import { MdKeyboardArrowRight } from 'react-icons/md'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaMoneyBillWave, FaUserTie } from 'react-icons/fa'
+
 import avatar from '@/assets/images/bro.png'
 import { AssessmentOptions, InfoBox, RecommendedTalentCard } from '../..'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
 
 interface Job {
 	title: string
@@ -66,7 +75,7 @@ const talents: Talent[] = [
 	},
 	{
 		id: '2',
-		name: 'Mohira Sattorova',
+		name: 'Mohir Sattorov',
 		role: 'Product Designer',
 		price: '$9,000.00',
 		avatar,
@@ -102,76 +111,71 @@ const JobDetailsPage: React.FC = () => {
 				<MdKeyboardArrowRight />
 				<span className='text-[#07B012] font-semibold'>{decodedTitle}</span>
 			</div>
+
 			{/* Job Details */}
-			<section className='bg-white rounded-2xl p-5 shadow border border-[#E2E6F5]'>
-				<h3 className='text-lg font-semibold text-[#282F3D]'>{job.title}</h3>
-				<p className='text-sm text-[#697696] mt-1'>
-					Created by you: {job.date}
-				</p>
-				<p className='text-sm font-medium text-[#697696] mt-4'>
-					{job.description}
-				</p>
+			<Card className='rounded-2xl shadow border border-[#E2E6F5]'>
+				<CardContent className='p-5'>
+					<h3 className='text-lg font-semibold text-[#282F3D]'>{job.title}</h3>
+					<p className='text-sm text-[#697696] mt-1'>
+						Created by you: {job.date}
+					</p>
+					<p className='text-sm font-medium text-[#697696] mt-4'>
+						{job.description}
+					</p>
 
-				<div className='grid grid-cols-1 md:grid-cols-3 gap-4 mt-8'>
-					<InfoBox
-						label='Starting date:'
-						value={job.startDate}
-						icon={<IoCalendarNumber className='text-xl' />}
-					/>
-					<InfoBox
-						label='Timezone:'
-						value={job.timezone}
-						icon={<HiOutlineGlobeAlt className='text-xl' />}
-					/>
-					<InfoBox
-						label='Budget:'
-						value={job.budget}
-						icon={<FaMoneyBillWave className='text-xl' />}
-					/>
-					<InfoBox
-						label='Role:'
-						value={job.role}
-						icon={<FaUserTie className='text-xl' />}
-					/>
-					{job.workingHours && (
+					<div className='grid grid-cols-1 md:grid-cols-3 gap-4 mt-8'>
 						<InfoBox
-							label='Working Hours:'
-							value={job.workingHours}
-							icon={<IoTime className='text-xl' />}
+							label='Starting date:'
+							value={job.startDate}
+							icon={<IoCalendarNumber className='text-xl' />}
 						/>
-					)}
-				</div>
-			</section>
+						<InfoBox
+							label='Timezone:'
+							value={job.timezone}
+							icon={<HiOutlineGlobeAlt className='text-xl' />}
+						/>
+						<InfoBox
+							label='Budget:'
+							value={job.budget}
+							icon={<FaMoneyBillWave className='text-xl' />}
+						/>
+					</div>
+					<div className='grid grid-cols-1 md:grid-cols-2 gap-4 mt-4'>
+						<InfoBox
+							label='Role:'
+							value={job.role}
+							icon={<FaUserTie className='text-xl' />}
+						/>
+						{job.workingHours && (
+							<InfoBox
+								label='Working Hours:'
+								value={job.workingHours}
+								icon={<IoTime className='text-xl' />}
+							/>
+						)}
+					</div>
+				</CardContent>
+			</Card>
+
 			{/* Recommended Talents */}
-			<section className='bg-white rounded-2xl p-5 shadow border border-[#E2E6F5]'>
-				<h2 className='text-lg font-semibold text-[#282F3D]'>
-					Recommended Talent
-				</h2>
-				<p className='text-sm text-[#697696] mt-1'>
-					We have {talents.length} recommendations that fit your job
-					requirements
-				</p>
+			<Card className='rounded-2xl shadow border border-[#E2E6F5]'>
+				<CardContent className='p-5'>
+					<h2 className='text-lg font-semibold text-[#282F3D]'>
+						Recommended Talent
+					</h2>
+					<p className='text-sm text-[#697696] mt-1'>
+						We have {talents.length} recommendations that fit your job
+						requirements
+					</p>
 
-				{/* Filters */}
-				{/* Filters */}
-				<div className='flex flex-wrap gap-4 mt-4'>
-					{filters.map((filter, index) => (
-						<select
-							key={index}
-							className='px-3.5 py-[14px] text-sm text-[#697696] bg-white border border-[#E2E6F5] rounded-[10px] font-normal leading-[20px] outline-none'
-						>
-							<option>{filter}</option>
-						</select>
-					))}
-				</div>
-
-				{/* Talents */}
-				<div className='mt-4 space-y-4'>
-					{talents.map(talent => (
-						<RecommendedTalentCard key={talent.id} {...talent} />
-					))}
-				</div>
-			</section>
+					{/* Talents */}
+					<div className='mt-4 space-y-4'>
+						{talents.map(talent => (
+							<RecommendedTalentCard key={talent.id} {...talent} />
+						))}
+					</div>
+				</CardContent>
+			</Card>
 		</div>
 	)
 }

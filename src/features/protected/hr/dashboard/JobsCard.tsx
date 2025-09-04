@@ -2,8 +2,10 @@
 
 import React from 'react'
 import JobCard from './JobCard'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 
-const JobsCard = () => {
+const JobsCard: React.FC = () => {
 	const jobs = [
 		{
 			title: 'Web Developer',
@@ -28,19 +30,26 @@ const JobsCard = () => {
 	]
 
 	return (
-		<div className='w-full bg-white rounded-2xl p-5 shadow-sm'>
-			<div className='flex items-center justify-between'>
-				<h2 className='font-bold text-xl text-[#282F3D]'>My Jobs</h2>
-				<button className='px-4 py-2 bg-[#F4F6FC] text-sm font-semibold text-[#697696] rounded-lg hover:bg-[#eaeefc] transition'>
-					See All
-				</button>
-			</div>
-			<div className='mt-5 space-y-4'>
-				{jobs.map((job, index) => (
-					<JobCard key={index} {...job} />
-				))}
-			</div>
-		</div>
+		<Card className='w-full rounded-2xl shadow-sm'>
+			<CardContent className='p-5'>
+				<div className='flex items-center justify-between'>
+					<h2 className='font-bold text-xl text-slate-800'>My Jobs</h2>
+					<Button
+						variant='outline'
+						size='sm'
+						className='text-slate-500 bg-[#F4F6FC] rounded-[10px]'
+					>
+						See All
+					</Button>
+				</div>
+
+				<div className='mt-5 space-y-4'>
+					{jobs.map((job, index) => (
+						<JobCard key={index} {...job} />
+					))}
+				</div>
+			</CardContent>
+		</Card>
 	)
 }
 

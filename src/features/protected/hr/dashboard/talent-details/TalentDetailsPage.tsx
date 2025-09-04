@@ -32,6 +32,8 @@ import {
 	SkillsTab,
 	MoreDetailsTab,
 } from '../../index'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 
 const TalentDetailsPage = () => {
 	const { name } = useParams()
@@ -90,6 +92,7 @@ const TalentDetailsPage = () => {
 
 	return (
 		<>
+			{/* Breadcrumb */}
 			<nav className='flex items-center gap-2 text-sm text-[#475467]'>
 				<IoHome className='w-5 h-5 text-[#99A7C4]' />
 				<MdKeyboardArrowRight className='w-4 h-4 text-[#D0D5DD]' />
@@ -98,13 +101,15 @@ const TalentDetailsPage = () => {
 				<span className='font-semibold text-[#07B012]'>{decodedName}</span>
 			</nav>
 
+			{/* Profile Header */}
 			<Image
 				src={profileHeaderImage}
 				alt='Profile Header'
 				className='w-full h-[200px] rounded-t-2xl mt-5 object-cover'
 			/>
 
-			<section className='bg-white px-6 pt-6 rounded-2xl shadow-sm space-y-6 -mt-5'>
+			{/* User Info Card */}
+			<Card className='bg-white px-6 pt-6 rounded-2xl shadow-sm -mt-5 space-y-6'>
 				<div className='flex flex-col gap-4'>
 					<div className='flex items-center justify-between gap-4 -mt-[90px]'>
 						<div className='bg-white rounded-full border-4 border-white shadow-md'>
@@ -125,9 +130,9 @@ const TalentDetailsPage = () => {
 									rel='noopener noreferrer'
 									className='text-[#282F3D] hover:text-[#2E90FA] transition text-xl'
 								>
-									<div className='p-2 rounded-[10px] bg-white shadow-md'>
+									<Card className='p-2 rounded-[10px] bg-white shadow-md'>
 										{icon}
-									</div>
+									</Card>
 								</a>
 							))}
 						</div>
@@ -140,6 +145,7 @@ const TalentDetailsPage = () => {
 							</h2>
 							<BsCheckCircleFill className='text-[#2E90FA] w-5 h-5' />
 						</div>
+
 						<div className='relative'>
 							<p
 								className={`text-base text-[#697696] mt-3 transition-all duration-300 ${
@@ -151,12 +157,13 @@ const TalentDetailsPage = () => {
 							{!showMore && (
 								<div className='absolute bottom-[32px] left-0 right-0 h-6 bg-gradient-to-t from-white to-transparent pointer-events-none' />
 							)}
-							<button
+							<Button
+								variant='link'
 								onClick={() => setShowMore(prev => !prev)}
 								className='mt-2 text-sm text-[#ABB6CE] hover:underline'
 							>
 								{showMore ? 'Less' : 'More'}
-							</button>
+							</Button>
 						</div>
 					</div>
 				</div>
@@ -190,29 +197,32 @@ const TalentDetailsPage = () => {
 					/>
 				</div>
 
+				{/* Tabs Navigation */}
 				<div className='overflow-x-auto pt-8'>
 					<div className='flex gap-10 border-t border-gray-200 min-w-max'>
 						{tabs.map(tab => (
-							<button
+							<Button
 								key={tab.label}
-								onClick={() => setActiveTab(tab.label)}
-								className={`flex items-center gap-2 py-4 whitespace-nowrap transition-all ${
+								variant='ghost'
+								className={`flex items-center h-[50px] gap-2 py-4 whitespace-nowrap transition-all ${
 									activeTab === tab.label
 										? 'text-[#282F3D] font-semibold border-b-2 border-[#07B012]'
 										: 'text-[#697696] hover:text-[#282F3D]'
 								}`}
+								onClick={() => setActiveTab(tab.label)}
 							>
 								{tab.icon}
 								<span>{tab.label}</span>
-							</button>
+							</Button>
 						))}
 					</div>
 				</div>
-			</section>
+			</Card>
 
-			<section className='bg-white p-6 rounded-2xl shadow-sm mt-6'>
-				<div className='space-y-4'>{renderTabContent()}</div>
-			</section>
+			{/* Active Tab Content */}
+			<Card className='bg-white p-6 rounded-2xl shadow-sm mt-6'>
+				{renderTabContent()}
+			</Card>
 		</>
 	)
 }

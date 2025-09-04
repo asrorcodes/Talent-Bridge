@@ -2,6 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import assessmentItemIcon from '@/assets/icons/assesment-item-icon.png'
 
 const assessments = [
@@ -14,6 +16,7 @@ const assessments = [
 const AssessmentsTab = () => {
 	return (
 		<div className='space-y-4'>
+			{/* Heading */}
 			<div>
 				<h3 className='text-[20px] font-bold text-[#282F3D]'>Assessments</h3>
 				<p className='text-sm text-[#697696]'>
@@ -21,13 +24,14 @@ const AssessmentsTab = () => {
 				</p>
 			</div>
 
+			{/* Assessment Items */}
 			<div className='grid grid-cols-1 gap-4'>
 				{assessments.map(({ short, title }) => (
-					<div
+					<Card
 						key={short}
-						className='flex justify-between items-center bg-[#fff] px-4 py-3 rounded-[12px] border border-[#E2E6F5] hover:shadow-sm transition-all'
+						className='flex justify-between items-center px-4 py-3 rounded-[12px] border border-[#E2E6F5] hover:shadow-sm transition-all'
 					>
-						<div className='flex items-center gap-3'>
+						<CardContent className='flex items-center gap-3 p-0'>
 							<Image
 								src={assessmentItemIcon}
 								alt={`${title} icon`}
@@ -41,15 +45,16 @@ const AssessmentsTab = () => {
 									{title}
 								</p>
 							</div>
-						</div>
+						</CardContent>
 
-						<Link
-							href='#'
+						<Button
+							asChild
+							variant='link'
 							className='text-sm text-green-600 font-medium hover:underline focus-visible:outline focus-visible:ring-2 focus-visible:ring-green-500 rounded'
 						>
-							See Assessment
-						</Link>
-					</div>
+							<Link href='#'>See Assessment</Link>
+						</Button>
+					</Card>
 				))}
 			</div>
 		</div>

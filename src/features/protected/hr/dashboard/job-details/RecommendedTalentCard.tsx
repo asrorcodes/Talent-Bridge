@@ -51,7 +51,7 @@ const RecommendedTalentCard: React.FC<RecommendedTalentCardProps> = ({
 	return (
 		<Link
 			href={`/hr/dashboard/talent-details/${encodedName}`}
-			className='block w-full rounded-2xl p-5 shadow border border-[#E2E6F5] hover:border-[#32C949] mt-5 hover:shadow-md transition'
+			className='block w-full rounded-2xl p-5 border border-[#E2E6F5] mt-5 shadow-[0px_0px_1px_0px_rgba(28,41,61,0.08)]'
 		>
 			{/* Header */}
 			<div className='flex justify-between items-start'>
@@ -68,7 +68,7 @@ const RecommendedTalentCard: React.FC<RecommendedTalentCardProps> = ({
 						<p className='text-sm text-[#697696] mt-1'>{role}</p>
 					</div>
 				</div>
-				<span className='text-xs font-medium text-[#027A48] bg-[#ECFDF3] px-3 py-1 rounded-full'>
+				<span className='text-xs font-medium text-[#07B012] bg-[#07B0121A] px-3 py-1 rounded-full'>
 					Open to offers
 				</span>
 			</div>

@@ -2,35 +2,9 @@
 import React from 'react'
 import Image from 'next/image'
 import experienceIcon from '@/assets/icons/work-experience-icon.png'
+import { Card, CardContent } from '@/components/ui/card'
 
 const workExperience = [
-	{
-		title: 'Lead User Experience Designer',
-		date: 'January 2022 - Present (1 yr, 10 m)',
-		location: 'San Francisco, CA',
-		type: 'Full-time',
-		company: 'Innovative Designs Inc.',
-		description:
-			'As a Lead User Experience Designer, I guide a dynamic team focused on creating innovative digital solutions. I collaborate closely with clients to bring their ideas to life throughout the design process. My work showcases a range of impactful projects, from brainstorming sessions to final delivery. I leverage modern design tools like Figma and Adobe XD, emphasizing user-friendly interfaces that enhance satisfaction and drive a 85% increase in user engagement. Furthermore, I conduct thorough usability tests to refine our designs based on user feedback.',
-	},
-	{
-		title: 'Lead User Experience Designer',
-		date: 'January 2022 - Present (1 yr, 10 m)',
-		location: 'San Francisco, CA',
-		type: 'Full-time',
-		company: 'Innovative Designs Inc.',
-		description:
-			'As a Lead User Experience Designer, I guide a dynamic team focused on creating innovative digital solutions. I collaborate closely with clients to bring their ideas to life throughout the design process. My work showcases a range of impactful projects, from brainstorming sessions to final delivery. I leverage modern design tools like Figma and Adobe XD, emphasizing user-friendly interfaces that enhance satisfaction and drive a 85% increase in user engagement. Furthermore, I conduct thorough usability tests to refine our designs based on user feedback.',
-	},
-	{
-		title: 'Lead User Experience Designer',
-		date: 'January 2022 - Present (1 yr, 10 m)',
-		location: 'San Francisco, CA',
-		type: 'Full-time',
-		company: 'Innovative Designs Inc.',
-		description:
-			'As a Lead User Experience Designer, I guide a dynamic team focused on creating innovative digital solutions. I collaborate closely with clients to bring their ideas to life throughout the design process. My work showcases a range of impactful projects, from brainstorming sessions to final delivery. I leverage modern design tools like Figma and Adobe XD, emphasizing user-friendly interfaces that enhance satisfaction and drive a 85% increase in user engagement. Furthermore, I conduct thorough usability tests to refine our designs based on user feedback.',
-	},
 	{
 		title: 'Lead User Experience Designer',
 		date: 'January 2022 - Present (1 yr, 10 m)',
@@ -64,7 +38,7 @@ const WorkExperienceTab = () => {
 			</div>
 
 			{workExperience.map((exp, idx) => (
-				<div
+				<Card
 					key={idx}
 					className='flex gap-4 border border-[#E2E6F5] rounded-lg p-4 bg-white hover:shadow-sm transition'
 				>
@@ -80,7 +54,7 @@ const WorkExperienceTab = () => {
 					</div>
 
 					{/* Right content */}
-					<div className='flex-1'>
+					<CardContent className='flex-1 p-0'>
 						<h4 className='font-bold text-[16px] leading-[100%] text-[#364057]'>
 							{exp.title}
 						</h4>
@@ -101,8 +75,8 @@ const WorkExperienceTab = () => {
 						<p className='mt-2 text-[14px] text-[#697696] leading-[18px]'>
 							{exp.description}
 						</p>
-					</div>
-				</div>
+					</CardContent>
+				</Card>
 			))}
 		</div>
 	)
