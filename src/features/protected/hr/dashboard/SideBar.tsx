@@ -13,6 +13,7 @@ import {
 	IoPricetagsSharp,
 	IoTimeSharp,
 } from 'react-icons/io5'
+import { RiMoneyDollarCircleFill } from 'react-icons/ri'
 
 const menuItems = [
 	{
@@ -46,9 +47,9 @@ const menuItems = [
 		icon: <IoPricetagsSharp className='text-xl' />,
 	},
 	{
-		label: 'Time off',
-		href: '/hr/time-off',
-		icon: <IoTimeSharp className='text-xl' />,
+		label: 'Payment history',
+		href: '/hr/payment-history',
+		icon: <RiMoneyDollarCircleFill className='text-xl' />,
 	},
 ]
 

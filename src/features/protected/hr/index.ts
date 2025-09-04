@@ -36,6 +36,7 @@ export { default as TalentCard } from './talents/TalentCard'
 export { default as JobsPage } from './jobs/JobsPage'
 export { default as JobCard } from './jobs/JobCard'
 
-// My plans
+// My pages
 export { default as MyPlanPage } from './my-plan/MyPlanPage'
 export { default as PricingPage } from './pricing/PricingPage'
+export { default as PaymentHistoryPage } from './payment-history/PaymentHistoryPage'
