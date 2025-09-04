@@ -8,9 +8,9 @@ import {
 	DialogDescription,
 } from '@/components/ui/dialog'
 import { PaymentMethodSelector } from './PaymentMethodSelector'
-import { FC } from 'react'
+import { Button } from '@/components/ui/button'
 
-export const PlanCard: FC = () => {
+export function PlanCard() {
 	return (
 		<div className='relative flex flex-col gap-4 overflow-hidden rounded-xl bg-green-600/5 p-5 shadow'>
 			{/* Title */}
@@ -45,9 +45,9 @@ export const PlanCard: FC = () => {
 			{/* Button with modal */}
 			<Dialog>
 				<DialogTrigger asChild>
-					<button className='flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2 font-semibold text-white transition-colors duration-200 hover:bg-cyan-600 md:text-lg'>
+					<Button className='flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-2 font-semibold text-white transition-colors duration-200 hover:bg-cyan-600 md:text-lg'>
 						View Current Plan
-					</button>
+					</Button>
 				</DialogTrigger>
 
 				<DialogContent>
