@@ -4,6 +4,8 @@ import React from 'react'
 import DiscoverStartUpCard from './DiscoverStartUpCard'
 import discoverStartupIcon1 from '@/assets/icons/discover-startup-icon1.png'
 import discoverStartupIcon2 from '@/assets/icons/discover-startup-icon2.png'
+import { Card, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 
 type Startup = {
 	id: number
@@ -90,23 +92,26 @@ const DiscoverStartUps: React.FC = () => {
 			<h2 className='text-3xl font-bold'>Find Startups</h2>
 
 			{startupSections.map(section => (
-				<section key={section.title}>
-					<div className='flex justify-between items-center mb-4'>
-						<h3 className='text-xl font-semibold'>{section.title}</h3>
-						<a
-							href={section.link}
-							className='text-sm text-blue-600 hover:underline'
+				<Card key={section.title} className='border-none shadow-none'>
+					<CardHeader className='flex flex-row items-center justify-between mb-4 p-0'>
+						<CardTitle className='text-xl font-semibold'>
+							{section.title}
+						</CardTitle>
+						<Button
+							variant='link'
+							className='text-sm text-blue-600 p-0 h-auto font-normal'
+							asChild
 						>
-							View all {section.title} Startups
-						</a>
-					</div>
+							<a href={section.link}>View all {section.title} Startups</a>
+						</Button>
+					</CardHeader>
 
 					<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
 						{section.startups.map(({ id, ...startup }) => (
 							<DiscoverStartUpCard key={id} {...startup} />
 						))}
 					</div>
-				</section>
+				</Card>
 			))}
 		</div>
 	)

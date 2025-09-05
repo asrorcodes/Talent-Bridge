@@ -1,6 +1,8 @@
 'use client'
 
 import Image, { StaticImageData } from 'next/image'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 
 export interface Article {
 	id: number
@@ -21,7 +23,7 @@ const DiscoverArticleCard: React.FC<DiscoverArticleCardProps> = ({
 	category,
 }) => {
 	return (
-		<div className='bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow'>
+		<Card className='rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition-shadow'>
 			<div className='relative aspect-video bg-gray-100'>
 				{image ? (
 					<Image
@@ -38,7 +40,7 @@ const DiscoverArticleCard: React.FC<DiscoverArticleCardProps> = ({
 				)}
 			</div>
 
-			<div className='p-5'>
+			<CardContent className='p-5'>
 				{category && (
 					<p className='text-xs text-gray-500 mb-2 uppercase'>{category}</p>
 				)}
@@ -47,14 +49,14 @@ const DiscoverArticleCard: React.FC<DiscoverArticleCardProps> = ({
 					{title}
 				</h3>
 
-				<button
+				<Button
 					className='bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors'
 					aria-label={`Read full article: ${title}`}
 				>
 					Read full article
-				</button>
-			</div>
-		</div>
+				</Button>
+			</CardContent>
+		</Card>
 	)
 }
 

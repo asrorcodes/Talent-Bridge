@@ -3,6 +3,8 @@
 import React, { useState } from 'react'
 import DiscoverArticleCard, { Article } from './DiscoverArticleCard'
 import { FiSearch } from 'react-icons/fi'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import image1 from '@/assets/images/discover-article-card-image1.png'
 
 const DiscoverArticles: React.FC = () => {
@@ -54,17 +56,17 @@ const DiscoverArticles: React.FC = () => {
 							selectedCategory.toLowerCase() === cat.toLowerCase()
 						return (
 							<li key={cat}>
-								<button
+								<Button
+									variant={isSelected ? 'default' : 'secondary'}
 									onClick={() => setSelectedCategory(cat)}
-									className={`px-4 py-2 rounded-full text-sm font-medium transition-colors
-                    ${
-											isSelected
-												? 'bg-green-500 text-white'
-												: 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-										}`}
+									className={
+										isSelected
+											? 'bg-green-500 h-8 hover:bg-green-600 text-white'
+											: 'bg-gray-100 h-8 text-gray-700 hover:bg-gray-200'
+									}
 								>
 									{cat}
-								</button>
+								</Button>
 							</li>
 						)
 					})}
@@ -73,12 +75,12 @@ const DiscoverArticles: React.FC = () => {
 				{/* Search input */}
 				<div className='relative w-full max-w-md'>
 					<FiSearch className='absolute left-4 top-1/2 -translate-y-1/2 text-[#99A7C4] text-xl pointer-events-none' />
-					<input
+					<Input
 						type='text'
 						value={searchQuery}
 						onChange={e => setSearchQuery(e.target.value)}
 						placeholder='Search articles...'
-						className='w-full rounded-xl border border-[#E2E6F5] bg-white py-2.5 pl-11 pr-4 text-sm text-[#697696] outline-none shadow-sm focus:ring-2 focus:ring-green-200'
+						className='pl-11 pr-4 h-9 text-sm text-[#697696] border-[#E2E6F5] shadow-sm '
 						aria-label='Search articles'
 					/>
 				</div>

@@ -1,5 +1,7 @@
 'use client'
+
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 
 interface ArticleCardProps {
 	imageUrl: string
@@ -26,12 +28,12 @@ const ArticleCard = ({ imageUrl, title, link }: ArticleCardProps) => {
 					{title}
 				</h2>
 
-				<Link
-					href={link}
+				<Button
+					asChild
 					className='bg-[#07B012] hover:bg-green-600 text-white px-4 py-3 rounded-md text-base font-semibold w-max transition-colors duration-300'
 				>
-					Read full article
-				</Link>
+					<Link href={link}>Read full article</Link>
+				</Button>
 			</div>
 		</div>
 	)
