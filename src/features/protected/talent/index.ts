@@ -25,7 +25,7 @@ export { default as MessagesPage } from './messages/MessagesPage'
 export { default as MessagesSidebar } from './messages/MessagesSidebar'
 
 // Profile
-export { default as Achievements } from './profile/Achievements'
+export { default as Achievements } from './profile/MoreDetails'
 export { default as EducationExperience } from './profile/EducationExperience '
 export { default as Identity } from './profile/Identity'
 export { default as ProfileAbout } from './profile/ProfileAbout'

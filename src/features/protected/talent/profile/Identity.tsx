@@ -1,6 +1,17 @@
 'use client'
+
 import React, { useState } from 'react'
 import ProfileMainHeading from './ProfileMainHeading'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const raceOptions: string[] = [
 	'Black / African-American',
@@ -23,11 +34,9 @@ const Identity: React.FC = () => {
 	const [showPronouns, setShowPronouns] = useState<boolean>(false)
 
 	const toggleRace = (race: string) => {
-		if (selectedRace.includes(race)) {
-			setSelectedRace(selectedRace.filter(r => r !== race))
-		} else {
-			setSelectedRace([...selectedRace, race])
-		}
+		setSelectedRace(prev =>
+			prev.includes(race) ? prev.filter(r => r !== race) : [...prev, race]
+		)
 	}
 
 	const inputStyle =
@@ -38,33 +47,32 @@ const Identity: React.FC = () => {
 			<ProfileMainHeading
 				title='Identity'
 				description={`At Wellfound, we're committed to helping companies hire in a more inclusive way. Part of that includes asking candidates to share demographic information so we can help recruiters understand and build their pipeline. 
-					
+          
 Self identifying is completely optional, and we'll handle your information with care. Your responses to gender and ethnicity will not be displayed on your profile, and displaying your pronouns is optional.`}
 			/>
-			<form className='space-y-6'>
+			<form className='space-y-6 w-full'>
 				{/* Pronouns */}
 				<div>
 					<label className='block text-sm font-medium text-[#282F3D] mb-1'>
 						Pronouns
 					</label>
-					<select
-						value={pronouns}
-						onChange={e => setPronouns(e.target.value)}
-						className={inputStyle}
-					>
-						<option value=''>Select pronouns</option>
-						<option value='he/him'>He/Him</option>
-						<option value='she/her'>She/Her</option>
-						<option value='they/them'>They/Them</option>
-						<option value='other'>Other</option>
-					</select>
+					<Select value={pronouns} onValueChange={setPronouns}>
+						<SelectTrigger className={inputStyle}>
+							<SelectValue placeholder='Select pronouns' />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value='he/him'>He/Him</SelectItem>
+							<SelectItem value='she/her'>She/Her</SelectItem>
+							<SelectItem value='they/them'>They/Them</SelectItem>
+							<SelectItem value='other'>Other</SelectItem>
+						</SelectContent>
+					</Select>
 					<div className='mt-2 flex items-center gap-2'>
-						<input
-							type='checkbox'
+						<Checkbox
 							id='displayPronouns'
 							checked={showPronouns}
-							onChange={() => setShowPronouns(!showPronouns)}
-							className='accent-[#07B012] w-4 h-4'
+							onCheckedChange={() => setShowPronouns(!showPronouns)}
+							className='border-[#E2E6F5] data-[state=checked]:bg-[#07B012]'
 						/>
 						<label htmlFor='displayPronouns' className='text-sm text-[#697696]'>
 							Display pronouns on my profile
@@ -77,18 +85,20 @@ Self identifying is completely optional, and we'll handle your information with 
 					<label className='block text-sm font-medium text-[#282F3D] mb-1'>
 						Gender identity
 					</label>
-					<select
-						value={genderIdentity}
-						onChange={e => setGenderIdentity(e.target.value)}
-						className={inputStyle}
-					>
-						<option value=''>Select gender identity</option>
-						<option value='male'>Male</option>
-						<option value='female'>Female</option>
-						<option value='non-binary'>Non-binary</option>
-						<option value='other'>Other</option>
-						<option value='prefer-not-to-say'>Prefer not to say</option>
-					</select>
+					<Select value={genderIdentity} onValueChange={setGenderIdentity}>
+						<SelectTrigger className={inputStyle}>
+							<SelectValue placeholder='Select gender identity' />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value='male'>Male</SelectItem>
+							<SelectItem value='female'>Female</SelectItem>
+							<SelectItem value='non-binary'>Non-binary</SelectItem>
+							<SelectItem value='other'>Other</SelectItem>
+							<SelectItem value='prefer-not-to-say'>
+								Prefer not to say
+							</SelectItem>
+						</SelectContent>
+					</Select>
 				</div>
 
 				{/* Race / Ethnicity */}
@@ -98,15 +108,14 @@ Self identifying is completely optional, and we'll handle your information with 
 					</label>
 					<div className='space-y-2'>
 						{raceOptions.map(race => (
-							<div key={race} className='flex items-center'>
-								<input
-									type='checkbox'
+							<div key={race} className='flex items-center gap-2'>
+								<Checkbox
 									id={race}
 									checked={selectedRace.includes(race)}
-									onChange={() => toggleRace(race)}
-									className='accent-[#07B012] w-4 h-4'
+									onCheckedChange={() => toggleRace(race)}
+									className='border-[#E2E6F5] data-[state=checked]:bg-[#07B012]'
 								/>
-								<label htmlFor={race} className='ml-2 text-sm text-[#697696]'>
+								<label htmlFor={race} className='text-sm text-[#697696]'>
 									{race}
 								</label>
 							</div>
@@ -116,12 +125,12 @@ Self identifying is completely optional, and we'll handle your information with 
 
 				{/* Submit Button */}
 				<div className='flex justify-end pt-4'>
-					<button
+					<Button
 						type='submit'
 						className='bg-[#07B012] text-white px-6 py-2 rounded-xl font-medium hover:bg-[#06960F] transition'
 					>
 						Next
-					</button>
+					</Button>
 				</div>
 			</form>
 		</div>

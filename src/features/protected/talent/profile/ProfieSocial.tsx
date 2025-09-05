@@ -1,5 +1,8 @@
+'use client'
+
 import React from 'react'
 import ProfileMainHeading from './ProfileMainHeading'
+import { Input } from '@/components/ui/input'
 
 const ProfieSocial = () => {
 	const socials = [
@@ -20,7 +23,7 @@ const ProfieSocial = () => {
 			/>
 			<div className='w-full flex flex-col gap-6'>
 				{socials.map((placeholder, index) => (
-					<input
+					<Input
 						key={index}
 						type='text'
 						placeholder={placeholder}

@@ -1,10 +1,23 @@
+'use client'
+
 import React from 'react'
 import ProfileMainHeading from './ProfileMainHeading'
 import { FiSearch } from 'react-icons/fi'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
 
 const WorkExperience = () => {
 	const inputClass =
-		'w-full rounded-xl bg-white border border-[#E2E6F5] p-4 opacity-100 outline-none font-medium text-[16px] leading-[20px] text-[#697696]'
+		'w-full rounded-xl bg-white border border-[#E2E6F5] opacity-100 outline-none font-medium text-[16px] leading-[20px] text-[#697696]'
 
 	return (
 		<div className='flex items-start justify-between gap-20'>
@@ -12,50 +25,64 @@ const WorkExperience = () => {
 				title='Your work experience'
 				description='What other positions have you held?'
 			/>
+
 			<div className='w-full flex flex-col gap-6 bg-[#F4F6FC] p-6 rounded-[20px]'>
 				{/* Search Field */}
 				<div className='relative w-full'>
 					<FiSearch className='absolute left-4 top-1/2 transform -translate-y-1/2 text-[#99A7C4] text-2xl' />
-					<input
+					<Input
 						type='text'
 						placeholder='Type to search'
 						className={'pl-12 pr-4 py-4 ' + inputClass}
 					/>
 				</div>
 
-				<input type='text' placeholder='Title' className={inputClass} />
-				<input type='text' placeholder='Start date' className={inputClass} />
+				<Input type='text' placeholder='Title' className={inputClass} />
+				<Input type='text' placeholder='Start date' className={inputClass} />
 
 				<div className='flex flex-col items-start gap-3'>
-					<input type='text' placeholder='End date' className={inputClass} />
-					<label className='flex items-center gap-2 text-[#697696] cursor-pointer'>
-						<input type='checkbox' className='accent-[#07B012] w-4 h-4' />I
-						currently work here
+					<Input type='text' placeholder='End date' className={inputClass} />
+					<label
+						htmlFor='currentWork'
+						className='flex items-center gap-2 text-[#697696] cursor-pointer'
+					>
+						<Checkbox
+							id='currentWork'
+							className='border-[#E2E6F5] data-[state=checked]:bg-[#07B012]'
+						/>
+						I currently work here
 					</label>
 				</div>
 
-				<textarea
+				<Textarea
 					placeholder='Enter description'
 					className='w-full min-h-[120px] rounded-xl bg-white border border-[#E2E6F5] p-4 outline-none font-medium text-[16px] leading-[20px] text-[#697696] resize-none'
-				></textarea>
+				/>
 
 				{/* Select Dropdown */}
-				<select className={inputClass}>
-					<option value=''>This position is a...</option>
-					<option value='full-time'>Full-time</option>
-					<option value='part-time'>Part-time</option>
-					<option value='freelance'>Freelance</option>
-					<option value='internship'>Internship</option>
-				</select>
+				<Select>
+					<SelectTrigger className={inputClass}>
+						<SelectValue placeholder='This position is a...' />
+					</SelectTrigger>
+					<SelectContent>
+						<SelectItem value='full-time'>Full-time</SelectItem>
+						<SelectItem value='part-time'>Part-time</SelectItem>
+						<SelectItem value='freelance'>Freelance</SelectItem>
+						<SelectItem value='internship'>Internship</SelectItem>
+					</SelectContent>
+				</Select>
 
 				{/* Buttons */}
 				<div className='flex justify-end gap-4'>
-					<button className='px-4 py-2 rounded-lg border border-[#E2E6F5] text-[#697696] hover:text-gray-800'>
+					<Button
+						variant='outline'
+						className='px-4 py-2 rounded-lg border border-[#E2E6F5] text-[#697696] hover:text-gray-800'
+					>
 						Cancel
-					</button>
-					<button className='px-4 py-2 rounded-lg bg-[#07B012] text-white font-semibold hover:bg-[#06960F]'>
+					</Button>
+					<Button className='px-4 py-2 rounded-lg bg-[#07B012] text-white font-semibold hover:bg-[#06960F]'>
 						Save
-					</button>
+					</Button>
 				</div>
 
 				{/* Add More */}
