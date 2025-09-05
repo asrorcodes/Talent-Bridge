@@ -1,6 +1,6 @@
 import React from 'react'
 import appleLogo from '@/assets/icons/apple-logo.png'
-import { AssessmentCard } from '..'
+import AssessmentCard from './AssessmentCard'
 
 const assessmentData = {
 	logo: appleLogo.src,
