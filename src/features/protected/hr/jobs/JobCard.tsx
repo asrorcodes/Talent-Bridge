@@ -1,14 +1,13 @@
 'use client'
-
-import React from 'react'
+import Image from 'next/image'
 import { IoCalendarNumber, IoTime } from 'react-icons/io5'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaUserTie } from 'react-icons/fa'
-import { FiTrash2 } from 'react-icons/fi'
-import { CiEdit } from 'react-icons/ci'
 import { InfoBox } from '../index'
 import { Card, CardContent } from '@/components/ui/card'
 import { FaMoneyBills } from 'react-icons/fa6'
+import trash from '@/assets/icons/trash.svg'
+import edit from '@/assets/icons/edit.svg'
 
 interface JobCardProps {
 	id: string
@@ -30,7 +29,6 @@ const JobCard: React.FC<JobCardProps> = ({
 	title,
 	createdBy,
 	createdAt,
-	location,
 	description,
 	startDate,
 	timezone,
@@ -76,19 +74,11 @@ const JobCard: React.FC<JobCardProps> = ({
 		<Card className='bg-white rounded-2xl p-5 border border-[#E2E6F5] relative shadow-[0_0_1px_0_#1C293D14]'>
 			{/* Edit & Delete Buttons */}
 			<div className='absolute top-4 right-4 flex gap-2'>
-				<button
-					onClick={onEdit}
-					className='p-2 rounded-[10px] bg-[#EBEFFA]'
-					title='Edit'
-				>
-					<CiEdit className='text-[#99A7C4] text-xl' />
+				<button className='p-2 rounded-[10px] bg-[#EBEFFA]'>
+					<Image src={edit} alt='edit' />
 				</button>
-				<button
-					onClick={onDelete}
-					className='p-2 rounded-[10px] bg-[#E800001A]'
-					title='Delete'
-				>
-					<FiTrash2 className='text-[#E80000] text-xl' />
+				<button className='p-2 rounded-[10px] bg-[#E800001A]'>
+					<Image src={trash} alt='trash' />
 				</button>
 			</div>
 

@@ -1,7 +1,8 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { FaAppleAlt } from 'react-icons/fa'
-import { FiGlobe, FiExternalLink } from 'react-icons/fi'
-import { AiOutlineUsergroupAdd } from 'react-icons/ai'
+import checkMark from '@/assets/icons/checkmark.svg'
+import view from '@/assets/icons/view.svg'
 
 const CompanyCard: React.FC = () => {
 	const companies = [
@@ -35,73 +36,55 @@ const CompanyCard: React.FC = () => {
 	]
 
 	return (
-		<div className='bg-white p-6 rounded-xl shadow-lg border border-gray-100 w-[68%]'>
+		<div className='bg-white p-6 rounded-xl shadow-[0px_0px_1px_0px_#1C293D14] border border-gray-100 w-[68%]'>
 			<div className='flex items-center justify-between mb-6'>
-				<h2 className='text-xl font-bold text-gray-900'>Top Companies</h2>
-				<Link
-					href='/companies'
-					className='text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1'
-				>
-					View all <FiExternalLink className='text-sm' />
-				</Link>
+				<h2 className='text-[#282F3D] font-bold text-[24px] leading-[32px]'>
+					Top Companies
+				</h2>
 			</div>
 
 			<div className='space-y-5'>
 				{companies.map((company, index) => (
-					<div
-						key={index}
-						className='p-5 rounded-lg border border-gray-200 hover:border-blue-200 hover:bg-blue-50/50 transition-all'
-					>
+					<div key={index} className='p-5 rounded-lg border border-gray-200'>
 						<div className='flex items-start gap-4'>
 							<div
-								className={`w-12 h-12 ${company.color} flex items-center justify-center rounded-lg shadow-sm`}
+								className={`w-12 h-12 ${company.color} flex items-center justify-center rounded-lg`}
 							>
 								<FaAppleAlt className='text-white text-xl' />
 							</div>
 
 							<div className='flex-1'>
-								<div className='flex items-start justify-between'>
-									<div>
-										<h3 className='text-lg font-semibold text-gray-900 flex items-center gap-2'>
-											{company.name}
-											<span className='text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full'>
-												{company.type}
-											</span>
-										</h3>
-										<p className='text-sm text-gray-600 flex items-center gap-2 mt-1'>
-											<FiGlobe className='text-blue-500' />
-											{company.location}
-										</p>
-									</div>
-									<div className='flex items-center gap-2 text-sm text-gray-500'>
-										<AiOutlineUsergroupAdd className='text-gray-500' />
-										<span>{company.followers}</span>
-									</div>
+								<div>
+									<h3 className='text-[#282F3D] font-semibold text-[20px] leading-[28px] flex items-center gap-2'>
+										{company.name} 🍏
+									</h3>
+									<p className='text-[#697696] text-sm flex items-center gap-2'>
+										{company.type} • {company.location}{' '}
+										<Image src={checkMark} alt='icon' />
+									</p>
 								</div>
 
-								<p className='mt-3 text-sm text-gray-700 line-clamp-2'>
-									{company.description}
-								</p>
+								<div className='relative mt-3'>
+									<p className='text-sm text-gray-700 line-clamp-3'>
+										{company.description}
+									</p>
+									<div className='absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white to-transparent pointer-events-none' />
+								</div>
 
 								<div className='mt-4 flex items-center justify-between'>
-									<div className='flex gap-2'>
-										<span className='text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full'>
-											Technology
-										</span>
-										<span className='text-xs px-2 py-1 bg-purple-100 text-purple-800 rounded-full'>
-											Fortune 500
-										</span>
-									</div>
 									<Link
 										href={`/company/${company.name
 											.toLowerCase()
 											.replace(/\s+/g, '-')}`}
 									>
-										<button className='px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-medium rounded-lg hover:from-blue-700 hover:to-blue-600 transition-all flex items-center gap-2'>
+										<button className='px-4 py-2 bg-[#07B012] text-white text-sm font-medium rounded-lg flex items-center gap-2'>
 											View Company
-											<FiExternalLink className='text-sm' />
 										</button>
 									</Link>
+									<div className='flex items-center gap-2 text-sm text-gray-500'>
+										<Image src={view} alt='view' />
+										<span>{company.followers}</span>
+									</div>
 								</div>
 							</div>
 						</div>

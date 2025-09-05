@@ -38,7 +38,6 @@ export { default as YourSkils } from './profile/YourSkils'
 
 // AssessmentsPage
 export { default as AssessmentsPage } from './assessments/AssessmentsPage'
-export { default as AssessmentCard } from './assessments/AssessmentCard'
 export { default as AssessmentsNew } from './assessments/AssessmentsNew'
 export { default as AssessmentInProgress } from './assessments/AssessmentInProgress'
 export { default as AssessmentCompleted } from './assessments/AssessmentCompleted'
