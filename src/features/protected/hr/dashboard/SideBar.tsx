@@ -4,14 +4,14 @@ import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { IoHome } from 'react-icons/io5'
 import {
+	IoHome,
 	IoPeopleSharp,
 	IoBriefcaseSharp,
 	IoCalendarSharp,
 	IoWalletSharp,
 	IoPricetagsSharp,
-	IoTimeSharp,
+	IoDocumentText,
 } from 'react-icons/io5'
 import { RiMoneyDollarCircleFill } from 'react-icons/ri'
 
@@ -32,7 +32,12 @@ const menuItems = [
 		icon: <IoBriefcaseSharp className='text-xl' />,
 	},
 	{
-		label: 'Calender',
+		label: 'My assessments',
+		href: '/hr/assessments',
+		icon: <IoDocumentText className='text-xl' />,
+	},
+	{
+		label: 'Calendar',
 		href: '/hr/calendar',
 		icon: <IoCalendarSharp className='text-xl' />,
 	},

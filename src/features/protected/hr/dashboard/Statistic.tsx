@@ -5,6 +5,7 @@ import { FaChevronCircleRight } from 'react-icons/fa'
 import statistic1 from '@/assets/icons/statistic-hr1.svg'
 import statistic2 from '@/assets/icons/statistic-hr2.svg'
 import statistic3 from '@/assets/icons/statistic-hr3.svg'
+import bgStatisticCard from '@/assets/images/bg-statictic-card.png'
 
 const Statistic = () => {
 	return (
@@ -40,7 +41,10 @@ const Statistic = () => {
 			</div>
 
 			{/* CTA Box */}
-			<div className='flex-1 h-[175px] px-5 py-4 relative rounded-2xl bg-[#07B012] flex flex-col justify-between items-end overflow-hidden'>
+			<div
+				className='flex-1 h-[175px] px-5 py-4 relative rounded-2xl flex flex-col justify-between items-end overflow-hidden bg-cover '
+				style={{ backgroundImage: `url(${bgStatisticCard.src})` }}
+			>
 				<div className='text-white text-xl font-semibold'>
 					Post a job and find the right talent for your project.
 				</div>
