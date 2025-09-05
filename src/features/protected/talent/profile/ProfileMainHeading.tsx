@@ -1,20 +1,23 @@
 import React from 'react'
+import { cn } from '@/lib/utils'
 
 interface ProfileMainHeadingProps {
 	title: string
 	description: string
+	className?: string
 }
 
 const ProfileMainHeading: React.FC<ProfileMainHeadingProps> = ({
 	title,
 	description,
+	className,
 }) => {
 	return (
-		<div className='w-[400px]'>
-			<h3 className='font-semibold text-[18px] leading-none tracking-normal text-[#282F3D]'>
+		<div className={cn('w-[400px]', className)}>
+			<h3 className='text-lg font-semibold text-[#282F3D] leading-none'>
 				{title}
 			</h3>
-			<p className='text-[14px] leading-[18px] tracking-normal text-[#697696] mt-2'>
+			<p className='mt-2 text-sm text-[#697696] leading-[18px]'>
 				{description}
 			</p>
 		</div>

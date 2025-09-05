@@ -1,86 +1,132 @@
 'use client'
-import { useState, useRef, ChangeEvent } from 'react'
-import { FiUpload, FiFile, FiX } from 'react-icons/fi'
+import clsx from 'clsx'
+import { useState } from 'react'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import FileIcon from '@/assets/icons/file-icon.svg'
+import FileIconLight from '@/assets/icons/file-icon-light.svg'
 import ProfileMainHeading from './ProfileMainHeading'
+import Image from 'next/image'
 
 const ResumeUploadForm = () => {
-	const [fileName, setFileName] = useState<string>('')
-	const [isHovered, setIsHovered] = useState<boolean>(false)
-	const fileInputRef = useRef<HTMLInputElement>(null)
+	const [files, setFiles] = useState<File[]>([])
+	const [dragActive, setDragActive] = useState(false)
+	const [error, setError] = useState<string | null>(null)
 
-	const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-		if (e.target.files && e.target.files.length > 0) {
-			setFileName(e.target.files[0].name)
+	const addFiles = (newFiles: File[]) => {
+		setError(null)
+
+		const validFiles = newFiles.filter(file => {
+			if (file.size > 20 * 1024 * 1024) {
+				setError(`❌ ${file.name} hajmi 20MB dan katta`)
+				return false
+			}
+			if (files.some(f => f.name === file.name && f.size === file.size)) {
+				setError(`⚠️ ${file.name} allaqachon qo‘shilgan`)
+				return false
+			}
+			return true
+		})
+
+		if (validFiles.length) {
+			setFiles([...files, ...validFiles])
 		}
 	}
 
-	const handleDropAreaClick = () => {
-		fileInputRef.current?.click()
+	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		if (e.target.files) addFiles(Array.from(e.target.files))
 	}
 
-	const handleRemoveFile = () => {
-		setFileName('')
-		if (fileInputRef.current) {
-			fileInputRef.current.value = ''
+	const removeFile = (index: number) =>
+		setFiles(files.filter((_, i) => i !== index))
+
+	const handleDrag = (e: React.DragEvent<HTMLDivElement>, active: boolean) => {
+		e.preventDefault()
+		if (e.type === 'drop') {
+			setDragActive(false)
+			if (e.dataTransfer.files) addFiles(Array.from(e.dataTransfer.files))
+		} else {
+			setDragActive(active)
 		}
 	}
 
 	return (
 		<div className='mt-8 flex items-start justify-between gap-20'>
 			<ProfileMainHeading
-				title='About'
-				description='Tell us about yourself so startups know who you are.'
+				title='Resume / CV'
+				description='Upload your latest resume or CV so startups know who you are.'
 			/>
 
 			<div className='w-full flex flex-col gap-6'>
+				{/* Drop zone */}
 				<div
-					className={`border-2 border-dashed rounded-lg p-8 text-center mb-4 cursor-pointer transition-colors
-          ${isHovered ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
-					onClick={handleDropAreaClick}
-					onMouseEnter={() => setIsHovered(true)}
-					onMouseLeave={() => setIsHovered(false)}
+					role='button'
+					tabIndex={0}
+					onDragOver={e => handleDrag(e, true)}
+					onDragLeave={e => handleDrag(e, false)}
+					onDrop={e => handleDrag(e, false)}
+					className={clsx(
+						'flex flex-col justify-center items-center gap-4 border-2 border-dashed rounded-xl transition-colors py-6 focus:outline-none cursor-pointer',
+						dragActive
+							? 'border-blue-500 bg-blue-50'
+							: 'border-[#07B012] bg-white'
+					)}
 				>
-					<input
-						type='file'
-						ref={fileInputRef}
-						onChange={handleFileChange}
-						accept='.pdf,.doc,.docx'
-						className='hidden'
-					/>
-					<FiUpload className='mx-auto h-8 w-8 text-gray-400 mb-2' />
-					<p className='text-gray-600 font-medium'>Drag or Drop your resume</p>
-					<p className='text-sm text-gray-500 mt-1'>
-						Maximum file size allowed is 20MB
-					</p>
+					<div className='flex flex-col items-center gap-2 px-4 text-center'>
+						<div className='flex items-center justify-center w-20 h-20 bg-white shadow rounded-full'>
+							<Image src={FileIcon} alt='file icon' className='w-9 h-9' />
+						</div>
+						<p className='text-sm sm:text-lg font-semibold text-[#282F3D] mt-6'>
+							Drag or Drop your resume
+						</p>
+						<label className='px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-700 cursor-pointer hover:bg-slate-100 flex items-center gap-2'>
+							<Image
+								src={FileIconLight}
+								alt='pdf file icon'
+								className='w-4 h-4'
+							/>
+							Choose file
+							<Input
+								type='file'
+								multiple
+								accept='.pdf,.doc,.docx,.jpg,.png'
+								onChange={handleFileChange}
+								className='hidden'
+							/>
+						</label>
+						<p className='text-xs sm:text-sm text-slate-500'>
+							Maximum file size allowed is 20MB
+						</p>
+						{error && <p className='text-xs text-red-600 mt-2'>{error}</p>}
+					</div>
 				</div>
 
-				{fileName && (
-					<div className='mb-4 p-3 bg-gray-100 rounded-md flex items-center justify-between'>
-						<div className='flex items-center'>
-							<FiFile className='h-5 w-5 text-gray-500 mr-2' />
-							<span className='text-gray-700'>{fileName}</span>
-						</div>
-						<button
-							onClick={handleRemoveFile}
-							className='text-gray-500 hover:text-gray-700'
-						>
-							<FiX className='h-5 w-5' />
-						</button>
+				{/* Files list */}
+				{files.length > 0 && (
+					<div className='space-y-2'>
+						<p className='text-base font-semibold text-slate-800'>
+							Uploaded files ({files.length})
+						</p>
+						{files.map((file, i) => (
+							<div
+								key={i}
+								className='flex justify-between items-center p-3 bg-slate-50 rounded-xl'
+							>
+								<span className='text-sm font-medium text-slate-800 truncate max-w-[70%]'>
+									{file.name}
+								</span>
+								<Button
+									variant='ghost'
+									size='icon'
+									onClick={() => removeFile(i)}
+									className='text-slate-500 hover:text-red-600'
+								>
+									✕
+								</Button>
+							</div>
+						))}
 					</div>
 				)}
-
-				<button
-					className={`w-full py-2 px-4 rounded-md transition duration-200 flex items-center justify-center
-          ${
-						fileName
-							? 'bg-blue-600 hover:bg-blue-700 text-white'
-							: 'bg-gray-200 text-gray-500 cursor-not-allowed'
-					}`}
-					disabled={!fileName}
-				>
-					<FiUpload className='mr-2' />
-					Upload your files
-				</button>
 			</div>
 		</div>
 	)
