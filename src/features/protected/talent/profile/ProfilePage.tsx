@@ -23,7 +23,7 @@ const ProfilePage = () => {
 	return (
 		<div className='w-full'>
 			{/* Header */}
-			<div className='bg-white p-6 rounded-2xl shadow-profile-shadow'>
+			<div className='bg-white p-6 rounded-2xl shadow-[0px_0px_1px_0px_#1C293D14]'>
 				<h2 className='font-semibold text-xl md:text-2xl text-gray-800'>
 					Edit your Talent Bridge profile
 				</h2>

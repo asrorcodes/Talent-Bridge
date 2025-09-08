@@ -38,10 +38,10 @@ const Hero: React.FC = () => {
 							Start assessment
 						</button>
 						<Link
-							href='/hr/login'
+							href='/hr/dashboard'
 							className='flex items-center gap-2 py-3 px-6 text-[18px] font-medium rounded-[14px] h-[52px] bg-[#07B012] text-white shadow-lg'
 						>
-							Find your way
+							Find talent
 							<Image
 								src={arrow}
 								alt='arrow'

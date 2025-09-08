@@ -3,6 +3,7 @@
 import Image, { StaticImageData } from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import Link from 'next/link'
 
 export interface Article {
 	id: number
@@ -50,10 +51,10 @@ const DiscoverArticleCard: React.FC<DiscoverArticleCardProps> = ({
 				</h3>
 
 				<Button
+					asChild
 					className='bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors'
-					aria-label={`Read full article: ${title}`}
 				>
-					Read full article
+					<Link href={`/talent/discover/${title}`}>Read full article</Link>
 				</Button>
 			</CardContent>
 		</Card>

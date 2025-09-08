@@ -25,12 +25,10 @@ const DiscoverPage = () => {
 						<ArticleCard
 							imageUrl={discoverImage1.src}
 							title='Hiring Now: 5 Startups Merging the Tech and Sports Industries in 2023'
-							link='/articles/startups-tech-sports'
 						/>
 						<ArticleCard
 							imageUrl={discoverImage2.src}
 							title='How AI Is Revolutionizing Frontend Development in 2025'
-							link='/articles/ai-frontend-2025'
 						/>
 					</div>
 

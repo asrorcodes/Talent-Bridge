@@ -5,6 +5,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Logo from '@/assets/icons/Logo.png'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
 
 const Navbar: React.FC = () => {
 	const pathname = usePathname()
@@ -39,18 +46,19 @@ const Navbar: React.FC = () => {
 				</ul>
 			</div>
 			<div className='flex items-center gap-4'>
-				<select
-					className='text-sm font-medium text-gray-800 bg-gray-100 border-none rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-green-600 transition-colors duration-200'
-					name='language'
-					id='language'
-				>
-					<option value='en'>EN</option>
-					<option value='ru'>RU</option>
-					<option value='uz'>UZ</option>
-				</select>
-				<Link href='#'>
+				<Select defaultValue='en' name='language'>
+					<SelectTrigger className='w-[72px] h-8 text-sm font-medium'>
+						<SelectValue placeholder='Select language' />
+					</SelectTrigger>
+					<SelectContent>
+						<SelectItem value='en'>EN</SelectItem>
+						<SelectItem value='ru'>RU</SelectItem>
+						<SelectItem value='uz'>UZ</SelectItem>
+					</SelectContent>
+				</Select>
+				<Link href='/talent/dashboard'>
 					<button className='py-2 px-5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-md'>
-						Login
+						Get started
 					</button>
 				</Link>
 			</div>
