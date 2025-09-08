@@ -1,9 +1,11 @@
-import React from 'react'
+import { AchievementsPage } from '@/features/protected/talent'
 
-const page = () => {
-  return (
-    <div>page</div>
-  )
+const Achievements = () => {
+	return (
+		<>
+			<AchievementsPage />
+		</>
+	)
 }
 
-export default page
+export default Achievements
