@@ -5,6 +5,7 @@ import { HiArrowLongLeft } from 'react-icons/hi2'
 import { FaAppleAlt } from 'react-icons/fa'
 import discoverImage1 from '@/assets/images/discover-article-card-image1.png'
 import checkMark from '@/assets/icons/checkmark.svg'
+import componyLogo from '@/assets/icons/apple-logo.png'
 
 const DiscoverDetailsPage = () => {
 	return (
@@ -45,9 +46,7 @@ const DiscoverDetailsPage = () => {
 				<CardContent className='p-6 space-y-6'>
 					{/* Company Info */}
 					<div className='flex items-start gap-4'>
-						<div className='w-12 h-12 flex items-center justify-center bg-black rounded-lg'>
-							<FaAppleAlt className='text-white text-xl' />
-						</div>
+						<Image src={componyLogo} alt='componey logo' />
 						<div className='flex-1'>
 							<h3 className='flex items-center gap-2 font-semibold text-[20px] leading-[28px] text-[#282F3D]'>
 								Apple Inc. 🍏
