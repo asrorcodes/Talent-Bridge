@@ -61,3 +61,4 @@ export { default as SocialSignUpButtons } from './signup/SocialSignUpButtons'
 // pages
 export { default as DiscoverDetailsPage } from './discover/discover-details/DiscoverDetailsPage'
 export { default as ComponyInfoDetailsPage } from './dashboard/company/ComponyInfoDetailsPage'
+export { default as AchievementsPage } from '../talent/achievements/AchievementsPage'
