@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { FaAppleAlt } from 'react-icons/fa'
 import checkMark from '@/assets/icons/checkmark.svg'
 import view from '@/assets/icons/view.svg'
+import componyLogo from '@/assets/icons/apple-logo.png'
 
 const CompanyCard: React.FC = () => {
 	const companies = [
@@ -47,11 +48,7 @@ const CompanyCard: React.FC = () => {
 				{companies.map((company, index) => (
 					<div key={index} className='p-5 rounded-lg border border-gray-200'>
 						<div className='flex items-start gap-4'>
-							<div
-								className={`w-12 h-12 ${company.color} flex items-center justify-center rounded-lg`}
-							>
-								<FaAppleAlt className='text-white text-xl' />
-							</div>
+							<Image src={componyLogo} alt='componey logo' />
 
 							<div className='flex-1'>
 								<div>
@@ -73,7 +70,7 @@ const CompanyCard: React.FC = () => {
 
 								<div className='mt-4 flex items-center justify-between'>
 									<Link
-										href={`/company/${company.name
+										href={`/talent/dashboard/company/${company.name
 											.toLowerCase()
 											.replace(/\s+/g, '-')}`}
 									>
