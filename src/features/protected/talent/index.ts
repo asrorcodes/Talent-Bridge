@@ -57,3 +57,6 @@ export { default as SignUpBanner } from './signup/SignUpBanner'
 export { default as SignUpSteps } from './signup/SignUpSteps'
 export { default as SignUpForm } from './signup/SignUpForm'
 export { default as SocialSignUpButtons } from './signup/SocialSignUpButtons'
+
+// pages
+export { default as DiscoverDetailsPage } from './discover/discover-details/DiscoverDetailsPage'

@@ -6,10 +6,9 @@ import { Button } from '@/components/ui/button'
 interface ArticleCardProps {
 	imageUrl: string
 	title: string
-	link: string
 }
 
-const ArticleCard = ({ imageUrl, title, link }: ArticleCardProps) => {
+const ArticleCard = ({ imageUrl, title }: ArticleCardProps) => {
 	return (
 		<div
 			className='relative w-full h-[350px] rounded-xl overflow-hidden bg-black group'
@@ -32,7 +31,7 @@ const ArticleCard = ({ imageUrl, title, link }: ArticleCardProps) => {
 					asChild
 					className='bg-[#07B012] hover:bg-green-600 text-white px-4 py-3 rounded-md text-base font-semibold w-max transition-colors duration-300'
 				>
-					<Link href={link}>Read full article</Link>
+					<Link href={`/talent/discover/${title}`}>Read full article</Link>
 				</Button>
 			</div>
 		</div>
