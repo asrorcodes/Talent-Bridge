@@ -3,11 +3,7 @@ import React from 'react'
 import CertificateImage from '@/assets/images/certificate.png'
 import Breadcrumb from '@/components/common/Breadcrumb'
 
-type Props = {
-	params: { slug: string }
-}
-
-const Certificate = ({ params }: Props) => {
+const Certificate = () => {
 	return (
 		<>
 			<Breadcrumb

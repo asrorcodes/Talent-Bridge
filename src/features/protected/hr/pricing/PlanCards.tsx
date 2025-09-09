@@ -27,11 +27,17 @@ type PlanCardsProps = {
 
 function PlanCards({ plans }: PlanCardsProps) {
 	return (
-		<div className='grid gap-6 lg:grid-cols-2 xl:grid-cols-3'>
+		<div className='grid gap-6 lg:grid-cols-2 xl:grid-cols-3 items-center'>
 			{plans.map(plan => (
 				<div
 					key={plan.id}
-					className='relative flex flex-col rounded-3xl bg-[#F4F6FC] px-4 py-6 border-t-8 border-[#07B012]'
+					className={`relative flex flex-col rounded-3xl bg-[#F4F6FC] px-4 py-6
+		${
+			plan.id !== 'free'
+				? 'border-t-8 border-[#07B012] min-h-[640px]'
+				: 'min-h-[610px]'
+		}
+	`}
 				>
 					{/* Popular Tag */}
 					{plan.popular && (
