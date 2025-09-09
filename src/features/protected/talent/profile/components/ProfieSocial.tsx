@@ -1,6 +1,5 @@
 'use client'
 
-import React from 'react'
 import ProfileMainHeading from './ProfileMainHeading'
 import { Input } from '@/components/ui/input'
 

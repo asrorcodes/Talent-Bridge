@@ -5,13 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Logo from '@/assets/icons/Logo.png'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
+import LanguageSwitcher from './LanguageSwitcher'
 
 const Navbar: React.FC = () => {
 	const pathname = usePathname()
@@ -45,19 +39,11 @@ const Navbar: React.FC = () => {
 					))}
 				</ul>
 			</div>
-			<div className='flex items-center gap-4'>
-				<Select defaultValue='en' name='language'>
-					<SelectTrigger className='w-[72px] h-8 text-sm font-medium'>
-						<SelectValue placeholder='Select language' />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value='en'>EN</SelectItem>
-						<SelectItem value='ru'>RU</SelectItem>
-						<SelectItem value='uz'>UZ</SelectItem>
-					</SelectContent>
-				</Select>
+
+			<div className='flex items-center gap-3'>
+				<LanguageSwitcher />
 				<Link href='/talent/dashboard'>
-					<button className='py-2 px-5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-md'>
+					<button className='h-9 px-4 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors border border-green-600 shadow-sm'>
 						Get started
 					</button>
 				</Link>

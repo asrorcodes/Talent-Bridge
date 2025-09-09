@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import Image from 'next/image'
 import componyLogo from '@/assets/icons/apple-logo.png'
 import checkMark from '@/assets/icons/checkmark.svg'
-import { Separator } from '@/components/ui/separator'
 
 const CompanyInfoDetailsPage = () => {
 	return (

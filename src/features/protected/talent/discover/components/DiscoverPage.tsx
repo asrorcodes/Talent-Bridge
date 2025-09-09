@@ -1,9 +1,11 @@
 'use client'
 
-import { ArticleCard, DiscoverArticles, DiscoverStartUps } from '..'
 import discoverImage1 from '@/assets/images/discover-article-card-image1.png'
 import discoverImage2 from '@/assets/images/discover-article-card-image2.png'
 import { Card, CardContent } from '@/components/ui/card'
+import ArticleCard from './ArticleCard'
+import DiscoverArticles from './DiscoverArticles'
+import DiscoverStartUps from './DiscoverStartUps'
 
 const DiscoverPage = () => {
 	return (
