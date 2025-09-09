@@ -7,24 +7,29 @@ import { FaPlusSquare } from 'react-icons/fa'
 // Icons
 import Microsoft from '@/assets/icons/microsoft.png'
 import AchievementCard from './AchievementCard'
+import { useRouter } from 'next/navigation'
 
 const achievements = [
 	{
+		id: 1,
 		company: 'Microsoft',
 		title: 'Excel Data Analyst Expert',
 		icon: Microsoft,
 	},
 	{
+		id: 2,
 		company: 'Microsoft',
 		title: 'Excel Data Analyst Expert',
 		icon: Microsoft,
 	},
 	{
+		id: 3,
 		company: 'Microsoft',
 		title: 'Excel Data Analyst Expert',
 		icon: Microsoft,
 	},
 	{
+		id: 4,
 		company: 'Microsoft',
 		title: 'Excel Data Analyst Expert',
 		icon: Microsoft,
@@ -32,12 +37,16 @@ const achievements = [
 ]
 
 const AchievementsPage = () => {
+	const router = useRouter()
 	return (
 		<>
 			{/* Header */}
 			<Card className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 p-5 rounded-xl'>
 				<h2 className='text-lg font-semibold'>Achievements</h2>
-				<Button className='bg-green-500 hover:bg-green-600 text-white w-full sm:w-auto'>
+				<Button
+					className='bg-green-500 hover:bg-green-600 text-white w-full sm:w-auto'
+					onClick={() => router.push(`/talent/achievements/add-achievments`)}
+				>
 					<FaPlusSquare className='w-4 h-4 mr-2' /> Add
 				</Button>
 			</Card>
