@@ -1,7 +1,10 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { SignUpBanner, SignUpForm, SignUpSteps, SocialSignUpButtons } from '..'
+import SignUpBanner from './SignUpBanner'
+import SignUpSteps from './SignUpSteps'
+import SignUpForm from './SignUpForm'
+import SocialSignUpButtons from './SocialSignUpButtons'
 
 const SignUpPage = () => {
 	return (

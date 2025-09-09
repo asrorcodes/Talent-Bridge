@@ -1,7 +1,7 @@
-import React from "react";
+import React from 'react'
 
 const CanditatePage = () => {
-  return <div>CanditatePage</div>;
-};
+	return <div>CanditatePage</div>
+}
 
-export default CanditatePage;
+export default CanditatePage

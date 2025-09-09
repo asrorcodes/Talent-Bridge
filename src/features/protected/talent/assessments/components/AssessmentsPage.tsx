@@ -2,12 +2,10 @@
 
 import React from 'react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import {
-	AssessmentCompleted,
-	AssessmentInProgress,
-	AssessmentPractice,
-	AssessmentsNew,
-} from '..'
+import AssessmentsNew from './AssessmentsNew'
+import AssessmentInProgress from './AssessmentInProgress'
+import AssessmentCompleted from './AssessmentCompleted'
+import AssessmentPractice from './AssessmentPractice'
 
 const assessmentsNav = [
 	{ title: 'New', value: 'new' },

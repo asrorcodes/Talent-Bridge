@@ -4,15 +4,13 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 
 import ProfileAbout from './ProfileAbout'
-import {
-	EducationExperience,
-	Identity,
-	ProfileSocial,
-	ResumeUploadForm,
-	WorkExperience,
-	YourSkils,
-} from '..'
 import MoreDetails from './MoreDetails'
+import WorkExperience from './WorkExperience'
+import EducationExperience from './EducationExperience '
+import YourSkils from './YourSkils'
+import Identity from './Identity'
+import ResumeUploadForm from './ResumeUploadForm'
+import ProfieSocial from './ProfieSocial'
 
 const ProfilePage = () => {
 	const profileNav = [
@@ -49,7 +47,7 @@ const ProfilePage = () => {
 						<div className='mt-6 bg-white p-6 rounded-xl shadow-sm space-y-10'>
 							<ProfileAbout />
 							<Separator className='bg-[#E2E6F5]' />
-							<ProfileSocial />
+							<ProfieSocial />
 							<Separator className='bg-[#E2E6F5]' />
 							<WorkExperience />
 							<Separator className='bg-[#E2E6F5]' />

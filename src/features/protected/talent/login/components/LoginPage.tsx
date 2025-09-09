@@ -1,6 +1,8 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import { LoginActions, LoginBanner, LoginForm } from '..'
+import LoginBanner from './LoginBanner'
+import LoginForm from './LoginForm'
+import LoginActions from './LoginActions'
 
 const LoginPage = () => {
 	const [email, setEmail] = useState('')

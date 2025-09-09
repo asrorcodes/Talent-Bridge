@@ -1,5 +1,5 @@
-import React from 'react'
-import { CompanyCard, ProfileCard } from '../index'
+import CompanyCard from './CompanyCard'
+import ProfileCard from './ProfileCard'
 
 const GeneralInfo = () => {
 	return (

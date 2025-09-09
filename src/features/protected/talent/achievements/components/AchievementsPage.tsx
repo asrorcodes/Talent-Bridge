@@ -6,7 +6,7 @@ import { FaPlusSquare } from 'react-icons/fa'
 
 // Icons
 import Microsoft from '@/assets/icons/microsoft.png'
-import AchievementCard from './AchievementCard'
+import AchievementCard from './add-achievments/AchievementCard'
 import { useRouter } from 'next/navigation'
 
 const achievements = [
