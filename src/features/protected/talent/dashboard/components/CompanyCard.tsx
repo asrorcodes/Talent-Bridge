@@ -1,14 +1,14 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import checkMark from '@/assets/icons/checkmark.svg'
 import view from '@/assets/icons/view.svg'
 import componyLogo from '@/assets/icons/apple-logo.png'
-import { useState } from 'react'
 
 const CompanyCard: React.FC = () => {
-	const [currentPage, setCurrentPage] = useState(2) // active page
+	const [currentPage, setCurrentPage] = useState(2)
 	const itemsPerPage = 10
 	const totalItems = 138
 	const totalPages = Math.ceil(totalItems / itemsPerPage)
