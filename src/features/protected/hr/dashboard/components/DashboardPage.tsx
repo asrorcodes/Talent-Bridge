@@ -5,7 +5,7 @@ import ScheduleCard from './ScheduleCard'
 
 const DashboardPage = () => {
 	return (
-		<section className='flex flex-col lg:flex-row gap-5 w-full'>
+		<section className='w-full flex flex-col gap-5 lg:flex-row'>
 			<JobsCard />
 			<ScheduleCard />
 		</section>
