@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { FaMoneyBills } from 'react-icons/fa6'
 import trash from '@/assets/icons/trash.svg'
 import edit from '@/assets/icons/edit.svg'
-import InfoBox from '../dashboard/InfoBox'
+import InfoBox from '../../dashboard/components/InfoBox'
 
 interface JobCardProps {
 	id: string
