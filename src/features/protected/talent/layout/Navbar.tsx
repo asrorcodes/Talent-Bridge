@@ -13,7 +13,6 @@ import {
 	FaSignOutAlt,
 	FaCog,
 	FaTrophy,
-	FaBullhorn,
 	FaQuestionCircle,
 } from 'react-icons/fa'
 import Image from 'next/image'
@@ -69,7 +68,7 @@ const Navbar: React.FC = () => {
 	return (
 		<div>
 			<div
-				className='flex items-center justify-between w-full px-10 py-4 border-b-2 border-[#07B012]'
+				className='flex items-center justify-between w-full px-10 py-4 border-b border-[#FFFFFF1A]'
 				style={{
 					background: 'linear-gradient(271.73deg, #2D8934 0%, #166727 100%)',
 				}}

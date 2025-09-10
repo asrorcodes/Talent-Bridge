@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { FaAppleAlt } from 'react-icons/fa'
 import checkMark from '@/assets/icons/checkmark.svg'
 import view from '@/assets/icons/view.svg'
 import componyLogo from '@/assets/icons/apple-logo.png'
@@ -14,7 +13,6 @@ const CompanyCard: React.FC = () => {
 			description:
 				'Apple Inc. is a world-renowned technology company headquartered in Cupertino, California. Founded in 1976, Apple has revolutionized the way people interact with technology through its innovative hardware products like the iPhone, iPad, MacBook.',
 			followers: '1.5K',
-			color: 'bg-gray-800',
 		},
 		{
 			name: 'Google LLC',
@@ -23,7 +21,6 @@ const CompanyCard: React.FC = () => {
 			description:
 				'Google LLC is an American multinational technology company focusing on search engine technology, online advertising, cloud computing, computer software, quantum computing, e-commerce, and artificial intelligence.',
 			followers: '2.3K',
-			color: 'bg-blue-500',
 		},
 		{
 			name: 'Microsoft',
@@ -32,32 +29,31 @@ const CompanyCard: React.FC = () => {
 			description:
 				'Microsoft Corporation is an American multinational technology corporation producing computer software, consumer electronics, personal computers, and related services.',
 			followers: '1.8K',
-			color: 'bg-green-600',
 		},
 	]
 
 	return (
-		<div className='bg-white p-6 rounded-xl shadow-[0px_0px_1px_0px_#1C293D14] border border-gray-100 w-[68%]'>
-			<div className='flex items-center justify-between mb-6'>
-				<h2 className='text-[#282F3D] font-bold text-[24px] leading-[32px]'>
-					Top Companies
-				</h2>
-			</div>
+		<div className='bg-white p-6 rounded-xl shadow-sm border border-gray-100'>
+			<h2 className='text-[#282F3D] font-bold text-2xl mb-6'>Top Companies</h2>
 
 			<div className='space-y-5'>
 				{companies.map((company, index) => (
 					<div key={index} className='p-5 rounded-lg border border-gray-200'>
 						<div className='flex items-start gap-4'>
-							<Image src={componyLogo} alt='componey logo' />
+							<Image
+								src={componyLogo}
+								alt='company logo'
+								className='w-12 h-12 object-contain'
+							/>
 
 							<div className='flex-1'>
 								<div>
-									<h3 className='text-[#282F3D] font-semibold text-[20px] leading-[28px] flex items-center gap-2'>
-										{company.name} 🍏
+									<h3 className='text-[#282F3D] font-semibold text-lg flex items-center gap-2'>
+										{company.name}
 									</h3>
-									<p className='text-[#697696] text-sm flex items-center gap-2'>
+									<p className='text-gray-500 text-sm flex items-center gap-2'>
 										{company.type} • {company.location}{' '}
-										<Image src={checkMark} alt='icon' />
+										<Image src={checkMark} alt='verified' className='w-4 h-4' />
 									</p>
 								</div>
 
@@ -74,12 +70,12 @@ const CompanyCard: React.FC = () => {
 											.toLowerCase()
 											.replace(/\s+/g, '-')}`}
 									>
-										<button className='px-4 py-2 bg-[#07B012] text-white text-sm font-medium rounded-lg flex items-center gap-2'>
+										<button className='px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg'>
 											View Company
 										</button>
 									</Link>
 									<div className='flex items-center gap-2 text-sm text-gray-500'>
-										<Image src={view} alt='view' />
+										<Image src={view} alt='views' className='w-4 h-4' />
 										<span>{company.followers}</span>
 									</div>
 								</div>
