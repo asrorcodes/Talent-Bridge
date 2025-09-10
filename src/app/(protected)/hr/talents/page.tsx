@@ -1,4 +1,4 @@
-import TalentsPage from '@/features/protected/hr/talents/TalentsPage'
+import TalentsPage from '@/features/protected/hr/talents/components/TalentsPage'
 
 const Talents = () => {
 	return (

@@ -8,7 +8,7 @@ import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaUserTie } from 'react-icons/fa'
 import { Badge } from '@/components/ui/badge'
 import broAvatar from '@/assets/images/bro.png'
-import InfoBox from '../dashboard/InfoBox'
+import InfoBox from '../../dashboard/components/InfoBox'
 
 interface TalentCardProps {
 	id: string
