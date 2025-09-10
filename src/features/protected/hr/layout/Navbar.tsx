@@ -1,68 +1,120 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Bro from '@/assets/icons/bro.svg'
+import notificationBadge from '@/assets/icons/notification-badge.svg'
+import calendarIcon from '@/assets/icons/calendar.svg'
 import Link from 'next/link'
-
 import {
-	FaBell,
+	FaRocket,
+	FaLock,
+	FaVolumeUp,
+	FaCircle,
 	FaUser,
 	FaSignOutAlt,
-	FaCog,
 	FaTrophy,
-	FaBullhorn,
 	FaQuestionCircle,
-	FaCalendarAlt,
+	FaBuilding,
 } from 'react-icons/fa'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import Statistic from './statistic/Statistic'
 
 const Navbar: React.FC = () => {
+	const [openMenu, setOpenMenu] = useState<'status' | 'profile' | null>(null)
+	const [selectedOption, setSelectedOption] = useState('Ready to interview')
 	const pathname = usePathname()
-	const [isProfileOpen, setIsProfileOpen] = useState(false)
+
+	const dropdownRef = useRef<HTMLDivElement>(null)
+
+	useEffect(() => {
+		function handleClickOutside(event: MouseEvent) {
+			if (
+				dropdownRef.current &&
+				!dropdownRef.current.contains(event.target as Node)
+			) {
+				setOpenMenu(null)
+			}
+		}
+		document.addEventListener('mousedown', handleClickOutside)
+		return () => document.removeEventListener('mousedown', handleClickOutside)
+	}, [])
 
 	return (
 		<div>
 			<div
-				className='flex items-center justify-between w-full px-10 py-4 border-b-2 border-[#07B012]'
+				className='flex items-center justify-between w-full px-10 py-4 border-b border-[#FFFFFF1A]'
 				style={{
 					background: 'linear-gradient(271.73deg, #2D8934 0%, #166727 100%)',
 				}}
 			>
-				<Link href='/hr/dashboard'>
+				<Link href='/talent/dashboard'>
 					<h1 className='text-white text-2xl font-semibold'>Talent bridge</h1>
 				</Link>
-				<div className='flex items-center gap-4 relative'>
-					<span className='bg-[#1C7229] p-3 rounded-lg text-white hover:bg-[#1a5e26] transition-colors cursor-pointer'>
-						<FaBell className='text-xl' />
+
+				<div ref={dropdownRef} className='flex items-center gap-4 relative'>
+					{/* Notifications */}
+					<span className='bg-[#1C7229] p-3 rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
+						<Image src={notificationBadge} alt='notification' />
 					</span>
-					<span className='bg-[#1C7229] p-3 rounded-lg text-white hover:bg-[#1a5e26] transition-colors cursor-pointer'>
-						<FaCalendarAlt className='text-lg' />
+
+					{/* Heart */}
+					<span className='bg-[#1C7229] p-3 rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
+						<Image src={calendarIcon} alt='favorites' />
 					</span>
 
 					{/* Profile Dropdown */}
 					<div className='relative'>
 						<div
-							className='flex justify-between items-center gap-3 bg-[#1C7229] px-4 py-2 rounded-lg cursor-pointer hover:bg-[#1a5e26] transition-colors'
-							onClick={() => setIsProfileOpen(!isProfileOpen)}
+							className='flex items-center gap-3 bg-[#1C7229] px-4 py-2 rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'
+							onClick={() =>
+								setOpenMenu(openMenu === 'profile' ? null : 'profile')
+							}
 						>
-							<div className='flex items-center gap-2'>
-								<Image
-									src={Bro}
-									alt='Profile'
-									width={28}
-									height={28}
-									className='rounded-full border-2 border-blue-100'
-								/>
-							</div>
+							<Image
+								src={Bro}
+								alt='Profile'
+								width={28}
+								height={28}
+								className='rounded-full border-2 border-blue-100'
+							/>
 							<span className='text-xs text-white'>
-								{isProfileOpen ? '▲' : '▼'}
+								{openMenu === 'profile' ? (
+									<svg
+										width='16'
+										height='16'
+										viewBox='0 0 16 16'
+										fill='none'
+										xmlns='http://www.w3.org/2000/svg'
+									>
+										{' '}
+										<path
+											d='M11.9473 10.0467L4.05371 10.0467C3.8603 10.0467 3.75969 9.81099 3.89648 9.67167L6.03418 7.53397L7.34668 6.2205C7.70475 5.86242 8.28841 5.86242 8.64648 6.2205L12.0996 9.67362C12.2388 9.81279 12.1402 10.0463 11.9473 10.0467Z'
+											fill='white'
+											stroke='white'
+										/>{' '}
+									</svg>
+								) : (
+									<svg
+										width='16'
+										height='16'
+										viewBox='0 0 16 16'
+										fill='none'
+										xmlns='http://www.w3.org/2000/svg'
+									>
+										{' '}
+										<path
+											d='M4.05273 5.95333H11.9463C12.1397 5.95333 12.2403 6.18901 12.1035 6.32833L9.96582 8.46603L8.65332 9.7795C8.29525 10.1376 7.71159 10.1376 7.35352 9.7795L3.90039 6.32638C3.76122 6.1872 3.85978 5.95368 4.05273 5.95333Z'
+											fill='white'
+											stroke='white'
+										/>{' '}
+									</svg>
+								)}
 							</span>
 						</div>
-						{isProfileOpen && (
-							<div className='absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-20 border border-gray-100 overflow-hidden'>
-								{/* Profile Header */}
-								<div className='p-4 border-b border-gray-100'>
+
+						{openMenu === 'profile' && (
+							<div className='absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-20 border'>
+								<div className='p-4 border-b'>
 									<div className='flex items-center gap-3'>
 										<Image
 											src={Bro}
@@ -72,85 +124,45 @@ const Navbar: React.FC = () => {
 											className='rounded-full border-2 border-blue-100'
 										/>
 										<div>
-											<h3 className='font-medium text-gray-900'>John Doe</h3>
+											<h3 className='font-medium'>John Doe</h3>
 											<p className='text-xs text-gray-500'>john@example.com</p>
 										</div>
 									</div>
 								</div>
 
-								{/* Personal Section */}
 								<div className='py-1'>
-									<h4 className='px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-										Personal
-									</h4>
 									<Link
 										href='#'
-										className='flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50'
-										onClick={() => setIsProfileOpen(false)}
+										className='flex items-center gap-3 px-4 py-2 hover:bg-gray-50'
 									>
-										<FaUser className='text-gray-500 flex-shrink-0' />
-										<span>Edit Profile</span>
+										<FaUser /> Edit Profile
 									</Link>
 									<Link
 										href='#'
-										className='flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50'
-										onClick={() => setIsProfileOpen(false)}
+										className='flex items-center gap-3 px-4 py-2 hover:bg-gray-50'
 									>
-										<FaCog className='text-gray-500 flex-shrink-0' />
-										<span>Settings</span>
+										<FaTrophy /> Achievements
 									</Link>
 									<Link
 										href='#'
-										className='flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50'
-										onClick={() => setIsProfileOpen(false)}
+										className='flex items-center gap-3 px-4 py-2 hover:bg-gray-50'
 									>
-										<FaBell className='text-gray-500 flex-shrink-0' />
-										<span>Notifications</span>
-									</Link>
-									<Link
-										href='#'
-										className='flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50'
-										onClick={() => setIsProfileOpen(false)}
-									>
-										<FaTrophy className='text-gray-500 flex-shrink-0' />
-										<span>Achievements</span>
-									</Link>
-									<Link
-										href='#'
-										className='flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50'
-										onClick={() => setIsProfileOpen(false)}
-									>
-										<FaBullhorn className='text-gray-500 flex-shrink-0' />
-										<span>Referrals</span>
+										<FaBuilding /> Edit company
 									</Link>
 								</div>
 
-								{/* Support Section */}
-								<div className='py-1 border-t border-gray-100'>
-									<h4 className='px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-										Support
-									</h4>
+								<div className='py-1 border-t'>
 									<Link
 										href='#'
-										className='flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50'
-										onClick={() => setIsProfileOpen(false)}
+										className='flex items-center gap-3 px-4 py-2 hover:bg-gray-50'
 									>
-										<FaQuestionCircle className='text-gray-500 flex-shrink-0' />
-										<span>Help Center</span>
+										<FaQuestionCircle /> Help Center
 									</Link>
 								</div>
 
-								{/* Logout */}
-								<div className='py-1 border-t border-gray-100'>
-									<button
-										onClick={() => {
-											alert('Logging out...')
-											setIsProfileOpen(false)
-										}}
-										className='w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-gray-50'
-									>
-										<FaSignOutAlt className='text-red-500 flex-shrink-0' />
-										<span>Logout</span>
+								<div className='py-1 border-t'>
+									<button className='w-full flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-gray-50'>
+										<FaSignOutAlt /> Logout
 									</button>
 								</div>
 							</div>
@@ -158,7 +170,8 @@ const Navbar: React.FC = () => {
 					</div>
 				</div>
 			</div>
-			{pathname === '/hr/dashboard' ? <Statistic /> : ''}
+
+			{pathname === '/hr/dashboard' && <Statistic />}
 		</div>
 	)
 }

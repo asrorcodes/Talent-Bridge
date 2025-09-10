@@ -33,6 +33,7 @@ import EducationTab from './EducationTab'
 import SkillsTab from './SkillsTab'
 import MoreDetailsTab from './MoreDetailsTab'
 import InfoBox from '../InfoBox'
+import Breadcrumb from '@/components/common/Breadcrumb'
 
 const TalentDetailsPage = () => {
 	const { name } = useParams()
@@ -92,13 +93,16 @@ const TalentDetailsPage = () => {
 	return (
 		<>
 			{/* Breadcrumb */}
-			<nav className='flex items-center gap-2 text-sm text-[#475467]'>
-				<IoHome className='w-5 h-5 text-[#99A7C4]' />
-				<MdKeyboardArrowRight className='w-4 h-4 text-[#D0D5DD]' />
-				<span className='font-medium'>Frontend Developer</span>
-				<MdKeyboardArrowRight className='w-4 h-4 text-[#D0D5DD]' />
-				<span className='font-semibold text-[#07B012]'>{decodedName}</span>
-			</nav>
+			<Breadcrumb
+				items={[
+					{ href: '/hr/dashboard', label: 'Dashboard' },
+					{
+						href: '/hr/dashboard/job-details/Web%20Developer',
+						label: 'Web developer',
+					},
+					{ href: '', label: decodedName },
+				]}
+			/>
 
 			{/* Profile Header */}
 			<Image

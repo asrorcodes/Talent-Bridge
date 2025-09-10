@@ -1,12 +1,13 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { IoTime } from 'react-icons/io5'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaUserTie } from 'react-icons/fa'
 import InfoBox from '../InfoBox'
+import { Checkbox } from '@/components/ui/checkbox'
 
 interface RecommendedTalentCardProps {
 	id: string
@@ -49,55 +50,63 @@ const RecommendedTalentCard: React.FC<RecommendedTalentCardProps> = ({
 	)
 
 	return (
-		<Link
-			href={`/hr/dashboard/talent-details/${encodedName}`}
-			className='block w-full rounded-2xl p-5 border border-[#E2E6F5] mt-5 shadow-[0px_0px_1px_0px_rgba(28,41,61,0.08)]'
+		<div
+			className={`flex gap-4 w-full rounded-2xl p-5 border border-[#E2E6F5] mt-5 shadow-[0px_0px_1px_0px_rgba(28,41,61,0.08)]`}
 		>
-			{/* Header */}
-			<div className='flex justify-between items-start'>
-				<div className='flex items-center gap-4'>
-					<Image
-						src={avatar}
-						alt={name}
-						width={50}
-						height={50}
-						className='rounded-full object-cover'
-					/>
-					<div>
-						<h3 className='font-semibold text-[#282F3D]'>{name}</h3>
-						<p className='text-sm text-[#697696] mt-1'>{role}</p>
+			{/* Checkbox */}
+			<Checkbox className='data-[state=checked]:bg-green-600 data-[state=checked]:border-green-600 mt-1' />
+
+			{/* Card Content */}
+			<Link
+				href={`/hr/dashboard/talent-details/${encodedName}`}
+				className='flex-1'
+			>
+				{/* Header */}
+				<div className='flex justify-between items-start'>
+					<div className='flex items-center gap-4'>
+						<Image
+							src={avatar}
+							alt={name}
+							width={50}
+							height={50}
+							className='rounded-full object-cover'
+						/>
+						<div>
+							<h3 className='font-semibold text-[#282F3D]'>{name}</h3>
+							<p className='text-sm text-[#697696] mt-1'>{role}</p>
+						</div>
 					</div>
-				</div>
-				<span className='text-xs font-medium text-[#07B012] bg-[#07B0121A] px-3 py-1 rounded-full'>
-					Open to offers
-				</span>
-			</div>
-
-			{/* Price */}
-			<p className='text-[#282F3D] text-lg font-semibold mt-4'>
-				{price}
-				<span className='text-sm font-normal text-[#697696]'> / month</span>
-			</p>
-
-			{/* InfoBox Section */}
-			<div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6'>
-				{info.map((item, idx) => (
-					<InfoBox key={idx} {...item} />
-				))}
-			</div>
-
-			{/* Skills */}
-			<div className='flex flex-wrap gap-2 mt-5'>
-				{skills.map(skill => (
-					<span
-						key={skill}
-						className='bg-[#F2F4F7] text-[#344054] text-sm px-3 py-1 rounded-full'
-					>
-						{skill}
+					<span className='text-xs font-medium text-[#07B012] bg-[#07B0121A] px-3 py-1 rounded-full'>
+						Open to offers
 					</span>
-				))}
-			</div>
-		</Link>
+				</div>
+
+				{/* Price */}
+				<p className='text-[#282F3D] text-lg font-semibold mt-4'>
+					{price}
+					<span className='text-sm font-normal text-[#697696]'> / month</span>
+				</p>
+
+				{/* InfoBox Section */}
+				<div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6'>
+					{info.map((item, idx) => (
+						<InfoBox key={idx} {...item} />
+					))}
+				</div>
+
+				{/* Skills */}
+				<div className='flex flex-wrap gap-2 mt-5'>
+					{skills.map(skill => (
+						<span
+							key={skill}
+							className='bg-[#F2F4F7] text-[#344054] text-sm px-3 py-1 rounded-full'
+						>
+							{skill}
+						</span>
+					))}
+				</div>
+			</Link>
+		</div>
 	)
 }
 

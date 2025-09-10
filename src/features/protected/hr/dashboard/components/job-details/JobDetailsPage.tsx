@@ -2,22 +2,15 @@
 
 import { useParams } from 'next/navigation'
 import React from 'react'
-import { IoHome, IoCalendarNumber, IoTime } from 'react-icons/io5'
-import { MdKeyboardArrowRight } from 'react-icons/md'
+import { IoCalendarNumber, IoTime } from 'react-icons/io5'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaMoneyBillWave, FaUserTie } from 'react-icons/fa'
 
 import avatar from '@/assets/images/bro.png'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
 import InfoBox from '../InfoBox'
 import RecommendedTalentCard from './RecommendedTalentCard'
+import Breadcrumb from '@/components/common/Breadcrumb'
 
 interface Job {
 	title: string
@@ -84,16 +77,9 @@ const talents: Talent[] = [
 	},
 ]
 
-const filters = [
-	'Location',
-	'Minimum Overlapping Hours',
-	'Rate Range',
-	'Years of Experience',
-]
-
 const JobDetailsPage: React.FC = () => {
-	const { title } = useParams()
-	const decodedTitle = decodeURIComponent(title as string)
+	const params = useParams() as Record<string, string>
+	const decodedTitle = decodeURIComponent(params.title)
 	const job = jobs.find(j => j.title === decodedTitle)
 
 	if (!job) {
@@ -106,12 +92,12 @@ const JobDetailsPage: React.FC = () => {
 
 	return (
 		<div className='space-y-5'>
-			{/* Breadcrumb */}
-			<div className='flex items-center gap-2 text-sm text-[#99A7C4]'>
-				<IoHome />
-				<MdKeyboardArrowRight />
-				<span className='text-[#07B012] font-semibold'>{decodedTitle}</span>
-			</div>
+			<Breadcrumb
+				items={[
+					{ href: '/hr/dashboard', label: 'Dashboard' },
+					{ href: '', label: decodedTitle },
+				]}
+			/>
 
 			{/* Job Details */}
 			<Card className='rounded-2xl shadow border border-[#E2E6F5]'>
