@@ -1,7 +1,5 @@
-import React from 'react'
-
-const page = () => {
-	return <div>page</div>
+const Calendar = () => {
+	return <div>Calendar</div>
 }
 
-export default page
+export default Calendar

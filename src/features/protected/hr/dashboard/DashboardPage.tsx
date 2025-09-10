@@ -1,6 +1,7 @@
 'use client'
 
-import { JobsCard, ScheduleCard } from '..'
+import JobsCard from './JobsCard'
+import ScheduleCard from './ScheduleCard'
 
 const DashboardPage = () => {
 	return (

@@ -3,10 +3,10 @@
 import React, { useMemo } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { InfoBox } from '../../index'
 import { IoTime } from 'react-icons/io5'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaUserTie } from 'react-icons/fa'
+import InfoBox from '../InfoBox'
 
 interface RecommendedTalentCardProps {
 	id: string
