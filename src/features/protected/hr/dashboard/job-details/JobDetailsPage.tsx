@@ -8,7 +8,6 @@ import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaMoneyBillWave, FaUserTie } from 'react-icons/fa'
 
 import avatar from '@/assets/images/bro.png'
-import { AssessmentOptions, InfoBox, RecommendedTalentCard } from '../..'
 import { Card, CardContent } from '@/components/ui/card'
 import {
 	Select,
@@ -17,6 +16,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select'
+import InfoBox from '../InfoBox'
+import RecommendedTalentCard from './RecommendedTalentCard'
 
 interface Job {
 	title: string

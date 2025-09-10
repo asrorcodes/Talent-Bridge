@@ -1,7 +1,5 @@
 'use client'
 
-import React from 'react'
-import { JobCard } from '../index'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,6 +10,7 @@ import {
 	SelectValue,
 } from '@/components/ui/select'
 import { FiSearch } from 'react-icons/fi'
+import JobCard from './JobCard'
 
 const filterOptions = [
 	'Location',

@@ -1,7 +1,7 @@
 'use client'
 import { usePathname } from 'next/navigation'
 import { AssessmentOptions, Navbar } from '@/features/protected/hr'
-import SideBar from '@/features/protected/hr/dashboard/SideBar'
+import SideBar from '@/features/protected/hr/layout/SideBar'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname()

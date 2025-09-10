@@ -3,11 +3,11 @@ import Image from 'next/image'
 import { IoCalendarNumber, IoTime } from 'react-icons/io5'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaUserTie } from 'react-icons/fa'
-import { InfoBox } from '../index'
 import { Card, CardContent } from '@/components/ui/card'
 import { FaMoneyBills } from 'react-icons/fa6'
 import trash from '@/assets/icons/trash.svg'
 import edit from '@/assets/icons/edit.svg'
+import InfoBox from '../dashboard/InfoBox'
 
 interface JobCardProps {
 	id: string

@@ -7,9 +7,10 @@ import Microsoft from '@/assets/icons/microsoft.png'
 import checkMark from '@/assets/icons/checkmark.svg'
 import edit from '@/assets/icons/edit.svg'
 import view from '@/assets/icons/view.svg'
+import Link from 'next/link'
 
 const ProfileCard: React.FC = () => {
-	const achievements = Array(4).fill({
+	const achievements = Array(3).fill({
 		company: 'Microsoft',
 		title: 'Excel Data Analyst Expert',
 		icon: Microsoft,
@@ -96,6 +97,16 @@ const ProfileCard: React.FC = () => {
 							</div>
 						</div>
 					))}
+				</div>
+
+				{/* View all */}
+				<div className='mt-4 text-center'>
+					<Link
+						href='/talent/achievements'
+						className='text-green-600 font-medium hover:underline'
+					>
+						View all
+					</Link>
 				</div>
 			</div>
 		</div>

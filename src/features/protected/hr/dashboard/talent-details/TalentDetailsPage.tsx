@@ -21,19 +21,18 @@ import { IoHome, IoTime } from 'react-icons/io5'
 import { MdAttachMoney, MdKeyboardArrowRight } from 'react-icons/md'
 import { BsCheckCircleFill } from 'react-icons/bs'
 
-import { InfoBox } from '../../index'
 import avatarProfilePhoto from '@/assets/icons/bro.svg'
 import profileHeaderImage from '@/assets/images/profile-header-image.png'
-import {
-	AssessmentsTab,
-	WorkExperienceTab,
-	AchievementsTab,
-	EducationTab,
-	SkillsTab,
-	MoreDetailsTab,
-} from '../../index'
-import { Card, CardContent } from '@/components/ui/card'
+
+import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import AssessmentsTab from './AssessmentsTab'
+import WorkExperienceTab from './WorkExperienceTab'
+import AchievementsTab from './AchievementsTab'
+import EducationTab from './EducationTab'
+import SkillsTab from './SkillsTab'
+import MoreDetailsTab from './MoreDetailsTab'
+import InfoBox from '../InfoBox'
 
 const TalentDetailsPage = () => {
 	const { name } = useParams()

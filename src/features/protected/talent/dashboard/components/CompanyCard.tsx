@@ -1,10 +1,18 @@
+'use client'
+
 import Link from 'next/link'
 import Image from 'next/image'
 import checkMark from '@/assets/icons/checkmark.svg'
 import view from '@/assets/icons/view.svg'
 import componyLogo from '@/assets/icons/apple-logo.png'
+import { useState } from 'react'
 
 const CompanyCard: React.FC = () => {
+	const [currentPage, setCurrentPage] = useState(2) // active page
+	const itemsPerPage = 10
+	const totalItems = 138
+	const totalPages = Math.ceil(totalItems / itemsPerPage)
+
 	const companies = [
 		{
 			name: 'Apple Inc.',
@@ -31,6 +39,13 @@ const CompanyCard: React.FC = () => {
 			followers: '1.8K',
 		},
 	]
+
+	// pagination helper
+	const handlePageChange = (page: number) => {
+		if (page >= 1 && page <= totalPages) {
+			setCurrentPage(page)
+		}
+	}
 
 	return (
 		<div className='bg-white p-6 rounded-xl shadow-sm border border-gray-100'>
@@ -83,6 +98,49 @@ const CompanyCard: React.FC = () => {
 						</div>
 					</div>
 				))}
+			</div>
+
+			{/* Pagination */}
+			<div className='mt-8 flex items-center justify-between text-sm text-gray-600'>
+				<span>
+					{(currentPage - 1) * itemsPerPage + 1}-
+					{Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}{' '}
+					items
+				</span>
+
+				<div className='flex items-center gap-2'>
+					<button
+						onClick={() => handlePageChange(currentPage - 1)}
+						disabled={currentPage === 1}
+						className='px-3 py-1 border rounded-md disabled:opacity-50'
+					>
+						&lt;
+					</button>
+
+					{[1, currentPage, totalPages].map((page, idx) => (
+						<button
+							key={idx}
+							onClick={() => handlePageChange(page)}
+							className={`px-3 py-1 rounded-md ${
+								currentPage === page
+									? 'bg-green-600 text-white'
+									: 'border border-gray-300'
+							}`}
+						>
+							{page}
+						</button>
+					))}
+
+					<span className='px-2'>...</span>
+
+					<button
+						onClick={() => handlePageChange(currentPage + 1)}
+						disabled={currentPage === totalPages}
+						className='px-3 py-1 border rounded-md disabled:opacity-50'
+					>
+						&gt;
+					</button>
+				</div>
 			</div>
 		</div>
 	)

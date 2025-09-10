@@ -14,8 +14,8 @@ import {
 	FaCalendarAlt,
 } from 'react-icons/fa'
 import Image from 'next/image'
-import { Statistic } from './index'
 import { usePathname } from 'next/navigation'
+import Statistic from './statistic/Statistic'
 
 const Navbar: React.FC = () => {
 	const pathname = usePathname()

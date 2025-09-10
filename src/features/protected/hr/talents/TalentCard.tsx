@@ -6,9 +6,9 @@ import Link from 'next/link'
 import { IoTime } from 'react-icons/io5'
 import { HiOutlineGlobeAlt } from 'react-icons/hi'
 import { FaUserTie } from 'react-icons/fa'
-import { InfoBox } from '../index'
 import { Badge } from '@/components/ui/badge'
 import broAvatar from '@/assets/images/bro.png'
+import InfoBox from '../dashboard/InfoBox'
 
 interface TalentCardProps {
 	id: string
