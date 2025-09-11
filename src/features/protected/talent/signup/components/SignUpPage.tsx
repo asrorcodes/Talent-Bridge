@@ -1,37 +1,58 @@
 'use client'
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import SignUpBanner from './SignUpBanner'
 import SignUpSteps from './SignUpSteps'
-import SignUpForm from './SignUpForm'
+import StepExperience from './steps/StepExperience'
+import StepResume from './steps/StepResume'
 import SocialSignUpButtons from './SocialSignUpButtons'
+import StepAccount from './steps/StepAccount'
 
 const SignUpPage = () => {
+	const [currentStep, setCurrentStep] = useState(1)
+
+	const handleNext = () => setCurrentStep(prev => prev + 1)
+	const handleBack = () => setCurrentStep(prev => prev - 1)
+
 	return (
-		<div className='flex bg-white'>
+		<div className='flex h-screen bg-white'>
 			<SignUpBanner />
-			<div className='flex-1 p-[64px] overflow-y-auto'>
-				<h1 className='text-[#282F3D] text-[28px] font-bold'>
-					Apply to join Talent bridge
-				</h1>
-				<p className='text-[#697696] mt-2 text-[16px]'>
-					Discover exciting remote roles at the world's best companies, join a
-					vibrant community, and access exclusive learning opportunities and
-					benefits.
-				</p>
 
-				<SignUpSteps />
-				<SignUpForm />
-				<SocialSignUpButtons />
+			<div className='flex-1 h-screen overflow-y-auto'>
+				<div className='max-w-[600px] mx-auto py-[64px]'>
+					<h1 className='text-[#282F3D] text-[28px] font-bold'>
+						Apply to join Talent bridge
+					</h1>
+					<p className='text-[#697696] mt-2 text-[16px]'>
+						Discover exciting remote roles at the world's best companies, join a
+						vibrant community, and access exclusive learning opportunities and
+						benefits.
+					</p>
 
-				<div className='text-center mt-4 text-[14px]'>
-					<span className='text-[#697696]'>Already have an account?</span>{' '}
-					<Link
-						href='/talent/login'
-						className='text-[#07B012] font-semibold hover:underline'
-					>
-						Sign in
-					</Link>
+					{/* Stepper */}
+					<SignUpSteps currentStep={currentStep} />
+
+					{/* Dynamic steps */}
+					{currentStep === 1 && <StepAccount onNext={handleNext} />}
+
+					{currentStep === 2 && (
+						<StepExperience onNext={handleNext} onBack={handleBack} />
+					)}
+
+					{currentStep === 3 && <StepResume onBack={handleBack} />}
+
+					{/* Social sign up faqat Step 1 da ko‘rinadi */}
+					{currentStep === 1 && <SocialSignUpButtons />}
+
+					<div className='text-center mt-4 text-[14px]'>
+						<span className='text-[#697696]'>Already have an account?</span>{' '}
+						<Link
+							href='/talent/login'
+							className='text-[#07B012] font-semibold hover:underline'
+						>
+							Sign in
+						</Link>
+					</div>
 				</div>
 			</div>
 		</div>
