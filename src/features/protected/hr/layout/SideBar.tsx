@@ -178,7 +178,7 @@ const SideBar = () => {
 	const pathname = usePathname()
 
 	return (
-		<div className='w-64 min-h-screen p-4'>
+		<div className='w-64 min-h-screen'>
 			<nav className='space-y-2'>
 				{menuItems.map(item => {
 					const isActive = pathname.startsWith(item.href)
