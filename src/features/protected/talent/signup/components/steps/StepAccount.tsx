@@ -8,6 +8,9 @@ import {
 	FaMapMarkerAlt,
 } from 'react-icons/fa'
 import OtpInput from '../OtpInput'
+import { useStep1 } from '../../hooks/useStep1'
+import { useVerifyEmail } from '../../hooks/useVerifyEmail'
+import toast from 'react-hot-toast'
 
 const StepAccount = ({ onNext }: { onNext: () => void }) => {
 	const [firstName, setFirstName] = useState('')
@@ -22,7 +25,11 @@ const StepAccount = ({ onNext }: { onNext: () => void }) => {
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 	const [isFormValid, setIsFormValid] = useState(false)
 
-	// ✅ Form validation
+	// mutation hooks
+	const step1Mutation = useStep1()
+	const verifyEmailMutation = useVerifyEmail()
+
+	// form validation
 	useEffect(() => {
 		if (!showOtp) {
 			const isValid =
@@ -49,24 +56,47 @@ const StepAccount = ({ onNext }: { onNext: () => void }) => {
 		showOtp,
 	])
 
-	// ✅ Submit handler
+	// submit handler
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault()
 
 		if (!showOtp) {
-			console.log('Send OTP to:', email)
-			setShowOtp(true)
+			step1Mutation.mutate(
+				{
+					firstName,
+					lastName,
+					email,
+					password,
+					confirmPassword,
+					countryId: 1,
+				},
+				{
+					onSuccess: () => {
+						toast.success('Sizga emilga tasdiqlash kodi yuborildi')
+						setShowOtp(true)
+					},
+					onError: (error: any) => {
+						toast.error(error?.response?.data?.message || 'Xatolik yuz berdi')
+					},
+				}
+			)
 		} else {
-			if (otp === '123456') {
-				console.log('OTP verified ✅')
-				onNext()
-			} else {
-				alert('Invalid OTP ❌')
-			}
+			verifyEmailMutation.mutate(
+				{ verificationCode: otp },
+				{
+					onSuccess: () => {
+						toast.success('Email tasdiqlandi')
+						onNext()
+					},
+					onError: (error: any) => {
+						toast.error(error?.response?.data?.message || 'Kod xato ')
+					},
+				}
+			)
 		}
 	}
 
-	// ✅ Reusable input renderer
+	// reusable input renderer
 	const renderInput = (
 		type: string,
 		placeholder: string,
@@ -107,27 +137,18 @@ const StepAccount = ({ onNext }: { onNext: () => void }) => {
 			{!showOtp ? (
 				<>
 					<div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-						{/* First name */}
 						{renderInput('text', 'Enter your first name', firstName, e =>
 							setFirstName(e.target.value)
 						)}
-
-						{/* Last name */}
 						{renderInput('text', 'Enter your last name', lastName, e =>
 							setLastName(e.target.value)
 						)}
 					</div>
 
-					{/* Email */}
-					{renderInput(
-						'email',
-						'Enter your email',
-						email,
-						e => setEmail(e.target.value),
-						FaEnvelope
+					{renderInput('email', 'Enter your email', email, e =>
+						setEmail(e.target.value)
 					)}
 
-					{/* Password */}
 					{renderInput(
 						'password',
 						'Password',
@@ -141,7 +162,6 @@ const StepAccount = ({ onNext }: { onNext: () => void }) => {
 						}
 					)}
 
-					{/* Confirm Password */}
 					{renderInput(
 						'password',
 						'Confirm password',
@@ -155,7 +175,6 @@ const StepAccount = ({ onNext }: { onNext: () => void }) => {
 						}
 					)}
 
-					{/* City */}
 					{renderInput(
 						'text',
 						'Search for your city',
@@ -175,9 +194,9 @@ const StepAccount = ({ onNext }: { onNext: () => void }) => {
 						className={`w-full py-[14px] text-white rounded-[12px] font-medium text-[16px] transition-all duration-300 ${
 							isFormValid ? 'bg-[#07B012]' : 'bg-[#07B01280] cursor-not-allowed'
 						}`}
-						disabled={!isFormValid}
+						disabled={!isFormValid || step1Mutation.isPending}
 					>
-						Continue
+						{step1Mutation.isPending ? 'Sending...' : 'Continue'}
 					</button>
 				</>
 			) : (
@@ -194,9 +213,11 @@ const StepAccount = ({ onNext }: { onNext: () => void }) => {
 						className={`w-full mt-6 py-[14px] text-white rounded-[12px] font-medium text-[16px] transition-all duration-300 ${
 							isFormValid ? 'bg-[#07B012]' : 'bg-[#07B01280] cursor-not-allowed'
 						}`}
-						disabled={!isFormValid}
+						disabled={!isFormValid || verifyEmailMutation.isPending}
 					>
-						Verify & Continue
+						{verifyEmailMutation.isPending
+							? 'Verifying...'
+							: 'Verify & Continue'}
 					</button>
 
 					<button
