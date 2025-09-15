@@ -1,39 +1,62 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
+import { Toaster } from 'react-hot-toast'
 import LoginBanner from './LoginBanner'
 import LoginForm from './LoginForm'
-import LoginActions from './LoginActions'
+import ForgotPasswordForm from './ForgotPasswordForm'
+import SocialLoginButtons from './SocialLoginButtons'
+import Link from 'next/link'
 
 const LoginPage = () => {
-	const [email, setEmail] = useState('')
-	const [password, setPassword] = useState('')
-	const [isFormValid, setIsFormValid] = useState(false)
+	const [step, setStep] = useState<'LOGIN' | 'FORGOT'>('LOGIN')
 
-	useEffect(() => {
-		setIsFormValid(email.trim() !== '' && password.trim() !== '')
-	}, [email, password])
+	const stepContent = {
+		LOGIN: {
+			title: 'Welcome back!',
+			description:
+				'Sign in to explore remote jobs at top companies, connect with a thriving community, and unlock exclusive learning perks.',
+		},
+		FORGOT: {
+			title: 'Forgot your password?',
+			description:
+				'Enter your email address below and we’ll send you password reset instructions.',
+		},
+	}
 
 	return (
-		<div className='flex bg-white'>
+		<div className='flex min-h-screen bg-white'>
+			<Toaster position='top-right' reverseOrder={false} />
 			<LoginBanner />
-			<div className='p-[64px] w-full flex justify-center h-screen'>
-				<div className='flex flex-col justify-between max-w-[552px] w-full h-full'>
-					<div>
+			<div className='flex-1 overflow-y-auto'>
+				<div className='max-w-[600px] mx-auto py-[64px] px-5 flex flex-col min-h-screen'>
+					<div className='flex-grow'>
 						<h2 className='text-[#282F3D] text-[28px] font-[700] mt-[28px]'>
-							Welcome back!
+							{stepContent[step].title}
 						</h2>
-						<p className='text-[#697696] text-[16px] font-[400] leading-[24px] pt-[8px]'>
-							Sign in to explore remote jobs at top companies, connect with a
-							thriving community, and unlock exclusive learning perks.
+						<p className='text-[#697696] mt-2 text-[16px]'>
+							{stepContent[step].description}
 						</p>
-						<LoginForm
-							email={email}
-							password={password}
-							setEmail={setEmail}
-							setPassword={setPassword}
-						/>
+
+						{step === 'LOGIN' && (
+							<LoginForm goToForgot={() => setStep('FORGOT')} />
+						)}
+
+						{step === 'FORGOT' && (
+							<ForgotPasswordForm goToLogin={() => setStep('LOGIN')} />
+						)}
+
+						<SocialLoginButtons />
+
+						<div className='text-center mt-4 text-[14px]'>
+							<span className='text-[#697696]'>Don’t have an account?</span>{' '}
+							<Link
+								href='/talent/sign-up'
+								className='text-[#07B012] font-semibold hover:underline'
+							>
+								Sign up
+							</Link>
+						</div>
 					</div>
-					<LoginActions isFormValid={isFormValid} />
 				</div>
 			</div>
 		</div>

@@ -6,6 +6,8 @@ export { default as SideBar } from './layout/SideBar'
 export { default as LoginPage } from './login/components/LoginPage'
 export { default as SignUpPage } from './signup/components/SignUpPage'
 
+export { default as NewPasswordPage } from './login/components/NewPasswordPage'
+
 // Dashboard
 export { default as GeneralInfo } from './dashboard/components/GeneralInfo'
 export { default as ComponyInfoDetailsPage } from './dashboard/components/company/ComponyInfoDetailsPage'

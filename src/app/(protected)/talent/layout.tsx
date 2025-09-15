@@ -6,7 +6,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname()
 
 	const hideLayout =
-		pathname === '/talent/login' || pathname === '/talent/sign-up'
+		pathname.startsWith('/talent/login') ||
+		pathname.startsWith('/talent/sign-up')
 
 	if (hideLayout) {
 		return <>{children}</>

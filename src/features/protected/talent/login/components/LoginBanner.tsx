@@ -9,16 +9,16 @@ import telegram from '@/assets/icons/signupTelegram.svg'
 const LoginBanner = () => {
 	return (
 		<div
-			className='min-w-[628px] min-h-[880px] bg-cover bg-center bg-no-repeat p-[48px] flex flex-col justify-between'
+			className='min-w-[628px] max-xl:min-w-[500px] max-lg:hidden h-screen bg-cover bg-top bg-no-repeat p-[48px] flex flex-col justify-between'
 			style={{ backgroundImage: `url(${signUpImg.src})` }}
 		>
 			<div>
 				<h2 className='text-[24px] font-[900] text-white'>Talent bridge</h2>
 				<div
-					className='p-3 bg-[#FFFFFF0D] border-[1px] border-[#FFFFFF0D] w-fit rounded-[12px] flex items-center mt-[32px] gap-2'
+					className='p-3 bg-[#FFFFFF0D] border w-fit rounded-[12px] flex items-center mt-[32px] gap-2'
 					style={{ boxShadow: '0px 8px 16px 0px #054B191F' }}
 				>
-					{/* Checkmark Icon */}
+					{/* Checkmark icon */}
 					<svg width='36' height='36' viewBox='0 0 36 36' fill='none'>
 						<rect
 							width='36'
@@ -53,14 +53,14 @@ const LoginBanner = () => {
 				</div>
 			</div>
 
-			<div className='flex items-center justify-between pt-[32px]'>
+			<div className='flex items-center justify-between'>
 				<p className='text-white text-[14px] font-[500]'>
 					© 2025 All right reserved.
 				</p>
 				<div className='flex items-center gap-4'>
-					{[twitter, instagram, linkedin, telegram].map((icon, idx) => (
-						<a key={idx} href='#'>
-							<Image src={icon} alt='social icon' width={20} height={20} />
+					{[twitter, linkedin, instagram, telegram].map((icon, idx) => (
+						<a href='#' key={idx}>
+							<Image src={icon} alt='social' width={20} height={20} />
 						</a>
 					))}
 				</div>

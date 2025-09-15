@@ -105,7 +105,7 @@ export default function StepResume({ onBack }: Props) {
 			{
 				onSuccess: () => {
 					toast.success('Registration completed successfully!')
-					router.push('/talent/dashboard')
+					router.push('/talent/login')
 				},
 				onError: () => {
 					toast.error('Step 3 submission failed')

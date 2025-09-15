@@ -1,7 +1,7 @@
 import axiosInstance from '@/shared/api/axiosInstance'
 
 export type Step2Payload = {
-	roleId: number
+	roleIds: number[]
 	yearsOfExperience: number
 	englishLevel: string
 	skillIds: number[]

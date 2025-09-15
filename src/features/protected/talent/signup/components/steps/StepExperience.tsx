@@ -70,12 +70,13 @@ const StepExperience = ({
 		if (selectedSkills.length === 0)
 			return toast.error('Select at least one skill')
 
+		// Server kutgan payload
 		const payload: Step2Payload = {
-			roleId,
+			roleIds: [roleId!],
 			yearsOfExperience,
 			englishLevel,
 			skillIds: selectedSkills.map(s => s.id),
-			customSkills: ['react', 'js'],
+			customSkills: selectedSkills.map(s => s.name),
 		}
 
 		step2Mutation.mutate(payload, {
@@ -102,10 +103,6 @@ const StepExperience = ({
 							? roles.find(r => r.id === roleId)?.name || roleQuery
 							: roleQuery
 					}
-					onFocus={() => {
-						if (!roleQuery && roles.length === 0) {
-						}
-					}}
 					onChange={e => {
 						setRoleQuery(e.target.value)
 						setRoleId(null)
@@ -119,25 +116,24 @@ const StepExperience = ({
 						}
 					}}
 				/>
-				{(roleQuery.length > 0 || !roleQuery) &&
-					!roleId &&
-					roles.length > 0 && (
-						<div className='absolute z-10 mt-1 w-full bg-white border rounded-md shadow max-h-60 overflow-auto'>
-							{roles.slice(0, 6).map(r => (
-								<div
-									key={r.id}
-									className='px-3 py-2 hover:bg-gray-100 cursor-pointer'
-									onClick={() => {
-										setRoleId(r.id)
-										setRoleQuery(r.name)
-									}}
-								>
-									{r.name}
-								</div>
-							))}
-						</div>
-					)}
+				{!roleId && roles.length > 0 && (
+					<div className='absolute z-10 mt-1 w-full bg-white border rounded-md shadow max-h-60 overflow-auto'>
+						{roles.slice(0, 6).map(r => (
+							<div
+								key={r.id}
+								className='px-3 py-2 hover:bg-gray-100 cursor-pointer'
+								onClick={() => {
+									setRoleId(r.id)
+									setRoleQuery(r.name)
+								}}
+							>
+								{r.name}
+							</div>
+						))}
+					</div>
+				)}
 			</div>
+
 			{/* Years of Experience */}
 			<input
 				type='number'
@@ -150,6 +146,7 @@ const StepExperience = ({
 					setYearsOfExperience(e.target.value ? Number(e.target.value) : null)
 				}
 			/>
+
 			{/* Skills (multi select) */}
 			<div className='relative'>
 				<input
@@ -157,11 +154,6 @@ const StepExperience = ({
 					placeholder='Search skills...'
 					className={inputStyle}
 					value={skillQuery}
-					onFocus={() => {
-						if (!skillQuery && skills.length === 0) {
-							// fetch initial suggestions
-						}
-					}}
 					onChange={e => setSkillQuery(e.target.value)}
 					onKeyDown={e => {
 						if (e.key === 'Enter' && skills.length > 0) {
@@ -189,7 +181,7 @@ const StepExperience = ({
 						</Badge>
 					))}
 				</div>
-				{(skillQuery.length > 0 || !skillQuery) && skills.length > 0 && (
+				{skills.length > 0 && (
 					<div className='absolute z-10 mt-1 w-full bg-white border rounded-md shadow max-h-60 overflow-auto'>
 						{skills.slice(0, 6).map(s => (
 							<div
@@ -210,10 +202,7 @@ const StepExperience = ({
 
 			{/* English Level */}
 			<Select value={englishLevel} onValueChange={setEnglishLevel}>
-				<SelectTrigger
-					className='w-full h-[52px] rounded-[12px] border border-[#E2E6F5] px-4 
-        text-[#282F3D] shadow-sm focus:ring-2 focus:ring-[#99A7C4] flex items-center justify-between'
-				>
+				<SelectTrigger className='w-full h-[52px] rounded-[12px] border border-[#E2E6F5] px-4 text-[#282F3D] shadow-sm focus:ring-2 focus:ring-[#99A7C4] flex items-center justify-between'>
 					<SelectValue placeholder='Select your English level' />
 				</SelectTrigger>
 				<SelectContent className='rounded-xl'>
@@ -226,6 +215,7 @@ const StepExperience = ({
 					<SelectItem value='NATIVE'>Native</SelectItem>
 				</SelectContent>
 			</Select>
+
 			{/* Buttons */}
 			<div className='flex gap-3 pt-4'>
 				<button
