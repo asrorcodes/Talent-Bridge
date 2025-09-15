@@ -11,7 +11,6 @@ import StepAccount from './steps/StepAccount'
 const SignUpPage = () => {
 	const [currentStep, setCurrentStep] = useState<string>('ACCOUNT_INFO')
 
-	// LocalStoragedan currentStepni faqat tekshirish
 	useEffect(() => {
 		const storedStep = localStorage.getItem('registrationStep')
 		if (storedStep) setCurrentStep(storedStep)
@@ -39,7 +38,7 @@ const SignUpPage = () => {
 					<SignUpSteps currentStep={currentStep} />
 
 					{/* Dynamic steps */}
-					{currentStep === 'ACCOUNT_INFO' && (
+					{currentStep === 'ACCOUNT_INFO' && 'COMPLETED' && (
 						<StepAccount onNext={() => handleNext('PROFESSIONAL_INFO')} />
 					)}
 					{currentStep === 'PROFESSIONAL_INFO' && (
