@@ -21,7 +21,7 @@ const SocialSignUpButtons = () => {
 						key={idx}
 						className='flex items-center gap-2 border px-4 py-3 rounded-[12px] w-full justify-center cursor-pointer'
 					>
-						<Image src={icon} alt={label} width={20} height={20} />
+						<Image src={icon} alt={label} />
 						<span className='text-[#364057] font-medium'>{label}</span>
 					</div>
 				))}

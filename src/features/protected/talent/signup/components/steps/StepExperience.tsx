@@ -91,7 +91,7 @@ const StepExperience = ({
 
 	return (
 		<form onSubmit={handleSubmit} className='space-y-4 mt-6 relative'>
-			{/* Role (search + select) */}
+			{/* Role input with auto-suggest */}
 			<div className='relative'>
 				<input
 					type='text'
@@ -102,29 +102,42 @@ const StepExperience = ({
 							? roles.find(r => r.id === roleId)?.name || roleQuery
 							: roleQuery
 					}
+					onFocus={() => {
+						if (!roleQuery && roles.length === 0) {
+						}
+					}}
 					onChange={e => {
 						setRoleQuery(e.target.value)
 						setRoleId(null)
 					}}
+					onKeyDown={e => {
+						if (e.key === 'Enter' && roles.length > 0) {
+							const firstRole = roles[0]
+							setRoleId(firstRole.id)
+							setRoleQuery(firstRole.name)
+							e.preventDefault()
+						}
+					}}
 				/>
-				{roleQuery.length > 0 && !roleId && roles.length > 0 && (
-					<div className='absolute z-10 mt-1 w-full bg-white border rounded-md shadow'>
-						{roles.map(r => (
-							<div
-								key={r.id}
-								className='px-3 py-2 hover:bg-gray-100 cursor-pointer'
-								onClick={() => {
-									setRoleId(r.id)
-									setRoleQuery(r.name)
-								}}
-							>
-								{r.name}
-							</div>
-						))}
-					</div>
-				)}
+				{(roleQuery.length > 0 || !roleQuery) &&
+					!roleId &&
+					roles.length > 0 && (
+						<div className='absolute z-10 mt-1 w-full bg-white border rounded-md shadow max-h-60 overflow-auto'>
+							{roles.slice(0, 6).map(r => (
+								<div
+									key={r.id}
+									className='px-3 py-2 hover:bg-gray-100 cursor-pointer'
+									onClick={() => {
+										setRoleId(r.id)
+										setRoleQuery(r.name)
+									}}
+								>
+									{r.name}
+								</div>
+							))}
+						</div>
+					)}
 			</div>
-
 			{/* Years of Experience */}
 			<input
 				type='number'
@@ -137,7 +150,6 @@ const StepExperience = ({
 					setYearsOfExperience(e.target.value ? Number(e.target.value) : null)
 				}
 			/>
-
 			{/* Skills (multi select) */}
 			<div className='relative'>
 				<input
@@ -145,7 +157,21 @@ const StepExperience = ({
 					placeholder='Search skills...'
 					className={inputStyle}
 					value={skillQuery}
+					onFocus={() => {
+						if (!skillQuery && skills.length === 0) {
+							// fetch initial suggestions
+						}
+					}}
 					onChange={e => setSkillQuery(e.target.value)}
+					onKeyDown={e => {
+						if (e.key === 'Enter' && skills.length > 0) {
+							const firstSkill = skills[0]
+							if (!selectedSkills.find(s => s.id === firstSkill.id))
+								toggleSkill(firstSkill)
+							setSkillQuery('')
+							e.preventDefault()
+						}
+					}}
 				/>
 				<div className='flex flex-wrap gap-2 mt-2'>
 					{selectedSkills.map(skill => (
@@ -163,9 +189,9 @@ const StepExperience = ({
 						</Badge>
 					))}
 				</div>
-				{skillQuery.length > 0 && skills.length > 0 && (
+				{(skillQuery.length > 0 || !skillQuery) && skills.length > 0 && (
 					<div className='absolute z-10 mt-1 w-full bg-white border rounded-md shadow max-h-60 overflow-auto'>
-						{skills.map(s => (
+						{skills.slice(0, 6).map(s => (
 							<div
 								key={s.id}
 								className='px-3 py-2 hover:bg-gray-100 cursor-pointer'
@@ -174,7 +200,7 @@ const StepExperience = ({
 									setSkillQuery('')
 								}}
 							>
-								{selectedSkills.find(sel => sel.id === s.id) ? '✅ ' : ''}{' '}
+								{selectedSkills.find(sel => sel.id === s.id) ? '✅ ' : ''}
 								{s.name}
 							</div>
 						))}
@@ -200,7 +226,6 @@ const StepExperience = ({
 					<SelectItem value='NATIVE'>Native</SelectItem>
 				</SelectContent>
 			</Select>
-
 			{/* Buttons */}
 			<div className='flex gap-3 pt-4'>
 				<button

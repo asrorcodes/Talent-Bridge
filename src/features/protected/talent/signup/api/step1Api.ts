@@ -12,5 +12,6 @@ export type Step1Payload = {
 export const registerStep1 = async (data: Step1Payload) => {
 	const res = await axiosInstance.post('/auth/talent/register/step1', data)
 	localStorage.setItem('accessToken', res.data.data.accessToken)
+	localStorage.setItem('registrationStep', res.data.data.registrationStep)
 	return res.data
 }

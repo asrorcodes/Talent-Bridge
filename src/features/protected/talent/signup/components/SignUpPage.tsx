@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import SignUpBanner from './SignUpBanner'
 import SignUpSteps from './SignUpSteps'
@@ -9,17 +9,23 @@ import SocialSignUpButtons from './SocialSignUpButtons'
 import StepAccount from './steps/StepAccount'
 
 const SignUpPage = () => {
-	const [currentStep, setCurrentStep] = useState(1)
+	const [currentStep, setCurrentStep] = useState<string>('ACCOUNT_INFO')
 
-	const handleNext = () => setCurrentStep(prev => prev + 1)
-	const handleBack = () => setCurrentStep(prev => prev - 1)
+	// LocalStoragedan currentStepni faqat tekshirish
+	useEffect(() => {
+		const storedStep = localStorage.getItem('registrationStep')
+		if (storedStep) setCurrentStep(storedStep)
+	}, [])
+
+	const handleNext = (nextStep: string) => setCurrentStep(nextStep)
+	const handleBack = (prevStep: string) => setCurrentStep(prevStep)
 
 	return (
 		<div className='flex h-screen bg-white'>
 			<SignUpBanner />
 
 			<div className='flex-1 h-screen overflow-y-auto'>
-				<div className='max-w-[600px] mx-auto py-[64px]'>
+				<div className='max-w-[600px] mx-auto py-[64px] px-5'>
 					<h1 className='text-[#282F3D] text-[28px] font-bold'>
 						Apply to join Talent bridge
 					</h1>
@@ -33,26 +39,33 @@ const SignUpPage = () => {
 					<SignUpSteps currentStep={currentStep} />
 
 					{/* Dynamic steps */}
-					{currentStep === 1 && <StepAccount onNext={handleNext} />}
-
-					{currentStep === 2 && (
-						<StepExperience onNext={handleNext} onBack={handleBack} />
+					{currentStep === 'ACCOUNT_INFO' && (
+						<StepAccount onNext={() => handleNext('PROFESSIONAL_INFO')} />
+					)}
+					{currentStep === 'PROFESSIONAL_INFO' && (
+						<StepExperience
+							onNext={() => handleNext('RESUME_UPLOAD')}
+							onBack={() => handleBack('ACCOUNT_INFO')}
+						/>
+					)}
+					{currentStep === 'RESUME_UPLOAD' && (
+						<StepResume onBack={() => handleBack('PROFESSIONAL_INFO')} />
 					)}
 
-					{currentStep === 3 && <StepResume onBack={handleBack} />}
+					{/* Social sign up faqat ACCOUNT_INFO stepda */}
+					{currentStep === 'ACCOUNT_INFO' && <SocialSignUpButtons />}
 
-					{/* Social sign up faqat Step 1 da ko‘rinadi */}
-					{currentStep === 1 && <SocialSignUpButtons />}
-
-					<div className='text-center mt-4 text-[14px]'>
-						<span className='text-[#697696]'>Already have an account?</span>{' '}
-						<Link
-							href='/talent/login'
-							className='text-[#07B012] font-semibold hover:underline'
-						>
-							Sign in
-						</Link>
-					</div>
+					{currentStep === 'ACCOUNT_INFO' && (
+						<div className='text-center mt-4 text-[14px]'>
+							<span className='text-[#697696]'>Already have an account?</span>{' '}
+							<Link
+								href='/talent/login'
+								className='text-[#07B012] font-semibold hover:underline'
+							>
+								Sign in
+							</Link>
+						</div>
+					)}
 				</div>
 			</div>
 		</div>

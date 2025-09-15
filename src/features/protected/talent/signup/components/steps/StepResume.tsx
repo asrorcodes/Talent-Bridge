@@ -197,6 +197,10 @@ export default function StepResume({ onBack }: Props) {
 					<SelectContent>
 						<SelectItem value='linkedin'>LinkedIn</SelectItem>
 						<SelectItem value='twitter'>Twitter</SelectItem>
+						<SelectItem value='facebook'>Facebook</SelectItem>
+						<SelectItem value='instagram'>Instagram</SelectItem>
+						<SelectItem value='youtube'>YouTube</SelectItem>
+						<SelectItem value='telegram'>Telegram</SelectItem>
 						<SelectItem value='friend'>Friend / Referral</SelectItem>
 						<SelectItem value='search'>Search engine</SelectItem>
 						<SelectItem value='other'>Other</SelectItem>
