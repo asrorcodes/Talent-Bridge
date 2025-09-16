@@ -1,9 +1,12 @@
 'use client'
 import { usePathname } from 'next/navigation'
 import { Navbar, SideBar } from '@/features/protected/talent'
+import ProtectedRoute from './ProtectedRoute'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname()
+
+	ProtectedRoute()
 
 	const hideLayout =
 		pathname.startsWith('/talent/login') ||
