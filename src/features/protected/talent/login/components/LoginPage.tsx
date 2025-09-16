@@ -24,11 +24,11 @@ const LoginPage = () => {
 	}
 
 	return (
-		<div className='flex min-h-screen bg-white'>
+		<div className='flex h-screen bg-white'>
 			<Toaster position='top-right' reverseOrder={false} />
 			<LoginBanner />
 			<div className='flex-1 overflow-y-auto'>
-				<div className='max-w-[600px] mx-auto py-[64px] px-5 flex flex-col min-h-screen'>
+				<div className='max-w-[600px] mx-auto lg:py-[64px] py-4 px-5 flex flex-col min-h-screen'>
 					<div className='flex-grow'>
 						<h2 className='text-[#282F3D] text-[28px] font-[700] mt-[28px]'>
 							{stepContent[step].title}
