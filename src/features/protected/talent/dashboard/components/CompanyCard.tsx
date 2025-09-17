@@ -1,48 +1,25 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import Image from 'next/image'
+import Link from 'next/link'
 import checkMark from '@/assets/icons/checkmark.svg'
 import view from '@/assets/icons/view.svg'
-import componyLogo from '@/assets/icons/apple-logo.png'
+import defaultCompanyLogo from '@/assets/icons/apple-logo.png'
+import { useCompanies } from '../hooks/useCompanies'
+import Loading from '@/components/common/Loading'
+import ErrorMessage from '@/components/common/Error'
+import { Company } from '../api/companiesApi'
 
 const CompanyCard: React.FC = () => {
-	const [currentPage, setCurrentPage] = useState(2)
-	const itemsPerPage = 10
-	const totalItems = 138
-	const totalPages = Math.ceil(totalItems / itemsPerPage)
+	const [currentPage, setCurrentPage] = useState(0)
+	const { data, isLoading, isError } = useCompanies(currentPage, 10)
 
-	const companies = [
-		{
-			name: 'Apple Inc.',
-			type: "LLC 'Apple'",
-			location: 'Cupertino, California',
-			description:
-				'Apple Inc. is a world-renowned technology company headquartered in Cupertino, California. Founded in 1976, Apple has revolutionized the way people interact with technology through its innovative hardware products like the iPhone, iPad, MacBook.',
-			followers: '1.5K',
-		},
-		{
-			name: 'Google LLC',
-			type: 'Alphabet Subsidiary',
-			location: 'Mountain View, California',
-			description:
-				'Google LLC is an American multinational technology company focusing on search engine technology, online advertising, cloud computing, computer software, quantum computing, e-commerce, and artificial intelligence.',
-			followers: '2.3K',
-		},
-		{
-			name: 'Microsoft',
-			type: 'Public Company',
-			location: 'Redmond, Washington',
-			description:
-				'Microsoft Corporation is an American multinational technology corporation producing computer software, consumer electronics, personal computers, and related services.',
-			followers: '1.8K',
-		},
-	]
+	const totalPages = data?.totalPages ?? 0
+	const totalItems = data?.totalElements ?? 0
 
-	// pagination helper
 	const handlePageChange = (page: number) => {
-		if (page >= 1 && page <= totalPages) {
+		if (page >= 0 && page < totalPages) {
 			setCurrentPage(page)
 		}
 	}
@@ -51,97 +28,119 @@ const CompanyCard: React.FC = () => {
 		<div className='bg-white p-6 rounded-xl shadow-sm border border-gray-100'>
 			<h2 className='text-[#282F3D] font-bold text-2xl mb-6'>Top Companies</h2>
 
+			{isLoading && <Loading />}
+			{isError && <ErrorMessage message='Failed to fetch companies' />}
+
 			<div className='space-y-5'>
-				{companies.map((company, index) => (
-					<div key={index} className='p-5 rounded-lg border border-gray-200'>
-						<div className='flex items-start gap-4'>
-							<Image
-								src={componyLogo}
-								alt='company logo'
-								className='w-12 h-12 object-contain'
-							/>
+				{data?.content.map((company: Company) => {
+					const logoSrc =
+						typeof company.logoUrl === 'string' && company.logoUrl.trim() !== ''
+							? company.logoUrl
+							: defaultCompanyLogo
 
-							<div className='flex-1'>
-								<div>
-									<h3 className='text-[#282F3D] font-semibold text-lg flex items-center gap-2'>
-										{company.name}
-									</h3>
-									<p className='text-gray-500 text-sm flex items-center gap-2'>
-										{company.type} • {company.location}{' '}
-										<Image src={checkMark} alt='verified' className='w-4 h-4' />
-									</p>
-								</div>
+					return (
+						<div
+							key={company.id}
+							className='p-5 rounded-lg border border-gray-200'
+						>
+							<div className='flex items-start gap-4'>
+								<Image
+									src={logoSrc}
+									alt='logo'
+									width={80}
+									height={80}
+									className='object-cover rounded-md w-10 h-10'
+								/>
 
-								<div className='relative mt-3'>
-									<p className='text-sm text-gray-700 line-clamp-3'>
-										{company.description}
-									</p>
-									<div className='absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white to-transparent pointer-events-none' />
-								</div>
+								<div className='flex-1'>
+									<div>
+										<h3 className='text-[#282F3D] font-semibold text-lg flex items-center gap-2'>
+											{company.name}
+											{company.isVerified && (
+												<Image
+													src={checkMark}
+													alt='verified'
+													width={16}
+													height={16}
+												/>
+											)}
+										</h3>
+										<p className='text-gray-500 text-sm'>
+											{company.industry || 'N/A'} • {company.location || 'N/A'}
+										</p>
+									</div>
 
-								<div className='mt-4 flex items-center justify-between'>
-									<Link
-										href={`/talent/dashboard/company/${company.name
-											.toLowerCase()
-											.replace(/\s+/g, '-')}`}
-									>
-										<button className='px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg'>
-											View Company
-										</button>
-									</Link>
-									<div className='flex items-center gap-2 text-sm text-gray-500'>
-										<Image src={view} alt='views' className='w-4 h-4' />
-										<span>{company.followers}</span>
+									<div className='relative mt-3'>
+										<p className='text-sm text-gray-700 line-clamp-3'>
+											{company.description || 'No description available'}
+										</p>
+										<div className='absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white to-transparent pointer-events-none' />
+									</div>
+
+									<div className='mt-4 flex items-center justify-between'>
+										<Link href={`/talent/dashboard/company/${company.id}`}>
+											<button className='px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition'>
+												View Company
+											</button>
+										</Link>
+
+										<div className='flex items-center gap-2 text-sm text-gray-500'>
+											<Image src={view} alt='views' width={16} height={16} />
+											<span>{company.viewCount ?? 0}</span>
+										</div>
 									</div>
 								</div>
 							</div>
 						</div>
-					</div>
-				))}
+					)
+				})}
 			</div>
 
 			{/* Pagination */}
-			<div className='mt-8 flex items-center justify-between text-sm text-gray-600'>
-				<span>
-					{(currentPage - 1) * itemsPerPage + 1}-
-					{Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}{' '}
-					items
-				</span>
+			{totalPages > 1 && (
+				<div className='mt-8 flex items-center justify-between text-sm text-gray-600'>
+					<span>
+						{totalItems === 0
+							? 'No items'
+							: `${currentPage * 10 + 1}-${Math.min(
+									(currentPage + 1) * 10,
+									totalItems
+							  )} of ${totalItems} items`}
+					</span>
 
-				<div className='flex items-center gap-2'>
-					<button
-						onClick={() => handlePageChange(currentPage - 1)}
-						disabled={currentPage === 1}
-						className='px-3 py-1 border rounded-md disabled:opacity-50'
-					>
-						&lt;
-					</button>
-
-					{[1, currentPage, totalPages].map((page, idx) => (
+					<div className='flex items-center gap-2'>
 						<button
-							key={idx}
-							onClick={() => handlePageChange(page)}
-							className={`px-3 py-1 rounded-md ${
-								currentPage === page
-									? 'bg-green-600 text-white'
-									: 'border border-gray-300'
-							}`}
+							onClick={() => handlePageChange(currentPage - 1)}
+							disabled={currentPage === 0}
+							className='px-3 py-1 border rounded-md disabled:opacity-50'
 						>
-							{page}
+							&lt;
 						</button>
-					))}
 
-					<span className='px-2'>...</span>
+						{Array.from({ length: totalPages }, (_, i) => (
+							<button
+								key={i}
+								onClick={() => handlePageChange(i)}
+								className={`px-3 py-1 rounded-md ${
+									currentPage === i
+										? 'bg-green-600 text-white'
+										: 'border border-gray-300'
+								}`}
+							>
+								{i + 1}
+							</button>
+						))}
 
-					<button
-						onClick={() => handlePageChange(currentPage + 1)}
-						disabled={currentPage === totalPages}
-						className='px-3 py-1 border rounded-md disabled:opacity-50'
-					>
-						&gt;
-					</button>
+						<button
+							onClick={() => handlePageChange(currentPage + 1)}
+							disabled={currentPage + 1 === totalPages}
+							className='px-3 py-1 border rounded-md disabled:opacity-50'
+						>
+							&gt;
+						</button>
+					</div>
 				</div>
-			</div>
+			)}
 		</div>
 	)
 }

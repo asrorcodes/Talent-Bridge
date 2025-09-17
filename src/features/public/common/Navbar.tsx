@@ -62,7 +62,7 @@ const Navbar: React.FC = () => {
 					onClick={handleGetStarted}
 					className='h-9 px-4 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors border border-green-600 shadow-sm'
 				>
-					{isLoggedIn ? 'Dashboard' : 'Get started'}
+					{isLoggedIn ? 'Login' : 'Get started'}
 				</button>
 			</div>
 		</div>

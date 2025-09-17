@@ -1,16 +1,43 @@
 'use client'
-import { usePathname } from 'next/navigation'
+
+import { useEffect } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { Navbar, SideBar } from '@/features/protected/talent'
-import ProtectedRoute from './ProtectedRoute'
+
+function isTokenExpired(token: string): boolean {
+	try {
+		const payload = JSON.parse(atob(token.split('.')[1]))
+		const exp = payload.exp * 1000
+		return Date.now() > exp
+	} catch {
+		return true
+	}
+}
 
 export default function Layout({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname()
+	const router = useRouter()
 
-	ProtectedRoute()
+	useEffect(() => {
+		const token = localStorage.getItem('accessToken')
+		const registrationStep = localStorage.getItem('registrationStep')
 
-	const hideLayout =
-		pathname.startsWith('/talent/login') ||
-		pathname.startsWith('/talent/sign-up')
+		if (pathname.startsWith('/talent/dashboard')) {
+			if (!token || isTokenExpired(token)) {
+				localStorage.clear()
+				router.replace('/talent/login')
+				return
+			}
+
+			if (registrationStep !== 'COMPLETED') {
+				router.replace('/talent/sign-up')
+				return
+			}
+		}
+	}, [pathname, router])
+
+	const authPages = ['/talent/login', '/talent/sign-up']
+	const hideLayout = authPages.some(path => pathname.startsWith(path))
 
 	if (hideLayout) {
 		return <>{children}</>
