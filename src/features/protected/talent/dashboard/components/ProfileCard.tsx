@@ -1,29 +1,51 @@
+'use client'
+
 import Image from 'next/image'
+import AchievementsCards from './AchievementsCards'
 import Bro from '@/assets/icons/bro.svg'
 import Medal1 from '@/assets/icons/medal1.png'
 import Medal2 from '@/assets/icons/medal2.png'
 import Medal3 from '@/assets/icons/medal3.png'
-import Microsoft from '@/assets/icons/microsoft.png'
 import checkMark from '@/assets/icons/checkmark.svg'
 import edit from '@/assets/icons/edit.svg'
 import view from '@/assets/icons/view.svg'
-import Link from 'next/link'
+import { useProfile } from '../hooks/useProfile'
+import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const ProfileCard: React.FC = () => {
-	const achievements = Array(3).fill({
-		company: 'Microsoft',
-		title: 'Excel Data Analyst Expert',
-		icon: Microsoft,
-	})
+	const { data: profile, isLoading, isError } = useProfile()
+
+	if (isLoading) {
+		return (
+			<Card className='sm:min-w-[350px] p-6'>
+				<CardContent className='flex flex-col gap-4'>
+					<Skeleton className='w-14 h-14 rounded-full' />
+					<Skeleton className='w-32 h-6 rounded-md' />
+					<Skeleton className='w-24 h-4 rounded-md' />
+				</CardContent>
+			</Card>
+		)
+	}
+
+	if (isError || !profile) {
+		return (
+			<Card className='sm:min-w-[350px] p-6 text-center'>
+				<CardContent>
+					<p className='text-red-500 font-medium'>Error loading profile</p>
+				</CardContent>
+			</Card>
+		)
+	}
 
 	return (
-		<div className='flex flex-col gap-5'>
+		<div className='sm:min-w-[350px] flex flex-col gap-5'>
 			{/* Profile Info */}
 			<div className='w-full p-6 rounded-xl shadow-sm border border-gray-100 bg-white'>
 				<div className='flex items-start justify-between mb-6'>
-					<div className='flex gap-4'>
+					<div className='flex items-start flex-wrap gap-4'>
 						<Image
-							src={Bro}
+							src={profile.profileImageUrl || Bro}
 							alt='Profile'
 							width={56}
 							height={56}
@@ -31,20 +53,20 @@ const ProfileCard: React.FC = () => {
 						/>
 						<div>
 							<h3 className='text-lg font-bold text-gray-900'>
-								Akbarali Xasanov
+								{profile.firstName} {profile.lastName}
 							</h3>
 							<p className='text-sm text-green-600 font-medium flex items-center gap-1'>
-								Product Designer
-								<Image src={checkMark} alt='verified' className='w-4 h-4' />
+								{profile.roles[0]?.name || 'No role'}
+								<Image src={checkMark} alt='verified' width={14} height={14} />
 							</p>
 						</div>
 					</div>
 					<div className='flex gap-3'>
 						<button className='p-2 rounded-lg bg-[#EBEFFA]'>
-							<Image src={edit} alt='edit' className='w-4 h-4' />
+							<Image src={edit} alt='edit' width={20} height={20} />
 						</button>
 						<button className='p-2 rounded-lg bg-[#EBEFFA]'>
-							<Image src={view} alt='view' className='w-4 h-4' />
+							<Image src={view} alt='view' width={20} height={20} />
 						</button>
 					</div>
 				</div>
@@ -76,39 +98,7 @@ const ProfileCard: React.FC = () => {
 			</div>
 
 			{/* Achievements */}
-			<div className='rounded-xl shadow-sm p-6 bg-white'>
-				<h2 className='font-medium text-xl mb-3'>Achievements</h2>
-				<div className='space-y-3'>
-					{achievements.map((achieve, idx) => (
-						<div key={idx} className='border border-gray-300 p-3 rounded-xl'>
-							<div className='flex justify-between items-center mb-4'>
-								<Image
-									src={achieve.icon}
-									alt={achieve.company}
-									className='w-8 h-8 object-contain'
-								/>
-								<button className='p-2 rounded-lg bg-[#EBEFFA]'>
-									<Image src={view} alt='view' className='w-4 h-4' />
-								</button>
-							</div>
-							<div>
-								<h3 className='font-semibold'>{achieve.company}</h3>
-								<p className='text-sm text-gray-600'>{achieve.title}</p>
-							</div>
-						</div>
-					))}
-				</div>
-
-				{/* View all */}
-				<div className='mt-4 text-center'>
-					<Link
-						href='/talent/achievements'
-						className='text-green-600 font-medium hover:underline'
-					>
-						View all
-					</Link>
-				</div>
-			</div>
+			<AchievementsCards />
 		</div>
 	)
 }
