@@ -1,27 +1,64 @@
 'use client'
-import React, { useState } from 'react'
-import { Toaster } from 'react-hot-toast'
+
+import React, { useState, Suspense } from 'react'
+import { Toaster, toast } from 'react-hot-toast'
 import { FaLock, FaEye, FaEyeSlash } from 'react-icons/fa'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { useResetPassword } from '../hooks/useResetPassword'
 import LoginBanner from './LoginBanner'
 
-const NewPasswordPage = () => {
+// --- Asosiy page Suspense bilan o'ralgan ---
+export default function ResetPasswordPage() {
+	return (
+		<Suspense fallback={<div>Loading...</div>}>
+			<ResetPasswordContent />
+		</Suspense>
+	)
+}
+
+// --- Content ichida searchParams ishlatamiz ---
+function ResetPasswordContent() {
 	const [newPassword, setNewPassword] = useState('')
 	const [confirmPassword, setConfirmPassword] = useState('')
 	const [showNewPassword, setShowNewPassword] = useState(false)
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+
+	const searchParams = useSearchParams()
+	const router = useRouter()
+	const token = searchParams.get('token')
+
+	const { mutate, isPending } = useResetPassword()
 
 	const isPasswordValid =
 		newPassword.length >= 6 &&
 		confirmPassword.length >= 6 &&
 		newPassword === confirmPassword
 
+	const handleSubmit = () => {
+		if (!token) {
+			toast.error('Token topilmadi!')
+			return
+		}
+
+		mutate(
+			{ token, newPassword, confirmPassword },
+			{
+				onSuccess: () => {
+					toast.success('Password reset successfully!')
+					setTimeout(() => router.push('/talent/login'), 1500)
+				},
+				onError: (error: any) => {
+					toast.error(error?.message || 'Xatolik yuz berdi!')
+				},
+			}
+		)
+	}
+
 	return (
 		<div className='flex h-screen bg-white'>
 			<Toaster position='top-right' reverseOrder={false} />
-			{/* Chap tomonda banner */}
 			<LoginBanner />
 
-			{/* O‘ng tomonda form */}
 			<div className='flex-1 h-screen overflow-y-auto'>
 				<div className='max-w-[600px] mx-auto py-[64px] px-5 flex flex-col justify-between min-h-screen'>
 					<div>
@@ -33,7 +70,6 @@ const NewPasswordPage = () => {
 							process.
 						</p>
 
-						{/* Reset password form */}
 						<div className='pt-[28px] flex flex-col items-end gap-4 w-full'>
 							{/* New Password */}
 							<div className='relative w-full'>
@@ -88,14 +124,15 @@ const NewPasswordPage = () => {
 							{/* Submit Button */}
 							<button
 								type='button'
-								disabled={!isPasswordValid}
+								onClick={handleSubmit}
+								disabled={!isPasswordValid || isPending}
 								className={`w-full py-3 text-white rounded-[12px] text-[16px] font-medium transition-all duration-300 ${
-									isPasswordValid
+									isPasswordValid && !isPending
 										? 'bg-[#07B012] hover:bg-[#059A10]'
 										: 'bg-[#07B01280] cursor-not-allowed'
 								}`}
 							>
-								Continue
+								{isPending ? 'Processing...' : 'Continue'}
 							</button>
 						</div>
 					</div>
@@ -104,5 +141,3 @@ const NewPasswordPage = () => {
 		</div>
 	)
 }
-
-export default NewPasswordPage
