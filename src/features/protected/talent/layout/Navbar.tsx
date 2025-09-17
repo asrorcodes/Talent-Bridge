@@ -68,7 +68,7 @@ const Navbar: React.FC = () => {
 	}, [])
 
 	return (
-		<div>
+		<>
 			<div
 				className='flex items-center justify-between w-full px-10 py-4 border-b border-[#FFFFFF1A]'
 				style={{
@@ -76,7 +76,9 @@ const Navbar: React.FC = () => {
 				}}
 			>
 				<Link href='/talent/dashboard'>
-					<h1 className='text-white text-2xl font-semibold'>Talent bridge</h1>
+					<h1 className='text-white sm:text-2xl text-xl font-semibold'>
+						Talent bridge
+					</h1>
 				</Link>
 
 				<div ref={dropdownRef} className='flex items-center gap-4 relative'>
@@ -200,7 +202,7 @@ const Navbar: React.FC = () => {
 			</div>
 
 			{pathname === '/talent/dashboard' && <Statistic />}
-		</div>
+		</>
 	)
 }
 
