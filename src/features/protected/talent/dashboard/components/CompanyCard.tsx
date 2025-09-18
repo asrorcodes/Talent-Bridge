@@ -9,6 +9,8 @@ import defaultCompanyLogo from '@/assets/icons/apple-logo.png'
 import { useCompanies } from '../hooks/useCompanies'
 import { Company } from '../api/companiesApi'
 import { Skeleton } from '@/components/ui/skeleton'
+import Error from '@/components/common/Error'
+import CompanyCardSkeleton from './CompanyCardSkeleton'
 
 const CompanyCard: React.FC = () => {
 	const [currentPage, setCurrentPage] = useState(0)
@@ -27,28 +29,19 @@ const CompanyCard: React.FC = () => {
 		<div className='w-full bg-white sm:p-6 p-3 rounded-xl shadow-sm border border-gray-100'>
 			<h2 className='text-[#282F3D] font-bold text-2xl mb-6'>Top Companies</h2>
 
+			{/* Loading State */}
 			{isLoading && (
-				<div className='p-5 rounded-lg border border-gray-200'>
-					<div className='flex items-start gap-4'>
-						<Skeleton className='w-20 h-20 rounded-md' />
-						<div className='flex-1 space-y-2'>
-							<Skeleton className='w-1/2 h-6' />
-							<Skeleton className='w-1/3 h-4' />
-							<Skeleton className='w-full h-12 mt-2' />
-							<div className='flex justify-between mt-4'>
-								<Skeleton className='w-24 h-8 rounded-lg' />
-								<Skeleton className='w-12 h-6' />
-							</div>
-						</div>
-					</div>
-				</div>
-			)}
-			{isError && (
-				<div className='p-5 rounded-lg border border-red-300 bg-red-50 text-red-700 text-center'>
-					Failed to load company data
+				<div className='space-y-5'>
+					{[1, 2, 3].map(i => (
+						<CompanyCardSkeleton key={i} />
+					))}
 				</div>
 			)}
 
+			{/* Error State */}
+			{isError && <Error message='Failed to load company data' />}
+
+			{/* 🔹 Data State */}
 			<div className='space-y-5'>
 				{data?.content.map((company: Company) => {
 					const logoSrc =

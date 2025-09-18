@@ -28,3 +28,4 @@ export { default as AssessmentsPage } from './assessments/components/Assessments
 // Achievements
 export { default as AchievementsPage } from './achievements/components/AchievementsPage'
 export { default as AddAchievmentsPage } from './achievements/components/AddAchievmentsPage'
+export { default as ViewCertificate } from './achievements/components/certificate/ViewCertificate'
