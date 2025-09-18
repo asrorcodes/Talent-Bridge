@@ -1,7 +1,6 @@
 'use client'
 
 import Image from 'next/image'
-import AchievementsCards from './AchievementsCards'
 import Bro from '@/assets/icons/bro.svg'
 import Medal1 from '@/assets/icons/medal1.png'
 import Medal2 from '@/assets/icons/medal2.png'
@@ -10,32 +9,21 @@ import checkMark from '@/assets/icons/checkmark.svg'
 import edit from '@/assets/icons/edit.svg'
 import view from '@/assets/icons/view.svg'
 import { useProfile } from '../hooks/useProfile'
-import { Card, CardContent } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { useAchievements } from '../../achievements/hooks/useAchievements'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import Error from '@/components/common/Error'
+import ProfileCardSkeleton from './ProfileCardSkeleton'
 
 const ProfileCard: React.FC = () => {
+	const router = useRouter()
 	const { data: profile, isLoading, isError } = useProfile()
+	const { data: achievements } = useAchievements()
 
-	if (isLoading) {
-		return (
-			<Card className='sm:min-w-[350px] p-6'>
-				<CardContent className='flex flex-col gap-4'>
-					<Skeleton className='w-14 h-14 rounded-full' />
-					<Skeleton className='w-32 h-6 rounded-md' />
-					<Skeleton className='w-24 h-4 rounded-md' />
-				</CardContent>
-			</Card>
-		)
-	}
+	if (isLoading) return <ProfileCardSkeleton />
 
-	if (isError || !profile) {
-		return (
-			<Card className='sm:min-w-[350px] p-6 text-center'>
-				<CardContent>
-					<p className='text-red-500 font-medium'>Error loading profile</p>
-				</CardContent>
-			</Card>
-		)
+	if (isError || !profile || !achievements) {
+		return <Error message='Error loading profile' />
 	}
 
 	return (
@@ -98,7 +86,53 @@ const ProfileCard: React.FC = () => {
 			</div>
 
 			{/* Achievements */}
-			<AchievementsCards />
+			<div className='rounded-xl shadow-sm p-6 bg-white'>
+				<h2 className='font-medium text-xl mb-3'>Achievements</h2>
+				<div className='space-y-3'>
+					{achievements?.slice(0, 3).map(achieve => (
+						<div
+							key={achieve.id}
+							className='border border-gray-300 p-3 rounded-xl'
+						>
+							<div className='flex justify-between items-center mb-4'>
+								{achieve.company.logoUrl && (
+									<Image
+										src={achieve.company.logoUrl}
+										alt={achieve.company.name}
+										width={32}
+										height={32}
+										className='object-contain rounded w-8 h-8'
+									/>
+								)}
+								<button
+									className='p-2 rounded-lg bg-[#EBEFFA]'
+									onClick={() =>
+										router.push(
+											`/talent/achievements/certificate/${achieve.id}`
+										)
+									}
+								>
+									<Image src={view} alt='view' width={16} height={16} />
+								</button>
+							</div>
+							<div>
+								<h3 className='font-semibold'>{achieve.certificateName}</h3>
+								<p className='text-sm text-gray-600'>{achieve.company.name}</p>
+							</div>
+						</div>
+					))}
+				</div>
+
+				{/* View all */}
+				<div className='mt-4 text-center'>
+					<Link
+						href='/talent/achievements'
+						className='text-green-600 font-medium hover:underline'
+					>
+						View all
+					</Link>
+				</div>
+			</div>
 		</div>
 	)
 }
