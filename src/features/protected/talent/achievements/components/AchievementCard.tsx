@@ -1,16 +1,17 @@
 'use client'
 
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
 import view from '@/assets/icons/view.svg'
 import edit from '@/assets/icons/edit.svg'
 import trash from '@/assets/icons/trash.svg'
+import { useDeleteAchievement } from '../hooks/useAchievements'
 
 type Props = {
 	id: number
 	company: string
 	title: string
 	icon: string
+	onEdit: () => void
 }
 
 type ActionButtonProps = {
@@ -29,8 +30,14 @@ const ActionButton = ({ icon, bg, alt, onClick }: ActionButtonProps) => (
 	</button>
 )
 
-const AchievementCard: React.FC<Props> = ({ company, title, icon, id }) => {
-	const router = useRouter()
+const AchievementCard: React.FC<Props> = ({
+	company,
+	title,
+	icon,
+	id,
+	onEdit,
+}) => {
+	const { mutate: deleteAchievement } = useDeleteAchievement()
 
 	return (
 		<div className='border border-gray-200 p-4 rounded-xl shadow-sm bg-white'>
@@ -47,7 +54,9 @@ const AchievementCard: React.FC<Props> = ({ company, title, icon, id }) => {
 					icon={view}
 					alt='view'
 					bg='bg-[#EBEFFA]'
-					onClick={() => router.push(`/talent/achievements/certificate/${id}`)}
+					onClick={() =>
+						window.open(`/talent/achievements/certificate/${id}`, '_blank')
+					}
 				/>
 			</div>
 
@@ -62,15 +71,13 @@ const AchievementCard: React.FC<Props> = ({ company, title, icon, id }) => {
 						icon={edit}
 						alt='edit'
 						bg='bg-[#EBEFFA]'
-						onClick={() =>
-							router.push(`/talent/achievements/edit-achievement/${id}`)
-						}
+						onClick={onEdit}
 					/>
 					<ActionButton
 						icon={trash}
 						alt='delete'
 						bg='bg-[#E800001A]'
-						onClick={() => console.log('delete achievement', id)}
+						onClick={() => deleteAchievement(id)}
 					/>
 				</div>
 			</div>
