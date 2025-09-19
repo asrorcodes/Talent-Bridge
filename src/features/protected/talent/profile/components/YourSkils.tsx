@@ -25,13 +25,6 @@ const YourSkils = () => {
 						className={'pl-12 pr-4 py-4 ' + inputClass}
 					/>
 				</div>
-
-				{/* Experience Input */}
-				<Input
-					type='text'
-					placeholder='1-2-years'
-					className={'pr-4 py-4 ' + inputClass}
-				/>
 			</div>
 		</div>
 	)
