@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
 interface ArticleCardProps {
-	imageUrl: string
+	id: string | number
+	imageUrl?: string
 	title: string
 }
 
-const ArticleCard = ({ imageUrl, title }: ArticleCardProps) => {
+const ArticleCard = ({ imageUrl = '', title, id }: ArticleCardProps) => {
 	return (
 		<div
 			className='relative w-full h-[350px] rounded-xl overflow-hidden bg-black group'
@@ -31,7 +32,7 @@ const ArticleCard = ({ imageUrl, title }: ArticleCardProps) => {
 					asChild
 					className='bg-[#07B012] hover:bg-green-600 text-white px-4 py-3 rounded-md text-base font-semibold w-max transition-colors duration-300'
 				>
-					<Link href={`/talent/discover/${title}`}>Read full article</Link>
+					<Link href={`/talent/discover/${id}`}>Read full article</Link>
 				</Button>
 			</div>
 		</div>
