@@ -8,7 +8,6 @@ import MoreDetails from './MoreDetails'
 import WorkExperience from './WorkExperience'
 import EducationExperience from './EducationExperience '
 import YourSkils from './YourSkils'
-import Identity from './Identity'
 import ResumeUploadForm from './ResumeUploadForm'
 import ProfieSocial from './ProfieSocial'
 
@@ -57,7 +56,6 @@ const ProfilePage = () => {
 							<Separator className='bg-[#E2E6F5]' />
 							<MoreDetails />
 							<Separator className='bg-[#E2E6F5]' />
-							<Identity />
 						</div>
 					</TabsContent>
 
