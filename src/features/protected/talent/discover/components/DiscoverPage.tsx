@@ -1,15 +1,28 @@
 'use client'
 
-import discoverImage1 from '@/assets/images/discover-article-card-image1.png'
-import discoverImage2 from '@/assets/images/discover-article-card-image2.png'
 import { Card, CardContent } from '@/components/ui/card'
 import ArticleCard from './ArticleCard'
 import DiscoverArticles from './DiscoverArticles'
-import DiscoverStartUps from './DiscoverStartUps'
+import { useArticles } from '../hooks/useArticles'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const DiscoverPage = () => {
+	const { data: articles, isLoading, isError } = useArticles()
+
+	if (isError) {
+		return (
+			<div className='w-full p-6'>
+				<Card className='rounded-xl shadow-sm'>
+					<CardContent className='p-5 text-center text-red-500'>
+						Error loading articles. Please try again later.
+					</CardContent>
+				</Card>
+			</div>
+		)
+	}
+
 	return (
-		<div className='w-full'>
+		<div className='w-full space-y-6'>
 			{/* Header */}
 			<Card className='rounded-2xl shadow-profile-shadow'>
 				<CardContent className='p-6'>
@@ -20,25 +33,28 @@ const DiscoverPage = () => {
 			</Card>
 
 			{/* Main Content */}
-			<Card className='mt-6 rounded-xl shadow-sm'>
+			<Card className='rounded-xl shadow-sm'>
 				<CardContent className='p-5 space-y-10'>
 					{/* Featured Articles */}
 					<div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-						<ArticleCard
-							imageUrl={discoverImage1.src}
-							title='Hiring Now: 5 Startups Merging the Tech and Sports Industries in 2023'
-						/>
-						<ArticleCard
-							imageUrl={discoverImage2.src}
-							title='How AI Is Revolutionizing Frontend Development in 2025'
-						/>
+						{isLoading
+							? Array.from({ length: 2 }).map((_, idx) => (
+									<Skeleton key={idx} className='w-full h-[350px] rounded-xl' />
+							  ))
+							: articles
+									?.slice(-2)
+									.map(article => (
+										<ArticleCard
+											key={article.id}
+											id={article.id.toString()}
+											imageUrl={article.imageUrl || ''}
+											title={article.title}
+										/>
+									))}
 					</div>
 
 					{/* Dynamic Articles */}
 					<DiscoverArticles />
-
-					{/* Startups Section */}
-					<DiscoverStartUps />
 				</CardContent>
 			</Card>
 		</div>
