@@ -44,11 +44,6 @@ const CompanyCard: React.FC = () => {
 			{/* 🔹 Data State */}
 			<div className='space-y-5'>
 				{data?.content.map((company: Company) => {
-					const logoSrc =
-						typeof company.logoUrl === 'string' && company.logoUrl.trim() !== ''
-							? company.logoUrl
-							: defaultCompanyLogo
-
 					return (
 						<div
 							key={company.id}
@@ -56,7 +51,7 @@ const CompanyCard: React.FC = () => {
 						>
 							<div className='flex sm:flex-row flex-col items-start gap-4'>
 								<Image
-									src={logoSrc}
+									src={company.logoUrl || defaultCompanyLogo}
 									alt='logo'
 									width={80}
 									height={80}
