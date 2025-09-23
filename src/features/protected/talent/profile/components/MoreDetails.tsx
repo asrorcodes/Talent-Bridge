@@ -67,11 +67,11 @@ const MoreDetails: React.FC<MoreDetailsProps> = ({ formData, setFormData }) => {
 	const levels = [
 		{ value: 'BEGINNER', label: 'Beginner' },
 		{ value: 'ELEMENTARY', label: 'Elementary' },
-		{ value: 'PRE_INTERMEDIATE', label: 'Pre-Intermediate' },
+		// { value: 'PRE_INTERMEDIATE', label: 'Pre-Intermediate' },
 		{ value: 'INTERMEDIATE', label: 'Intermediate' },
 		{ value: 'UPPER_INTERMEDIATE', label: 'Upper-Intermediate' },
 		{ value: 'ADVANCED', label: 'Advanced' },
-		{ value: 'PROFICIENT', label: 'Proficient' },
+		// { value: 'PROFICIENT', label: 'Proficient' },
 		{ value: 'NATIVE', label: 'Native' },
 	]
 
