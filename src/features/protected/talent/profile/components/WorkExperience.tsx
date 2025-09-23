@@ -2,90 +2,112 @@
 
 import React from 'react'
 import ProfileMainHeading from './ProfileMainHeading'
-import { FiSearch } from 'react-icons/fi'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
+import Image from 'next/image'
+import { Pencil, Trash2 } from 'lucide-react'
 
-const WorkExperience = () => {
-	const inputClass =
-		'w-full rounded-xl bg-white border border-[#E2E6F5] opacity-100 outline-none font-medium text-[16px] leading-[20px] text-[#697696]'
+interface Company {
+	id: number
+	name: string
+	logoUrl?: string
+}
+
+interface WorkExperienceItem {
+	id: number
+	company: Company
+	jobTitle: string
+	startDate: string
+	endDate?: string
+	isCurrent?: boolean
+	description?: string
+}
+
+interface WorkExperienceProps {
+	formData: {
+		workExperiences?: WorkExperienceItem[]
+	}
+}
+
+const WorkExperience = ({ formData }: WorkExperienceProps) => {
+	const experiences = formData?.workExperiences || []
 
 	return (
-		<div className='flex items-start justify-between gap-20'>
+		<div className='flex flex-col md:flex-row items-start md:justify-between gap-8 md:gap-20'>
 			<ProfileMainHeading
 				title='Your work experience'
 				description='What other positions have you held?'
 			/>
 
-			<div className='w-full flex flex-col gap-6 bg-[#F4F6FC] p-6 rounded-[20px]'>
-				{/* Search Field */}
-				<div className='relative w-full'>
-					<FiSearch className='absolute left-4 top-1/2 transform -translate-y-1/2 text-[#99A7C4] text-2xl' />
-					<Input
-						type='text'
-						placeholder='Type to search'
-						className={'pl-12 pr-4 py-4 ' + inputClass}
-					/>
-				</div>
+			<div className='w-full flex flex-col gap-4 md:gap-6'>
+				{experiences.length > 0 ? (
+					experiences.map(exp => (
+						<Card key={exp.id} className='rounded-2xl border border-[#E2E6F5]'>
+							<CardHeader className='flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-2'>
+								{exp.company?.logoUrl ? (
+									<Image
+										src={exp.company.logoUrl}
+										alt={exp.company.name}
+										width={50}
+										height={50}
+										className='rounded-full object-cover border border-gray-200 shadow-sm'
+									/>
+								) : (
+									<div className='w-[50px] h-[50px] flex items-center justify-center rounded-full bg-gray-100 text-gray-500 font-bold text-lg shadow-sm'>
+										{exp.company?.name?.charAt(0) || '?'}
+									</div>
+								)}
 
-				<Input type='text' placeholder='Title' className={inputClass} />
-				<Input type='text' placeholder='Start date' className={inputClass} />
+								<div className='flex-1'>
+									<CardTitle className='text-lg font-semibold text-gray-900'>
+										{exp.jobTitle}{' '}
+										<span className='text-[#697696] font-normal'>
+											@ {exp.company?.name}
+										</span>
+									</CardTitle>
+									<p className='text-xs mt-1'>
+										<span className='px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 font-medium'>
+											{exp.startDate} -{' '}
+											{exp.isCurrent ? 'Present' : exp.endDate || 'N/A'}
+										</span>
+									</p>
+								</div>
+							</CardHeader>
 
-				<div className='flex flex-col items-start gap-3'>
-					<Input type='text' placeholder='End date' className={inputClass} />
-					<label
-						htmlFor='currentWork'
-						className='flex items-center gap-2 text-[#697696] cursor-pointer'
-					>
-						<Checkbox
-							id='currentWork'
-							className='border-[#E2E6F5] data-[state=checked]:bg-[#07B012]'
-						/>
-						I currently work here
-					</label>
-				</div>
+							<CardContent className='space-y-4 pt-2'>
+								{exp.description && (
+									<p className='text-[#697696] text-sm leading-relaxed'>
+										{exp.description}
+									</p>
+								)}
 
-				<Textarea
-					placeholder='Enter description'
-					className='w-full min-h-[120px] rounded-xl bg-white border border-[#E2E6F5] p-4 outline-none font-medium text-[16px] leading-[20px] text-[#697696] resize-none'
-				/>
+								<Separator className='bg-[#E2E6F5]' />
 
-				{/* Select Dropdown */}
-				<Select>
-					<SelectTrigger className={inputClass}>
-						<SelectValue placeholder='This position is a...' />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value='full-time'>Full-time</SelectItem>
-						<SelectItem value='part-time'>Part-time</SelectItem>
-						<SelectItem value='freelance'>Freelance</SelectItem>
-						<SelectItem value='internship'>Internship</SelectItem>
-					</SelectContent>
-				</Select>
+								<div className='flex gap-3 justify-end'>
+									<Button
+										variant='outline'
+										size='icon'
+										className='border border-[#E2E6F5] text-[#4B5563] hover:bg-gray-50'
+									>
+										<Pencil className='w-4 h-4' />
+									</Button>
+									<Button
+										variant='destructive'
+										size='icon'
+										className='bg-red-500 text-white hover:bg-red-600'
+									>
+										<Trash2 className='w-4 h-4' />
+									</Button>
+								</div>
+							</CardContent>
+						</Card>
+					))
+				) : (
+					<p className='text-[#697696] italic'>No work experience found.</p>
+				)}
 
-				{/* Buttons */}
-				<div className='flex justify-end gap-4'>
-					<Button
-						variant='outline'
-						className='px-4 py-2 rounded-lg border border-[#E2E6F5] text-[#697696] hover:text-gray-800'
-					>
-						Cancel
-					</Button>
-					<Button className='px-4 py-2 rounded-lg bg-[#07B012] text-white font-semibold hover:bg-[#06960F]'>
-						Save
-					</Button>
-				</div>
-
-				{/* Add More */}
+				{/* Add new */}
 				<p className='text-[#07B012] text-sm font-medium cursor-pointer'>
 					+ Add work experience
 				</p>

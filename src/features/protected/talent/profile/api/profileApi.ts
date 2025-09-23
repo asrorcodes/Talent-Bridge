@@ -6,7 +6,6 @@ export interface Role {
 	name: string
 	description: string
 }
-
 export interface Skill {
 	id: number
 	name: string
@@ -94,6 +93,7 @@ export interface Profile {
 	updatedAt: string
 }
 
+// --- API functions ---
 export const fetchProfile = async (): Promise<Profile> => {
 	const { data } = await axiosInstance.get<{ success: boolean; data: Profile }>(
 		'/talent/profile'

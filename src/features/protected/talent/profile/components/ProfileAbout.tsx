@@ -6,11 +6,20 @@ import ProfileMainHeading from './ProfileMainHeading'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import profileCircle from '@/assets/icons/profile-circle.png'
-import SearchableSelect from '@/components/ui/select-search'
+import { useUploadImage } from '@/hooks/publicHooks/useUploadImage'
+import { usePublicCountries } from '@/hooks/publicHooks/usePublicCountries'
+import { usePublicRoles } from '@/hooks/publicHooks/usePublicRoles'
 
 interface Role {
 	id: number
 	name: string
+	description?: string
+}
+
+interface Country {
+	id: number
+	name: string
+	code: string
 }
 
 interface ProfileData {
@@ -21,6 +30,7 @@ interface ProfileData {
 	countryName?: string
 	countryId?: number
 	roles?: Role[]
+	roleIds?: number[]
 	yearsOfExperience?: number
 	expectedSalary?: number
 	bio?: string
@@ -31,57 +41,6 @@ interface ProfileAboutProps {
 	setFormData: React.Dispatch<React.SetStateAction<ProfileData>>
 }
 
-// Role options
-const roleOptions = [
-	{
-		id: 1,
-		value: 'frontend_developer',
-		label: 'Frontend Developer',
-		description: 'Frontend dev role',
-	},
-	{
-		id: 2,
-		value: 'backend_developer',
-		label: 'Backend Developer',
-		description: 'Backend dev role',
-	},
-	{
-		id: 3,
-		value: 'fullstack_developer',
-		label: 'Fullstack Developer',
-		description: 'Fullstack dev role',
-	},
-	{
-		id: 4,
-		value: 'mobile_developer',
-		label: 'Mobile Developer',
-		description: 'Mobile dev role',
-	},
-	{ id: 5, value: 'designer', label: 'Designer', description: 'Designer role' },
-	{
-		id: 6,
-		value: 'devops_engineer',
-		label: 'DevOps Engineer',
-		description: 'DevOps role',
-	},
-	{ id: 7, value: 'qa_engineer', label: 'QA Engineer', description: 'QA role' },
-	{
-		id: 8,
-		value: 'product_manager',
-		label: 'Product Manager',
-		description: 'Product manager role',
-	},
-]
-
-// Residence options
-const residenceOptions = [
-	{ value: 'uzbekistan', label: 'Uzbekistan' },
-	{ value: 'russia', label: 'Russia' },
-	{ value: 'usa', label: 'United States' },
-	{ value: 'germany', label: 'Germany' },
-	{ value: 'other', label: 'Other' },
-]
-
 const ProfileAbout: React.FC<ProfileAboutProps> = ({
 	formData,
 	setFormData,
@@ -89,19 +48,25 @@ const ProfileAbout: React.FC<ProfileAboutProps> = ({
 	const [preview, setPreview] = useState<string>(
 		formData?.profileImageUrl || ''
 	)
-	const [role, setRole] = useState(formData?.roles?.[0]?.name || '')
-	const [residence, setResidence] = useState(formData?.countryName || '')
+
+	const [countrySearch, setCountrySearch] = useState('')
+	const [roleSearch, setRoleSearch] = useState('')
+	const [showCountryList, setShowCountryList] = useState(false)
+	const [showRoleList, setShowRoleList] = useState(false)
+
+	const { data: countries = [] } = usePublicCountries(countrySearch)
+	const { data: roles = [] } = usePublicRoles(roleSearch)
+
+	const { mutate: uploadImage, isPending } = useUploadImage()
 
 	useEffect(() => {
 		setPreview(formData?.profileImageUrl || '')
-		setRole(formData?.roles?.[0]?.name || '')
-		setResidence(formData?.countryName || '')
 	}, [formData])
 
 	const inputClass =
-		'w-full rounded-xl bg-white border border-[#E2E6F5] p-4 text-[16px] font-medium leading-[20px] text-[#697696]'
+		'w-full rounded-xl bg-white border border-[#E2E6F5] p-3 sm:p-4 text-[15px] sm:text-[16px] font-medium leading-[20px] text-[#697696]'
 	const textareaClass =
-		'w-full min-h-[165px] rounded-xl bg-white border border-[#E2E6F5] p-4 text-[16px] font-medium leading-[20px] text-[#697696] resize-none'
+		'w-full min-h-[140px] sm:min-h-[165px] rounded-xl bg-white border border-[#E2E6F5] p-3 sm:p-4 text-[15px] sm:text-[16px] font-medium leading-[20px] text-[#697696] resize-none'
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0]
@@ -109,40 +74,54 @@ const ProfileAbout: React.FC<ProfileAboutProps> = ({
 
 		const reader = new FileReader()
 		reader.onloadend = () => {
-			const result = reader.result as string
-			setPreview(result)
-			setFormData(prev => ({ ...prev, profileImageUrl: result }))
+			setPreview(reader.result as string)
 		}
 		reader.readAsDataURL(file)
+
+		uploadImage(file, {
+			onSuccess: res => {
+				setFormData(prev => ({ ...prev, profileImageUrl: res.data.imageUrl }))
+				setPreview(res.data.imageUrl)
+			},
+		})
 	}
 
 	return (
-		<div className='mt-8 flex flex-col md:flex-row gap-10'>
-			<ProfileMainHeading
-				title='About'
-				description='Tell us about yourself so startups know who you are.'
-			/>
-			<div className='flex-1 flex flex-col gap-6'>
-				<Input
-					type='text'
-					placeholder='Enter your first name'
-					className={inputClass}
-					value={formData?.firstName || ''}
-					onChange={e =>
-						setFormData(prev => ({ ...prev, firstName: e.target.value }))
-					}
+		<div className='mt-6 flex flex-col lg:flex-row gap-6 lg:gap-10'>
+			{/* Heading chap tomonda */}
+			<div className='w-full lg:w-1/3'>
+				<ProfileMainHeading
+					title='About'
+					description='Tell us about yourself so startups know who you are.'
 				/>
-				<Input
-					type='text'
-					placeholder='Enter your last name'
-					className={inputClass}
-					value={formData?.lastName || ''}
-					onChange={e =>
-						setFormData(prev => ({ ...prev, lastName: e.target.value }))
-					}
-				/>
+			</div>
 
-				<div className='flex items-center gap-4'>
+			{/* Form inputlari o‘ng tomonda */}
+			<div className='flex-1 flex flex-col gap-5 sm:gap-6'>
+				{/* First / Last name */}
+				<div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+					<Input
+						type='text'
+						placeholder='Enter your first name'
+						className={inputClass}
+						value={formData?.firstName || ''}
+						onChange={e =>
+							setFormData(prev => ({ ...prev, firstName: e.target.value }))
+						}
+					/>
+					<Input
+						type='text'
+						placeholder='Enter your last name'
+						className={inputClass}
+						value={formData?.lastName || ''}
+						onChange={e =>
+							setFormData(prev => ({ ...prev, lastName: e.target.value }))
+						}
+					/>
+				</div>
+
+				{/* Profile image */}
+				<div className='flex items-center gap-4 flex-wrap'>
 					<Image
 						src={preview || profileCircle}
 						alt='profile'
@@ -151,8 +130,8 @@ const ProfileAbout: React.FC<ProfileAboutProps> = ({
 						className='w-16 h-16 object-cover rounded-full'
 					/>
 					<label className='cursor-pointer'>
-						<span className='px-4 py-2 bg-white border border-[#E2E6F5] text-[#697696] text-sm font-medium rounded-md'>
-							Upload a new photo
+						<span className='px-3 sm:px-4 py-2 bg-white border border-[#E2E6F5] text-[#697696] text-sm font-medium rounded-md'>
+							{isPending ? 'Uploading...' : 'Upload a new photo'}
 						</span>
 						<input
 							type='file'
@@ -163,65 +142,115 @@ const ProfileAbout: React.FC<ProfileAboutProps> = ({
 					</label>
 				</div>
 
+				{/* Email */}
 				<Input
 					type='email'
 					placeholder='Enter your email'
-					className={inputClass}
+					className={`${inputClass} bg-gray-100 text-gray-400 cursor-not-allowed`}
 					value={formData?.email || ''}
-					onChange={e =>
-						setFormData(prev => ({ ...prev, email: e.target.value }))
-					}
+					readOnly
 				/>
 
-				<SearchableSelect
-					options={residenceOptions}
-					value={
-						residenceOptions.find(opt => opt.label === formData?.countryName)
-							?.value || ''
-					}
-					onChange={val => {
-						const selected = residenceOptions.find(opt => opt.value === val)
-						if (selected) {
-							setResidence(selected.label)
-							setFormData(prev => ({ ...prev, countryName: selected.label }))
-						}
-					}}
-					placeholder='Enter your residence'
-					className='w-2/3 rounded-xl border border-[#E2E6F5] p-4 text-[16px] font-medium text-[#697696]'
-				/>
-
-				<div className='flex gap-3'>
-					<SearchableSelect
-						options={roleOptions}
-						value={
-							roleOptions.find(opt => opt.label === formData?.roles?.[0]?.name)
-								?.value || ''
-						}
-						onChange={val => {
-							const selected = roleOptions.find(opt => opt.value === val)
-							if (selected) {
-								setRole(selected.label)
-								setFormData(prev => ({
-									...prev,
-									roles: [
-										{
-											id: selected.id || 0,
-											name: selected.label,
-											description: selected.description || '',
-										},
-									],
-								}))
-							}
+				{/* Country search input */}
+				<div className='relative'>
+					<Input
+						type='text'
+						placeholder='Search your residence'
+						className={inputClass}
+						value={countrySearch}
+						onChange={e => {
+							setCountrySearch(e.target.value)
+							setShowCountryList(true)
 						}}
-						placeholder='Select your primary role'
-						className='w-2/3 rounded-xl border border-[#E2E6F5] p-4 text-[16px] font-medium text-[#697696]'
+						onFocus={() => setShowCountryList(true)}
 					/>
+					{formData?.countryName && (
+						<div className='mt-2 text-sm text-gray-700'>
+							{formData.countryName}
+						</div>
+					)}
+
+					{showCountryList && countrySearch && (
+						<div className='absolute z-10 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border bg-white shadow'>
+							{countries.length > 0 ? (
+								countries.map(c => (
+									<div
+										key={c.id}
+										className='px-4 py-2 cursor-pointer hover:bg-gray-100'
+										onClick={() => {
+											setFormData(prev => ({
+												...prev,
+												countryId: c.id,
+												countryName: c.name,
+											}))
+											setCountrySearch('')
+											setShowCountryList(false)
+										}}
+									>
+										{c.name}
+									</div>
+								))
+							) : (
+								<div className='px-4 py-2 text-gray-500'>No results found</div>
+							)}
+						</div>
+					)}
+				</div>
+
+				{/* Role search input */}
+				<div className='relative'>
+					<Input
+						type='text'
+						placeholder='Search your primary roles'
+						className={inputClass}
+						value={roleSearch}
+						onChange={e => {
+							setRoleSearch(e.target.value)
+							setShowRoleList(true)
+						}}
+						onFocus={() => setShowRoleList(true)}
+					/>
+					{formData?.roles?.[0] && (
+						<div className='mt-2 text-sm text-gray-700'>
+							{formData.roles[0].name}
+						</div>
+					)}
+
+					{showRoleList && roleSearch && (
+						<div className='absolute z-10 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border bg-white shadow'>
+							{roles.length > 0 ? (
+								roles.map(r => (
+									<div
+										key={r.id}
+										className='px-4 py-2 cursor-pointer hover:bg-gray-100'
+										onClick={() => {
+											setFormData(prev => ({
+												...prev,
+												roleIds: [r.id],
+												roles: [r],
+											}))
+											setRoleSearch('')
+											setShowRoleList(false)
+										}}
+									>
+										{r.name}
+									</div>
+								))
+							) : (
+								<div className='px-4 py-2 text-gray-500'>No results found</div>
+							)}
+						</div>
+					)}
+				</div>
+
+				{/* Experience */}
+				<div className='relative'>
 					<Input
 						type='number'
 						min={0}
 						max={50}
-						placeholder='Experience (years)'
-						className='w-1/3 rounded-xl border border-[#E2E6F5] p-4 text-[16px] font-medium text-[#697696]'
+						placeholder='Experience'
+						className={`${inputClass} pr-16`}
 						value={formData?.yearsOfExperience || ''}
 						onChange={e =>
 							setFormData(prev => ({
@@ -230,21 +259,31 @@ const ProfileAbout: React.FC<ProfileAboutProps> = ({
 							}))
 						}
 					/>
+					<span className='absolute inset-y-0 right-4 flex items-center text-[#697696] text-sm font-medium'>
+						years
+					</span>
 				</div>
 
-				<Input
-					type='number'
-					placeholder='Expected salary'
-					className={inputClass}
-					value={formData?.expectedSalary || ''}
-					onChange={e =>
-						setFormData(prev => ({
-							...prev,
-							expectedSalary: Number(e.target.value),
-						}))
-					}
-				/>
+				{/* Salary */}
+				<div className='relative'>
+					<Input
+						type='number'
+						placeholder='Expected salary'
+						className={`${inputClass} pr-16`}
+						value={formData?.expectedSalary || ''}
+						onChange={e =>
+							setFormData(prev => ({
+								...prev,
+								expectedSalary: Number(e.target.value),
+							}))
+						}
+					/>
+					<span className='absolute inset-y-0 right-4 flex items-center text-[#697696] text-sm font-medium'>
+						USD
+					</span>
+				</div>
 
+				{/* Bio */}
 				<Textarea
 					placeholder='Enter your biography'
 					className={textareaClass}
