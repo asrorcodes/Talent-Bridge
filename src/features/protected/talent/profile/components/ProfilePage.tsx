@@ -123,7 +123,7 @@ const ProfilePage = () => {
 							<Separator className='bg-[#E2E6F5]' />
 							<ProfieSocial formData={formData} setFormData={setFormData} />
 							<Separator className='bg-[#E2E6F5]' />
-							<WorkExperience formData={formData} />
+							<WorkExperience profile={profile ?? { workExperiences: [] }} />
 							<Separator className='bg-[#E2E6F5]' />
 							<EducationExperience formData={formData} />
 							<Separator className='bg-[#E2E6F5]' />
