@@ -87,7 +87,7 @@ const ProfileAbout: React.FC<ProfileAboutProps> = ({
 	}
 
 	return (
-		<div className='mt-6 flex flex-col lg:flex-row gap-6 lg:gap-10'>
+		<div className='mt-6 flex flex-col xl:flex-row gap-8 xl:gap-20'>
 			{/* Heading chap tomonda */}
 			<div className='w-full lg:w-1/3'>
 				<ProfileMainHeading

@@ -1,32 +1,23 @@
 'use client'
 
 import React, { useState } from 'react'
-import Image from 'next/image'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import ProfileMainHeading from './ProfileMainHeading'
-import { Trash2, Pencil } from 'lucide-react'
-import { FiSearch } from 'react-icons/fi'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
+import EducationForm from './EducationForm'
+import { Pencil, Trash2 } from 'lucide-react'
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select'
-import { Checkbox } from '@/components/ui/checkbox'
+	useAddEducation,
+	useDeleteEducation,
+	useUpdateEducation,
+} from '../hooks/useEducation'
 
 interface University {
 	id: number
 	name: string
-	website?: string
 	logoUrl?: string
-	location: string
-	countryName: string
-	isVerified: boolean
+	location?: string
 }
 
 interface EducationItem {
@@ -34,224 +25,161 @@ interface EducationItem {
 	university: University
 	graduationLevel: string
 	fieldOfStudy: string
-	gpa: number
-	gpaMax: number
+	gpa?: number
+	gpaMax?: number
 	startDate: string
-	endDate: string
-	isCurrent: boolean
+	endDate?: string
+	isCurrent?: boolean
 	description?: string
-	displayOrder: number
 }
 
-interface EducationExperienceProps {
-	formData: {
+interface EducationProps {
+	profile: {
 		educations?: EducationItem[]
 	}
 }
 
-const isValidHttpUrl = (url?: string) => {
-	if (!url) return false
-	try {
-		new URL(url)
-		return true
-	} catch {
-		return false
-	}
-}
-
-const EducationExperience = ({ formData }: EducationExperienceProps) => {
+const Education = ({ profile }: EducationProps) => {
 	const [isAdding, setIsAdding] = useState(false)
-	const educations = formData?.educations || []
+	const [editingEdu, setEditingEdu] = useState<EducationItem | null>(null)
 
-	const inputClass =
-		'w-full rounded-xl bg-white border border-[#E2E6F5] opacity-100 outline-none font-medium text-[16px] leading-[20px] text-[#697696]'
+	const { mutate: addEducation, isPending: isAddingLoading } = useAddEducation()
+	const { mutate: updateEducation, isPending: isUpdating } =
+		useUpdateEducation()
+	const { mutate: deleteEducation, isPending: isDeleting } =
+		useDeleteEducation()
+
+	const educations = profile?.educations || []
 
 	return (
-		<div className='flex flex-col md:flex-row items-start md:justify-between gap-8 md:gap-20'>
+		<div className='flex flex-col xl:flex-row items-start xl:justify-between gap-8 md:gap-20'>
 			<ProfileMainHeading
-				title='Your education experience'
-				description='What other qualifications have you earned?'
+				title='Your education'
+				description='Where did you study and what did you study?'
 			/>
 
 			<div className='w-full flex flex-col gap-4 md:gap-6'>
 				{educations.length > 0 ? (
 					educations.map(edu => (
-						<Card key={edu.id} className='rounded-2xl border border-[#E2E6F5]'>
-							<CardHeader className='flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-2'>
-								{edu.university.logoUrl &&
-								isValidHttpUrl(edu.university.logoUrl) ? (
-									<Image
+						<Card
+							key={edu.id}
+							className='rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition p-4 sm:p-5'
+						>
+							{/* Header */}
+							<div className='flex flex-col sm:flex-row items-start gap-4'>
+								{/* Logo */}
+								{edu.university?.logoUrl ? (
+									<img
 										src={edu.university.logoUrl}
 										alt={edu.university.name}
-										width={50}
-										height={50}
-										className='rounded-full object-cover border border-gray-200'
+										className='w-12 h-12 rounded-md object-cover border border-gray-200'
 									/>
 								) : (
-									<div className='w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-semibold'>
-										{edu.university.name.charAt(0)}
+									<div className='w-12 h-12 flex items-center justify-center rounded-md bg-gray-100 text-gray-600 font-bold text-lg'>
+										{edu.university?.name?.charAt(0) || '?'}
 									</div>
 								)}
 
+								{/* Education info */}
 								<div className='flex-1'>
-									<CardTitle className='text-lg font-semibold text-gray-900'>
-										{edu.university.name}{' '}
-										<span className='text-[#697696] font-normal'>
-											({edu.university.countryName})
-										</span>
-									</CardTitle>
-									<p className='text-xs text-gray-500'>
-										{edu.university.location}
-										{edu.university.website &&
-											isValidHttpUrl(edu.university.website) && (
-												<a
-													href={edu.university.website}
-													target='_blank'
-													rel='noopener noreferrer'
-													className='ml-2 underline text-blue-600 hover:text-blue-700'
-												>
-													Website
-												</a>
-											)}
+									<h3 className='text-base font-semibold text-gray-900'>
+										{edu.fieldOfStudy}
+									</h3>
+									<p className='text-sm text-gray-600'>
+										{edu.university?.name}
 									</p>
-									<p className='text-xs mt-1'>
-										<span className='px-2 py-0.5 rounded-md bg-gray-100 text-gray-600'>
-											{edu.startDate} -{' '}
-											{edu.isCurrent ? 'Present' : edu.endDate}
-										</span>
+									<p className='text-xs text-gray-500 mt-1'>
+										{edu.startDate} –{' '}
+										{edu.isCurrent ? 'Present' : edu.endDate || 'N/A'}
+										{edu.graduationLevel && ` · ${edu.graduationLevel}`}
+										{edu.university?.location &&
+											` · ${edu.university.location}`}
 									</p>
 								</div>
-							</CardHeader>
+							</div>
 
-							<CardContent className='space-y-4 pt-2'>
-								<p className='text-[#697696] text-sm'>
-									{edu.graduationLevel} • {edu.fieldOfStudy}
+							{/* Description */}
+							{edu.description && (
+								<p className='mt-3 text-sm text-gray-700 leading-relaxed'>
+									{edu.description}
 								</p>
-								<p className='text-sm'>
-									<span className='px-2 py-0.5 rounded-lg bg-green-100 text-green-700'>
-										GPA: {edu.gpa} / {edu.gpaMax}
-									</span>
-								</p>
-								{edu.description && (
-									<p className='text-[#697696] text-sm'>{edu.description}</p>
-								)}
+							)}
 
-								<Separator className='bg-[#E2E6F5]' />
-
-								<div className='flex gap-3 justify-end'>
-									<Button
-										variant='outline'
-										size='icon'
-										className='border border-[#E2E6F5] text-[#4B5563] hover:bg-gray-50'
-									>
-										<Pencil className='w-4 h-4' />
-									</Button>
-									<Button
-										variant='destructive'
-										size='icon'
-										className='bg-red-500 text-white hover:bg-red-600'
-									>
-										<Trash2 className='w-4 h-4' />
-									</Button>
-								</div>
-							</CardContent>
+							{/* Action buttons – pastda */}
+							<div className='flex gap-2 mt-4 justify-end'>
+								<Button
+									variant='ghost'
+									size='icon'
+									className='text-gray-500 hover:text-gray-700'
+									onClick={() => setEditingEdu(edu)}
+								>
+									<Pencil className='w-4 h-4' />
+								</Button>
+								<Button
+									variant='ghost'
+									size='icon'
+									className='text-red-500 hover:text-red-600'
+									onClick={() => deleteEducation(edu.id)}
+									disabled={isDeleting}
+								>
+									<Trash2 className='w-4 h-4' />
+								</Button>
+							</div>
 						</Card>
 					))
 				) : (
-					<p className='text-[#697696] italic'>
-						No education experience found.
-					</p>
+					<p className='text-[#697696] italic'>No education found.</p>
 				)}
 
-				{/* Add new form yoki tugma */}
-				{isAdding ? (
-					<div className='w-full flex flex-col gap-6 bg-[#F4F6FC] p-6 rounded-[20px]'>
-						{/* Search Field */}
-						<div className='relative w-full'>
-							<FiSearch className='absolute left-4 top-1/2 transform -translate-y-1/2 text-[#99A7C4] text-2xl' />
-							<Input
-								type='text'
-								placeholder='Search university'
-								className={'pl-12 pr-4 py-4 ' + inputClass}
-							/>
-						</div>
-
-						<Input
-							type='text'
-							placeholder='Field of study'
-							className={inputClass}
-						/>
-
-						{/* Graduation Level Select */}
-						<Select>
-							<SelectTrigger className={inputClass}>
-								<SelectValue placeholder='Select graduation level' />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value='HIGH_SCHOOL'>High School</SelectItem>
-								<SelectItem value='BACHELOR'>Bachelor's Degree</SelectItem>
-								<SelectItem value='MASTER'>Master's Degree</SelectItem>
-								<SelectItem value='PHD'>PhD</SelectItem>
-								<SelectItem value='OTHER'>Other</SelectItem>
-							</SelectContent>
-						</Select>
-
-						{/* GPA Fields */}
-						<div className='flex gap-4'>
-							<Input type='number' placeholder='GPA' className={inputClass} />
-							<Input
-								type='number'
-								placeholder='Max GPA'
-								className={inputClass}
-							/>
-						</div>
-
-						{/* Date Fields */}
-						<div className='flex gap-4'>
-							<Input
-								type='date'
-								placeholder='Start date'
-								className={inputClass}
-							/>
-							<Input
-								type='date'
-								placeholder='End date'
-								className={inputClass}
-							/>
-						</div>
-
-						<div className='flex items-center gap-2 text-[#697696] cursor-pointer'>
-							<Checkbox
-								id='currentEducation'
-								className='border-[#E2E6F5] data-[state=checked]:bg-[#07B012]'
-							/>
-							<label htmlFor='currentEducation' className='cursor-pointer'>
-								I currently study here
-							</label>
-						</div>
-
-						<Textarea
-							placeholder='Enter description'
-							className='w-full min-h-[120px] rounded-xl bg-white border border-[#E2E6F5] p-4 outline-none font-medium text-[16px] leading-[20px] text-[#697696] resize-none'
-						/>
-
-						{/* Buttons */}
-						<div className='flex justify-end gap-4'>
-							<Button
-								variant='outline'
-								onClick={() => setIsAdding(false)}
-								className='px-4 py-2 rounded-lg border border-[#E2E6F5] text-[#697696] hover:text-gray-800'
-							>
-								Cancel
-							</Button>
-							<Button
-								onClick={() => setIsAdding(false)}
-								className='px-4 py-2 rounded-lg bg-[#07B012] text-white font-semibold hover:bg-[#06960F]'
-							>
-								Save
-							</Button>
-						</div>
-					</div>
+				{/* Edit form */}
+				{editingEdu ? (
+					<EducationForm
+						initialData={{
+							id: editingEdu.id,
+							universityId: editingEdu.university.id,
+							universityName: editingEdu.university.name,
+							graduationLevel: editingEdu.graduationLevel,
+							fieldOfStudy: editingEdu.fieldOfStudy,
+							gpa: editingEdu.gpa,
+							gpaMax: editingEdu.gpaMax,
+							startDate: editingEdu.startDate,
+							endDate: editingEdu.endDate,
+							isCurrent: editingEdu.isCurrent || false,
+							description: editingEdu.description || '',
+						}}
+						onSave={data => {
+							updateEducation(
+								{
+									id: editingEdu.id,
+									payload: {
+										universityId: data.universityId,
+										universityName: data.universityName,
+										graduationLevel: data.graduationLevel,
+										fieldOfStudy: data.fieldOfStudy,
+										gpa: data.gpa,
+										gpaMax: data.gpaMax,
+										startDate: data.startDate,
+										endDate: data.endDate,
+										isCurrent: data.isCurrent,
+										description: data.description,
+									},
+								},
+								{
+									onSuccess: () => setEditingEdu(null),
+								}
+							)
+						}}
+						onCancel={() => setEditingEdu(null)}
+						isSaving={isUpdating}
+					/>
+				) : isAdding ? (
+					<EducationForm
+						onSave={data => {
+							addEducation(data, { onSuccess: () => setIsAdding(false) })
+						}}
+						onCancel={() => setIsAdding(false)}
+						isSaving={isAddingLoading}
+					/>
 				) : (
 					<p
 						className='text-[#07B012] text-sm font-medium cursor-pointer'
@@ -265,4 +193,4 @@ const EducationExperience = ({ formData }: EducationExperienceProps) => {
 	)
 }
 
-export default EducationExperience
+export default Education

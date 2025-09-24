@@ -76,7 +76,7 @@ const MoreDetails: React.FC<MoreDetailsProps> = ({ formData, setFormData }) => {
 	]
 
 	return (
-		<div className='flex flex-col md:flex-row items-start md:justify-between gap-8 md:gap-20'>
+		<div className='flex flex-col xl:flex-row items-start xl:justify-between gap-8 xl:gap-20'>
 			<ProfileMainHeading
 				title='More Details'
 				description='Explore additional information about Akbarali.'
