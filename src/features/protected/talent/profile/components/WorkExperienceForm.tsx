@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState } from 'react'
-import { FiSearch } from 'react-icons/fi'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -13,11 +12,16 @@ import {
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
+import { Search } from 'lucide-react'
+import { useCompanies } from '../hooks/useCompanies'
+import { Company } from '../api/companiesApi'
+import { cn } from '@/lib/utils'
 
 interface WorkExperienceFormProps {
 	initialData?: {
 		id?: number
 		jobTitle: string
+		companyId?: number
 		companyName: string
 		startDate: string
 		endDate?: string
@@ -39,6 +43,7 @@ const WorkExperienceForm = ({
 	const [formData, setFormData] = useState(
 		initialData || {
 			jobTitle: '',
+			companyId: 0,
 			companyName: '',
 			startDate: '',
 			endDate: '',
@@ -47,6 +52,11 @@ const WorkExperienceForm = ({
 			positionAs: '',
 		}
 	)
+
+	const [showDropdown, setShowDropdown] = useState(false)
+
+	// API hook
+	const { data: companies = [] } = useCompanies(formData.companyName)
 
 	const handleChange = (field: string, value: any) => {
 		setFormData(prev => ({
@@ -66,24 +76,53 @@ const WorkExperienceForm = ({
 		<div className='w-full flex flex-col gap-6 bg-[#F4F6FC] p-6 rounded-[20px]'>
 			{/* Company Search */}
 			<div className='relative w-full'>
-				<FiSearch className='absolute left-4 top-1/2 transform -translate-y-1/2 text-[#99A7C4] text-2xl' />
+				<Search className='absolute left-4 top-1/2 transform -translate-y-1/2 text-[#99A7C4] w-5 h-5' />
 				<Input
 					type='text'
-					placeholder='Type to search company'
+					placeholder='Search company'
 					value={formData.companyName}
-					onChange={e => handleChange('companyName', e.target.value)}
-					className={'pl-12 pr-4 py-4 ' + inputClass}
+					onChange={e => {
+						handleChange('companyName', e.target.value)
+						handleChange('companyId', 0)
+						setShowDropdown(true)
+					}}
+					onFocus={() => setShowDropdown(true)}
+					className={'pl-10 pr-4 py-4 ' + inputClass}
 				/>
+
+				{/* Autocomplete dropdown */}
+				{showDropdown && formData.companyName && companies.length > 0 && (
+					<ul className='absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto'>
+						{companies.map((c: Company) => (
+							<li
+								key={c.id}
+								onClick={() => {
+									handleChange('companyName', c.name)
+									handleChange('companyId', c.id)
+									setShowDropdown(false)
+								}}
+								className={cn(
+									'px-3 py-2 cursor-pointer hover:bg-gray-100 text-sm',
+									formData.companyId === c.id && 'bg-gray-100 font-medium'
+								)}
+							>
+								{c.name}
+							</li>
+						))}
+					</ul>
+				)}
 			</div>
 
+			{/* Job Title */}
 			<Input
 				type='text'
 				placeholder='Job Title'
-				value={formData.jobTitle}
+				value={formData.jobTitle ?? ''}
 				onChange={e => handleChange('jobTitle', e.target.value)}
 				className={inputClass}
 			/>
 
+			{/* Dates */}
 			<div className='flex gap-4'>
 				<Input
 					type='date'
@@ -102,6 +141,7 @@ const WorkExperienceForm = ({
 				/>
 			</div>
 
+			{/* Checkbox */}
 			<div className='flex items-center gap-2 text-[#697696] cursor-pointer'>
 				<Checkbox
 					id='currentWork'
@@ -116,6 +156,7 @@ const WorkExperienceForm = ({
 				</label>
 			</div>
 
+			{/* Description */}
 			<Textarea
 				placeholder='Enter description'
 				value={formData.description}

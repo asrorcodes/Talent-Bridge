@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import ProfileMainHeading from './ProfileMainHeading'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import Image from 'next/image'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -18,6 +18,7 @@ interface Company {
 	id: number
 	name: string
 	logoUrl?: string
+	location?: string
 }
 
 interface WorkExperienceItem {
@@ -62,75 +63,76 @@ const WorkExperience = ({ profile }: WorkExperienceProps) => {
 			<div className='w-full flex flex-col gap-4 md:gap-6'>
 				{experiences.length > 0 ? (
 					experiences.map(exp => (
-						<Card key={exp.id} className='rounded-2xl border border-[#E2E6F5]'>
-							<CardHeader className='flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-2'>
+						<Card
+							key={exp.id}
+							className='rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition p-5'
+						>
+							{/* Header */}
+							<div className='flex items-start gap-4'>
+								{/* Logo */}
 								{exp.company?.logoUrl ? (
 									<Image
 										src={exp.company.logoUrl}
 										alt={exp.company.name}
-										width={50}
-										height={50}
-										className='rounded-full object-cover border border-gray-200 shadow-sm'
+										width={48}
+										height={48}
+										className='rounded-md object-cover border border-gray-200'
 									/>
 								) : (
-									<div className='w-[50px] h-[50px] flex items-center justify-center rounded-full bg-gray-100 text-gray-500 font-bold text-lg shadow-sm'>
+									<div className='w-12 h-12 flex items-center justify-center rounded-md bg-gray-100 text-gray-600 font-bold text-lg'>
 										{exp.company?.name?.charAt(0) || '?'}
 									</div>
 								)}
 
+								{/* Job info */}
 								<div className='flex-1'>
-									<CardTitle className='text-lg font-semibold text-gray-900'>
-										{exp.jobTitle}{' '}
-										<span className='text-[#697696] font-normal'>
-											@ {exp.company?.name}
-										</span>
-									</CardTitle>
-									<p className='text-xs mt-1'>
-										<span className='px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 font-medium'>
-											{exp.startDate} -{' '}
-											{exp.isCurrent ? 'Present' : exp.endDate || 'N/A'}
-										</span>
+									{/* Job title + company */}
+									<h3 className='text-base font-semibold text-gray-900'>
+										{exp.jobTitle}
+									</h3>
+									<p className='text-sm text-gray-600'>{exp.company?.name}</p>
+
+									{/* Dates + position type + location */}
+									<p className='text-xs text-gray-500 mt-1'>
+										{exp.startDate} –{' '}
+										{exp.isCurrent ? 'Present' : exp.endDate || 'N/A'}
+										{exp.positionAs &&
+											` · ${
+												exp.positionAs.charAt(0).toUpperCase() +
+												exp.positionAs.slice(1)
+											}`}
+										{exp.company?.location && ` · ${exp.company.location}`}
 									</p>
 								</div>
-							</CardHeader>
 
-							<CardContent className='space-y-4 pt-2'>
-								{exp.description && (
-									<p className='text-[#697696] text-sm leading-relaxed'>
-										{exp.positionAs}
-									</p>
-								)}
-
-								{/* Position type  */}
-								{exp.positionAs && (
-									<p className='text-xs inline-block px-2 py-1 rounded-md bg-[#E2E6F5] text-[#4B5563] font-medium'>
-										{exp.positionAs.charAt(0).toUpperCase() +
-											exp.positionAs.slice(1)}
-									</p>
-								)}
-
-								<Separator className='bg-[#E2E6F5]' />
-
-								<div className='flex gap-3 justify-end'>
+								{/* Action buttons */}
+								<div className='flex gap-2'>
 									<Button
-										variant='outline'
+										variant='ghost'
 										size='icon'
-										className='border border-[#E2E6F5] text-[#4B5563] hover:bg-gray-50'
+										className='text-gray-500 hover:text-gray-700'
 										onClick={() => setEditingExp(exp)}
 									>
 										<Pencil className='w-4 h-4' />
 									</Button>
 									<Button
-										variant='destructive'
+										variant='ghost'
 										size='icon'
-										className='bg-red-500 text-white hover:bg-red-600'
+										className='text-red-500 hover:text-red-600'
 										onClick={() => deleteExperience(exp.id)}
 										disabled={isDeleting}
 									>
 										<Trash2 className='w-4 h-4' />
 									</Button>
 								</div>
-							</CardContent>
+							</div>
+
+							{/* Description */}
+							{exp.description && (
+								<p className='mt-3 text-sm text-gray-700 leading-relaxed'>
+									{exp.description}
+								</p>
+							)}
 						</Card>
 					))
 				) : (
