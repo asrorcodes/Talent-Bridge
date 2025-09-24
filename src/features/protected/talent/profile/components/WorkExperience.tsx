@@ -65,10 +65,10 @@ const WorkExperience = ({ profile }: WorkExperienceProps) => {
 					experiences.map(exp => (
 						<Card
 							key={exp.id}
-							className='rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition p-5'
+							className='rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition p-4 sm:p-5'
 						>
 							{/* Header */}
-							<div className='flex items-start gap-4'>
+							<div className='flex flex-col sm:flex-row items-start gap-4'>
 								{/* Logo */}
 								{exp.company?.logoUrl ? (
 									<Image
@@ -86,13 +86,10 @@ const WorkExperience = ({ profile }: WorkExperienceProps) => {
 
 								{/* Job info */}
 								<div className='flex-1'>
-									{/* Job title + company */}
 									<h3 className='text-base font-semibold text-gray-900'>
 										{exp.jobTitle}
 									</h3>
 									<p className='text-sm text-gray-600'>{exp.company?.name}</p>
-
-									{/* Dates + position type + location */}
 									<p className='text-xs text-gray-500 mt-1'>
 										{exp.startDate} –{' '}
 										{exp.isCurrent ? 'Present' : exp.endDate || 'N/A'}
@@ -104,27 +101,6 @@ const WorkExperience = ({ profile }: WorkExperienceProps) => {
 										{exp.company?.location && ` · ${exp.company.location}`}
 									</p>
 								</div>
-
-								{/* Action buttons */}
-								<div className='flex gap-2'>
-									<Button
-										variant='ghost'
-										size='icon'
-										className='text-gray-500 hover:text-gray-700'
-										onClick={() => setEditingExp(exp)}
-									>
-										<Pencil className='w-4 h-4' />
-									</Button>
-									<Button
-										variant='ghost'
-										size='icon'
-										className='text-red-500 hover:text-red-600'
-										onClick={() => deleteExperience(exp.id)}
-										disabled={isDeleting}
-									>
-										<Trash2 className='w-4 h-4' />
-									</Button>
-								</div>
 							</div>
 
 							{/* Description */}
@@ -133,6 +109,27 @@ const WorkExperience = ({ profile }: WorkExperienceProps) => {
 									{exp.description}
 								</p>
 							)}
+
+							{/* Action buttons – pastda */}
+							<div className='flex gap-2 mt-4 justify-end'>
+								<Button
+									variant='ghost'
+									size='icon'
+									className='text-gray-500 hover:text-gray-700'
+									onClick={() => setEditingExp(exp)}
+								>
+									<Pencil className='w-4 h-4' />
+								</Button>
+								<Button
+									variant='ghost'
+									size='icon'
+									className='text-red-500 hover:text-red-600'
+									onClick={() => deleteExperience(exp.id)}
+									disabled={isDeleting}
+								>
+									<Trash2 className='w-4 h-4' />
+								</Button>
+							</div>
 						</Card>
 					))
 				) : (

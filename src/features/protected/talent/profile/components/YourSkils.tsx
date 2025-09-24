@@ -70,7 +70,7 @@ const YourSkills: React.FC<YourSkillsProps> = ({ formData, setFormData }) => {
 			: []
 
 	return (
-		<div className='flex flex-col md:flex-row items-start md:justify-between gap-8 md:gap-20 relative'>
+		<div className='flex flex-col xl:flex-row items-start xl:justify-between gap-8 xl:gap-20 relative'>
 			<ProfileMainHeading
 				title='Your skills'
 				description='This will help startups hone in on your strengths.'

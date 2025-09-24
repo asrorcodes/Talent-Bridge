@@ -118,14 +118,14 @@ const ProfilePage = () => {
 
 					{/* Profile Tab */}
 					<TabsContent value='profile'>
-						<div className='mt-6 bg-white p-6 rounded-xl shadow-sm space-y-10'>
+						<div className='mt-6 bg-white sm:p-6 rounded-xl shadow-sm space-y-10'>
 							<ProfileAbout formData={formData} setFormData={setFormData} />
 							<Separator className='bg-[#E2E6F5]' />
 							<ProfieSocial formData={formData} setFormData={setFormData} />
 							<Separator className='bg-[#E2E6F5]' />
 							<WorkExperience profile={profile ?? { workExperiences: [] }} />
 							<Separator className='bg-[#E2E6F5]' />
-							<EducationExperience formData={formData} />
+							<EducationExperience profile={profile ?? { educations: [] }} />
 							<Separator className='bg-[#E2E6F5]' />
 							<YourSkils formData={formData} setFormData={setFormData} />
 							<Separator className='bg-[#E2E6F5]' />
