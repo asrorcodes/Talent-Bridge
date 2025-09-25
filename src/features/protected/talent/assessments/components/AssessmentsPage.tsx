@@ -2,19 +2,17 @@
 
 import React from 'react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import AssessmentsNew from './AssessmentsNew'
-import AssessmentInProgress from './AssessmentInProgress'
-import AssessmentCompleted from './AssessmentCompleted'
-import AssessmentPractice from './AssessmentPractice'
-
-const assessmentsNav = [
-	{ title: 'New', value: 'new' },
-	{ title: 'In Progress', value: 'in-progress' },
-	{ title: 'Completed', value: 'completed' },
-	{ title: 'Practice', value: 'practice' },
-]
+import AssessmentCard from './AssessmentCard'
+import { fakeAssessments } from '../lib/fakeData'
+import { getAssessmentStatus } from '../utils/getAssessmentStatus'
 
 const AssessmentsPage = () => {
+	const assessmentsNav = [
+		{ title: 'New', value: 'new' },
+		{ title: 'In Progress', value: 'in-progress' },
+		{ title: 'Completed', value: 'completed' },
+	]
+
 	return (
 		<div className='w-full'>
 			{/* Header */}
@@ -24,7 +22,7 @@ const AssessmentsPage = () => {
 				</h2>
 			</div>
 
-			{/* Tabs Navigation */}
+			{/* Tabs */}
 			<div className='bg-white mt-6 p-4 rounded-xl shadow-sm'>
 				<Tabs defaultValue='new' className='w-full'>
 					<TabsList className='bg-[#F4F6FC] rounded-lg flex p-1 justify-start gap-2 flex-wrap'>
@@ -42,19 +40,42 @@ const AssessmentsPage = () => {
 						))}
 					</TabsList>
 
-					{/* Tab Content */}
-					<TabsContent value='new'>
-						<AssessmentsNew />
-					</TabsContent>
-					<TabsContent value='in-progress'>
-						<AssessmentInProgress />
-					</TabsContent>
-					<TabsContent value='completed'>
-						<AssessmentCompleted />
-					</TabsContent>
-					<TabsContent value='practice'>
-						<AssessmentPractice />
-					</TabsContent>
+					{assessmentsNav.map(tab => (
+						<TabsContent
+							key={tab.value}
+							value={tab.value}
+							className='space-y-4 mt-4'
+						>
+							{fakeAssessments
+								.filter(a => getAssessmentStatus(a) === tab.value)
+								.map(a => (
+									<AssessmentCard
+										key={a.id}
+										id={a.id}
+										logo={'/company-logo.png'}
+										position={a.jobTitle}
+										company={a.roleName}
+										location={'Tashkent'}
+										statusBadge={tab.title}
+										statusBadgeRole={tab.value as any}
+										stages={a.stages.map((s, i) => ({
+											id: s.id,
+											title: s.typeDisplayName,
+											description: s.difficultyDisplayName,
+											status: s.completed
+												? 'completed'
+												: i === a.stages.findIndex(st => !st.completed)
+												? 'current'
+												: 'upcoming',
+										}))}
+										type={a.typeDisplayName}
+										deadline={a.deadline}
+										assignedBy={a.assignedUsers?.[0]?.firstName || 'Admin'}
+										difficulty={a.stages?.[0]?.difficultyDisplayName || 'N/A'}
+									/>
+								))}
+						</TabsContent>
+					))}
 				</Tabs>
 			</div>
 		</div>
