@@ -1,0 +1,30 @@
+import axiosInstance from '@/shared/api/axiosInstance'
+
+export interface Stage {
+	id: string
+	type: string
+	typeDisplayName?: string
+	difficulty?: string
+	difficultyDisplayName?: string
+	completed: boolean
+}
+
+export interface AssignedUser {
+	firstName?: string
+}
+
+export interface Assessment {
+	id: string
+	jobTitle: string
+	roleName: string
+	type: string
+	typeDisplayName?: string
+	deadline?: string
+	stages: Stage[]
+	assignedUsers?: AssignedUser[]
+}
+
+export const getAssessments = async (): Promise<Assessment[]> => {
+	const res = await axiosInstance.get('/talent/assessments')
+	return res.data.data
+}
