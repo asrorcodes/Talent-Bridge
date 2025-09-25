@@ -10,13 +10,13 @@ type StageStatus = 'completed' | 'current' | 'upcoming'
 
 interface Stage {
 	title: string
-	description: string
+	description?: string
 	status: StageStatus
-	id: number
+	id: string
 }
 
 interface AssessmentCardProps {
-	id: number
+	id: string
 	logo: string
 	position: string
 	company: string
@@ -25,7 +25,7 @@ interface AssessmentCardProps {
 	statusBadgeRole: 'new' | 'in-progress' | 'completed'
 	stages: Stage[]
 	type: string
-	deadline: string
+	deadline?: string
 	assignedBy: string
 	difficulty: string
 }
@@ -41,10 +41,12 @@ const getStageCircleStyle = (status: StageStatus) => {
 	}
 }
 
-const InfoCard = ({ label, value }: { label: string; value: string }) => (
+const InfoCard = ({ label, value }: { label: string; value?: string }) => (
 	<div className='bg-green-50 rounded-lg p-3 border-l-4 border-[#32C949]'>
 		<p className='text-gray-500 text-xs sm:text-sm'>{label}</p>
-		<p className='text-gray-900 font-medium text-sm sm:text-base'>{value}</p>
+		<p className='text-gray-900 font-medium text-sm sm:text-base'>
+			{value ?? '—'}
+		</p>
 	</div>
 )
 

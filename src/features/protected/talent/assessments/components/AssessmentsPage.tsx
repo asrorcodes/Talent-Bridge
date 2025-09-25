@@ -3,15 +3,35 @@
 import React from 'react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import AssessmentCard from './AssessmentCard'
-import { fakeAssessments } from '../lib/fakeData'
 import { getAssessmentStatus } from '../utils/getAssessmentStatus'
+import { useAssessments } from '../hooks/useAssessments'
+import { Assessment, Stage } from '../api/assessmentsApi'
 
-const AssessmentsPage = () => {
-	const assessmentsNav = [
-		{ title: 'New', value: 'new' },
-		{ title: 'In Progress', value: 'in-progress' },
-		{ title: 'Completed', value: 'completed' },
+type StatusRole = 'new' | 'in-progress' | 'completed'
+
+const AssessmentsPage: React.FC = () => {
+	const { data: assessments = [], isLoading, isError } = useAssessments()
+
+	const assessmentsNav: {
+		title: string
+		value: StatusRole
+		emptyMsg: string
+	}[] = [
+		{ title: 'New', value: 'new', emptyMsg: 'No new assessments available' },
+		{
+			title: 'In Progress',
+			value: 'in-progress',
+			emptyMsg: 'No assessments in progress',
+		},
+		{
+			title: 'Completed',
+			value: 'completed',
+			emptyMsg: 'No completed assessments yet',
+		},
 	]
+
+	if (isLoading) return <p>Loading...</p>
+	if (isError) return <p>Error loading assessments</p>
 
 	return (
 		<div className='w-full'>
@@ -31,51 +51,62 @@ const AssessmentsPage = () => {
 								key={item.value}
 								value={item.value}
 								className='px-4 rounded-md text-sm font-medium 
-									text-[#697696] hover:text-gray-800 transition-all
-									data-[state=active]:bg-white data-[state=active]:shadow-md 
-									data-[state=active]:text-gray-800 data-[state=active]:font-semibold'
+                  text-[#697696] hover:text-gray-800 transition-all
+                  data-[state=active]:bg-white data-[state=active]:shadow-md 
+                  data-[state=active]:text-gray-800 data-[state=active]:font-semibold'
 							>
 								{item.title}
 							</TabsTrigger>
 						))}
 					</TabsList>
 
-					{assessmentsNav.map(tab => (
-						<TabsContent
-							key={tab.value}
-							value={tab.value}
-							className='space-y-4 mt-4'
-						>
-							{fakeAssessments
-								.filter(a => getAssessmentStatus(a) === tab.value)
-								.map(a => (
-									<AssessmentCard
-										key={a.id}
-										id={a.id}
-										logo={'/company-logo.png'}
-										position={a.jobTitle}
-										company={a.roleName}
-										location={'Tashkent'}
-										statusBadge={tab.title}
-										statusBadgeRole={tab.value as any}
-										stages={a.stages.map((s, i) => ({
-											id: s.id,
-											title: s.typeDisplayName,
-											description: s.difficultyDisplayName,
-											status: s.completed
-												? 'completed'
-												: i === a.stages.findIndex(st => !st.completed)
-												? 'current'
-												: 'upcoming',
-										}))}
-										type={a.typeDisplayName}
-										deadline={a.deadline}
-										assignedBy={a.assignedUsers?.[0]?.firstName || 'Admin'}
-										difficulty={a.stages?.[0]?.difficultyDisplayName || 'N/A'}
-									/>
-								))}
-						</TabsContent>
-					))}
+					{assessmentsNav.map(tab => {
+						const filtered = assessments.filter(
+							(a: Assessment) => getAssessmentStatus(a) === tab.value
+						)
+
+						return (
+							<TabsContent
+								key={tab.value}
+								value={tab.value}
+								className='space-y-4 mt-4'
+							>
+								{filtered.length === 0 ? (
+									<p className='text-center text-gray-500 py-6'>
+										{tab.emptyMsg}
+									</p>
+								) : (
+									filtered.map((a: Assessment) => (
+										<AssessmentCard
+											key={a.id}
+											id={a.id}
+											logo={'/company-logo.png'}
+											position={a.jobTitle}
+											company={a.roleName}
+											location={'Tashkent'}
+											statusBadge={tab.title}
+											statusBadgeRole={tab.value}
+											stages={a.stages.map((s: Stage, i: number) => ({
+												id: s.id,
+												title: s.typeDisplayName || s.type,
+												description: s.difficultyDisplayName || s.difficulty,
+												status: s.completed
+													? 'completed'
+													: i ===
+													  a.stages.findIndex((st: Stage) => !st.completed)
+													? 'current'
+													: 'upcoming',
+											}))}
+											type={a.typeDisplayName || a.type}
+											deadline={a.deadline}
+											assignedBy={a.assignedUsers?.[0]?.firstName || 'Admin'}
+											difficulty={a.stages?.[0]?.difficultyDisplayName || 'N/A'}
+										/>
+									))
+								)}
+							</TabsContent>
+						)
+					})}
 				</Tabs>
 			</div>
 		</div>
