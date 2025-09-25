@@ -21,6 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 	useEffect(() => {
 		const token = localStorage.getItem('accessToken')
 		const registrationStep = localStorage.getItem('registrationStep')
+		const userType = localStorage.getItem('userType')
 
 		if (pathname.startsWith('/talent/dashboard')) {
 			if (!token || isTokenExpired(token)) {
@@ -31,6 +32,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 			if (registrationStep !== 'COMPLETED') {
 				router.replace('/talent/sign-up')
+				return
+			}
+
+			if (userType !== 'TALENT') {
+				router.replace('/talent/login')
 				return
 			}
 		}
