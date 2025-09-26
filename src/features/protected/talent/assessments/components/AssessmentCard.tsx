@@ -1,23 +1,25 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import premium from '@/assets/icons/premium.svg'
+import AssessmentsModal from './AssessmentsModal'
 
 type StageStatus = 'completed' | 'current' | 'upcoming'
 
 interface Stage {
-	title: string
-	description?: string
-	status: StageStatus
 	id: string
+	title: string
+	difficulty?: string
+	status: StageStatus
 }
 
 interface AssessmentCardProps {
 	id: string
 	logo: string
+	name: string
 	position: string
 	company: string
 	location: string
@@ -30,13 +32,16 @@ interface AssessmentCardProps {
 	difficulty: string
 }
 
+const capitalize = (str?: string) =>
+	str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : ''
+
 const getStageCircleStyle = (status: StageStatus) => {
 	switch (status) {
 		case 'completed':
 			return 'border-2 border-green-600 text-green-600'
 		case 'current':
 			return 'bg-green-600 text-white'
-		case 'upcoming':
+		default:
 			return 'border border-gray-300 text-gray-400'
 	}
 }
@@ -53,6 +58,7 @@ const InfoCard = ({ label, value }: { label: string; value?: string }) => (
 const AssessmentCard: React.FC<AssessmentCardProps> = ({
 	id,
 	logo,
+	name,
 	position,
 	company,
 	location,
@@ -65,52 +71,57 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 	difficulty,
 }) => {
 	const router = useRouter()
+	const [openModal, setOpenModal] = useState(false)
 
-	const handleStartOrContinue = () => {
-		const nextStage = stages.find(
-			s => s.status === 'current' || s.status === 'upcoming'
-		)
-		if (nextStage) {
-			router.push(`/assessment/${id}/stage/${nextStage.id}`)
-		}
+	const handleOpenModal = () => setOpenModal(true)
+	const handleCloseModal = () => setOpenModal(false)
+
+	const handleStartAssessment = () => {
+		setOpenModal(false)
+		router.push(`/talent/assessments/${id}`)
 	}
 
 	return (
-		<div className='bg-white border rounded-xl shadow-sm px-4 sm:px-6 py-4 sm:py-5 w-full space-y-5 relative'>
+		<div className='bg-white border rounded-xl shadow-sm px-4 sm:px-6 py-4 sm:py-5 space-y-5'>
 			{/* Header */}
-			<div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3'>
-				<div className='flex gap-3 sm:gap-4'>
+			<div className='relative flex flex-col sm:flex-row items-start sm:items-center gap-4'>
+				<div className='flex flex-col sm:flex-row gap-3 sm:gap-4'>
 					<Image
 						src={logo}
 						alt='Logo'
 						width={50}
 						height={50}
-						className='rounded'
-						style={{ height: 'auto' }}
+						className='rounded self-start sm:self-center'
 					/>
 					<div>
 						<h2 className='text-base sm:text-lg font-semibold text-gray-900'>
-							{position}
+							{name} for {position}
 						</h2>
 						<div className='flex items-center gap-1 mt-1 flex-wrap'>
 							<p className='text-xs sm:text-sm text-gray-600'>
 								{company} • {location}
 							</p>
-							<Image src={premium} alt='premium icon' width={16} height={16} />
+							<Image
+								src={premium}
+								alt='premium icon'
+								width={16}
+								height={16}
+								className='hidden sm:inline'
+							/>
 						</div>
 					</div>
 				</div>
 
-				{/* Badge */}
+				{/* Badge always top-right */}
 				<span
-					className={`text-xs font-medium px-2 sm:px-3 py-1 rounded-full self-start sm:self-auto
-						${
-							statusBadgeRole === 'new'
-								? 'bg-[#5CC41D] text-white'
-								: statusBadgeRole === 'in-progress'
-								? 'bg-[#FAA434] text-white'
-								: 'bg-gray-300 text-gray-800'
-						}`}
+					className={`absolute top-0 right-0 text-xs font-medium px-3 py-1 rounded-full
+        ${
+					statusBadgeRole === 'new'
+						? 'bg-[#5CC41D] text-white'
+						: statusBadgeRole === 'in-progress'
+						? 'bg-[#FAA434] text-white'
+						: 'bg-gray-300 text-gray-800'
+				}`}
 				>
 					{statusBadge}
 				</span>
@@ -119,7 +130,7 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 			{/* Stages */}
 			<div className='flex flex-col md:flex-row md:items-center pt-2 gap-4 md:gap-0'>
 				{stages.map((stage, i) => (
-					<React.Fragment key={i}>
+					<React.Fragment key={stage.id}>
 						<div className='flex items-center gap-3'>
 							<div
 								className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-semibold ${getStageCircleStyle(
@@ -130,10 +141,10 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 							</div>
 							<div>
 								<p className='text-xs sm:text-sm text-[#697696]'>
-									{stage.title}
+									Stage {i + 1}
 								</p>
 								<p className='pt-1 text-sm sm:text-base font-medium text-[#282F3D]'>
-									{stage.description}
+									{capitalize(stage.difficulty)} • {capitalize(stage.title)}
 								</p>
 							</div>
 						</div>
@@ -145,30 +156,35 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 			</div>
 
 			{/* Info section */}
-			<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-2 sm:pt-4 text-sm'>
+			<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-2 sm:pt-4'>
 				<InfoCard label='Type' value={type} />
 				<InfoCard label='Deadline' value={deadline} />
 				<InfoCard label='Assigned by' value={assignedBy} />
-				<InfoCard label='Difficulty' value={difficulty} />
+				<InfoCard label='Difficulty' value={capitalize(difficulty)} />
 			</div>
 
 			{/* Actions */}
-			<div className='flex flex-col sm:flex-row justify-end pt-4'>
-				{statusBadgeRole === 'completed' ? (
-					<Button className='bg-[#07B012] hover:bg-green-700 text-white w-full sm:w-auto'>
-						View Result
-					</Button>
-				) : (
-					<Button
-						className='bg-[#07B012] hover:bg-green-700 text-white w-full sm:w-auto'
-						onClick={handleStartOrContinue}
-					>
-						{statusBadgeRole === 'in-progress'
-							? 'Continue'
-							: 'Start Assessment'}
-					</Button>
-				)}
+			<div className='flex justify-end pt-4'>
+				<Button
+					className='bg-[#07B012] hover:bg-green-700 text-white w-full sm:w-auto'
+					onClick={handleOpenModal}
+				>
+					{statusBadgeRole === 'completed'
+						? 'View Result'
+						: statusBadgeRole === 'in-progress'
+						? 'Continue'
+						: 'Start Assessment'}
+				</Button>
 			</div>
+
+			{/* Modal */}
+			<AssessmentsModal
+				isOpen={openModal}
+				onClose={handleCloseModal}
+				title={`${name} — ${position}`}
+				stages={stages}
+				onStart={handleStartAssessment}
+			/>
 		</div>
 	)
 }
