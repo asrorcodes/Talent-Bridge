@@ -3,6 +3,7 @@ import axiosInstance from '@/shared/api/axiosInstance'
 export interface Stage {
 	id: string
 	type: string
+	score: number
 	typeDisplayName?: string
 	difficulty?: string
 	difficultyDisplayName?: string
@@ -16,6 +17,7 @@ export interface AssignedUser {
 
 export interface Assessment {
 	id: string
+	name: string
 	jobTitle: string
 	roleName: string
 	type: string
