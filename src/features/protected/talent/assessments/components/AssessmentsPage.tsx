@@ -6,8 +6,6 @@ import AssessmentCard from './AssessmentCard'
 import { useAssessments } from '../hooks/useAssessments'
 import { getAssessmentStatus } from '../utils/getAssessmentStatus'
 
-type StatusRole = 'new' | 'in-progress' | 'completed'
-
 const TABS = [
 	{ title: 'New', value: 'new', emptyMsg: 'No new assessments available' },
 	{
@@ -30,14 +28,12 @@ const AssessmentsPage: React.FC = () => {
 
 	return (
 		<div className='w-full'>
-			{/* Header */}
 			<div className='bg-white p-6 rounded-2xl shadow-sm'>
 				<h2 className='font-semibold text-xl md:text-2xl text-gray-800'>
 					Assessments Dashboard
 				</h2>
 			</div>
 
-			{/* Tabs */}
 			<div className='bg-white mt-6 p-4 rounded-xl shadow-sm'>
 				<Tabs defaultValue='new' className='w-full'>
 					<TabsList className='bg-[#F4F6FC] rounded-lg flex justify-start p-1 gap-2 flex-wrap'>
@@ -46,9 +42,9 @@ const AssessmentsPage: React.FC = () => {
 								key={tab.value}
 								value={tab.value}
 								className='px-4 rounded-md text-sm font-medium text-[#697696]
-                hover:text-gray-800 transition-all
-                data-[state=active]:bg-white data-[state=active]:shadow-md
-                data-[state=active]:text-gray-800 data-[state=active]:font-semibold'
+                  hover:text-gray-800 transition-all
+                  data-[state=active]:bg-white data-[state=active]:shadow-md
+                  data-[state=active]:text-gray-800 data-[state=active]:font-semibold'
 							>
 								{tab.title}
 							</TabsTrigger>
@@ -76,7 +72,7 @@ const AssessmentsPage: React.FC = () => {
 											key={a.id}
 											id={a.id}
 											logo='/company-logo.png'
-											name={a.roleName || a.jobTitle}
+											name={a.name}
 											position={a.jobTitle}
 											company='LLC "Apple"'
 											location='Tashkent'
@@ -86,6 +82,7 @@ const AssessmentsPage: React.FC = () => {
 												id: s.id,
 												title: s.typeDisplayName || s.type,
 												difficulty: s.difficulty,
+												score: s.score, // ✅ foiz shu yerda keladi
 												status: s.completed
 													? 'completed'
 													: i === a.stages.findIndex(st => !st.completed)

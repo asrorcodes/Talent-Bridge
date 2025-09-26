@@ -6,12 +6,15 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import premium from '@/assets/icons/premium.svg'
 import AssessmentsModal from './AssessmentsModal'
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar'
+import 'react-circular-progressbar/dist/styles.css'
 
 type StageStatus = 'completed' | 'current' | 'upcoming'
 
 interface Stage {
 	id: string
 	title: string
+	score?: number
 	difficulty?: string
 	status: StageStatus
 }
@@ -81,6 +84,12 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 		router.push(`/talent/assessments/${id}`)
 	}
 
+	// ✅ Umumiy score
+	const avgScore =
+		stages.length > 0
+			? stages.reduce((acc, s) => acc + (s.score || 0), 0) / stages.length
+			: 0
+
 	return (
 		<div className='bg-white border rounded-xl shadow-sm px-4 sm:px-6 py-4 sm:py-5 space-y-5'>
 			{/* Header */}
@@ -112,18 +121,18 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 					</div>
 				</div>
 
-				{/* Badge always top-right */}
+				{/* Badge top-right */}
 				<span
 					className={`absolute top-0 right-0 text-xs font-medium px-3 py-1 rounded-full
-        ${
-					statusBadgeRole === 'new'
-						? 'bg-[#5CC41D] text-white'
-						: statusBadgeRole === 'in-progress'
-						? 'bg-[#FAA434] text-white'
-						: 'bg-gray-300 text-gray-800'
-				}`}
+            ${
+							statusBadgeRole === 'new'
+								? 'bg-[#5CC41D] text-white'
+								: statusBadgeRole === 'in-progress'
+								? 'bg-[#FAA434] text-white'
+								: 'bg-gray-300 text-gray-800'
+						}`}
 				>
-					{statusBadge}
+					{statusBadgeRole === 'completed' ? 'Completed' : statusBadge}
 				</span>
 			</div>
 
@@ -145,6 +154,12 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 								</p>
 								<p className='pt-1 text-sm sm:text-base font-medium text-[#282F3D]'>
 									{capitalize(stage.difficulty)} • {capitalize(stage.title)}
+									{stage.status === 'completed' &&
+										stage.score !== undefined && (
+											<span className='text-green-600 ml-2'>
+												{stage.score.toFixed(1)}%
+											</span>
+										)}
 								</p>
 							</div>
 						</div>
@@ -163,18 +178,33 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 				<InfoCard label='Difficulty' value={capitalize(difficulty)} />
 			</div>
 
-			{/* Actions */}
+			{/* ✅ Actions */}
 			<div className='flex justify-end pt-4'>
-				<Button
-					className='bg-[#07B012] hover:bg-green-700 text-white w-full sm:w-auto'
-					onClick={handleOpenModal}
-				>
-					{statusBadgeRole === 'completed'
-						? 'View Result'
-						: statusBadgeRole === 'in-progress'
-						? 'Continue'
-						: 'Start Assessment'}
-				</Button>
+				{statusBadgeRole === 'completed' ? (
+					// ✅ Dumaloq progress chart
+					<div className='w-16 h-16'>
+						<CircularProgressbar
+							value={avgScore}
+							text={`${avgScore.toFixed(1)}%`}
+							strokeWidth={8}
+							styles={buildStyles({
+								pathColor: '#07B012', // yashil chiziq
+								textColor: '#07B012', // matn ham yashil
+								trailColor: '#e6e6e6', // fon chiziq
+								textSize: '24px',
+							})}
+						/>
+					</div>
+				) : (
+					<Button
+						className='bg-[#07B012] hover:bg-green-700 text-white w-full sm:w-auto'
+						onClick={handleOpenModal}
+					>
+						{statusBadgeRole === 'in-progress'
+							? 'Continue'
+							: 'Start Assessment'}
+					</Button>
+				)}
 			</div>
 
 			{/* Modal */}
