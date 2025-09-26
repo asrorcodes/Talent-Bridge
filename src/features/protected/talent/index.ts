@@ -24,6 +24,7 @@ export { default as ProfilePage } from './profile/components/ProfilePage'
 
 // Assessments
 export { default as AssessmentsPage } from './assessments/components/AssessmentsPage'
+export { default as AssessmentQuizPage } from './assessments/components/AssessmentQuizPage'
 
 // Achievements
 export { default as AchievementsPage } from './achievements/components/AchievementsPage'

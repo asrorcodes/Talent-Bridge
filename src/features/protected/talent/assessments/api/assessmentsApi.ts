@@ -7,6 +7,7 @@ export interface Stage {
 	difficulty?: string
 	difficultyDisplayName?: string
 	completed: boolean
+	orderIndex?: number
 }
 
 export interface AssignedUser {
