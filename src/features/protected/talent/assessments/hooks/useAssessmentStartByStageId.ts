@@ -4,7 +4,10 @@ import {
 	StageData,
 	startAssessmentStage,
 	submitAssessmentStage,
+	submitTheoryAnswer,
 	TestAnswer,
+	TheoryAnswer,
+	TheorySubmitResponse,
 } from '../api/assessmentStartByStageId'
 
 export const useAssessmentStartByStageId = (assessmentId: number | null) => {
@@ -32,8 +35,8 @@ export const useAssessmentStartByStageId = (assessmentId: number | null) => {
 			.finally(() => setLoading(false))
 	}, [assessmentId])
 
-	// === SUBMIT ===
-	const submitStage = async (answers: TestAnswer[]) => {
+	// === SUBMIT Multiple Choice ===
+	const submitMultipleChoiceStage = async (answers: TestAnswer[]) => {
 		if (!assessmentId || !stage) return null
 		try {
 			const res = await submitAssessmentStage(assessmentId, stage.id, answers)
@@ -45,5 +48,32 @@ export const useAssessmentStartByStageId = (assessmentId: number | null) => {
 		}
 	}
 
-	return { stage, loading, error, remainingTime, setRemainingTime, submitStage }
+	// === SUBMIT Theory Answer (Har bir savol uchun) ===
+	const submitTheoryQuestion = async (
+		answer: TheoryAnswer
+	): Promise<number | null> => {
+		if (!assessmentId || !stage) return null
+		try {
+			const res: TheorySubmitResponse = await submitTheoryAnswer(
+				assessmentId,
+				stage.id,
+				answer
+			)
+			return res.data.score
+		} catch (err) {
+			console.error('Theory submit error:', err)
+			toast.error('Failed to submit theory answer')
+			return null
+		}
+	}
+
+	return {
+		stage,
+		loading,
+		error,
+		remainingTime,
+		setRemainingTime,
+		submitMultipleChoiceStage,
+		submitTheoryQuestion,
+	}
 }

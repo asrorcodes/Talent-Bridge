@@ -13,7 +13,7 @@ export interface Question {
 
 export interface StageData {
 	id: number
-	type: 'MULTIPLE_CHOICE' | 'THEORETICAL'
+	type: 'MULTIPLE_CHOICE' | 'THEORY'
 	timeLimitMinutes: number
 	questions: Question[]
 	remainingTimeInSeconds: number
@@ -24,9 +24,22 @@ export interface TestAnswer {
 	selectedOptionId: number
 }
 
-// API submit javobi — backenddan totalScore qaytadi deb faraz qilamiz
+export interface TheoryAnswer {
+	questionId: number
+	answerText: string
+}
+
+// API submit javoblari
 export interface SubmitResponse {
 	totalScore: number
+}
+
+export interface TheorySubmitResponse {
+	success: boolean
+	message: string
+	data: {
+		score: number
+	}
 }
 
 // === START Assessment Stage ===
@@ -39,7 +52,7 @@ export const startAssessmentStage = async (
 	return res.data.data
 }
 
-// === SUBMIT Answers ===
+// === SUBMIT Multiple Choice Answers ===
 export const submitAssessmentStage = async (
 	assessmentId: number,
 	stageId: number,
@@ -50,4 +63,17 @@ export const submitAssessmentStage = async (
 		{ testAnswers }
 	)
 	return res.data.data
+}
+
+// === SUBMIT Theory Answer ===
+export const submitTheoryAnswer = async (
+	assessmentId: number,
+	stageId: number,
+	answer: TheoryAnswer
+): Promise<TheorySubmitResponse> => {
+	const res = await axiosInstance.post(
+		`/talent/assessments/${assessmentId}/stages/${stageId}/evaluate-theory`,
+		answer
+	)
+	return res.data
 }
