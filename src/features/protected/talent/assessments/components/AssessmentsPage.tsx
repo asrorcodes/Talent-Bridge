@@ -5,6 +5,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import AssessmentCard from './AssessmentCard'
 import { useAssessments } from '../hooks/useAssessments'
 import { getAssessmentStatus } from '../utils/getAssessmentStatus'
+import { Assessment } from '../api/assessmentsApi'
 
 const TABS = [
 	{ title: 'New', value: 'new', emptyMsg: 'No new assessments available' },
@@ -25,6 +26,20 @@ const AssessmentsPage: React.FC = () => {
 
 	if (isLoading) return <p>Loading...</p>
 	if (isError) return <p>Error loading assessments</p>
+
+	// ✅ Stage status'ini aniqlash funksiyasi
+	const getStageStatus = (
+		assessment: Assessment,
+		stageIndex: number,
+		stageCompleted: boolean
+	) => {
+		if (stageCompleted) return 'completed'
+
+		const currentStageIndex = assessment.stages.findIndex(st => !st.completed)
+		if (stageIndex === currentStageIndex) return 'current'
+
+		return 'upcoming'
+	}
 
 	return (
 		<div className='w-full'>
@@ -67,32 +82,34 @@ const AssessmentsPage: React.FC = () => {
 										{tab.emptyMsg}
 									</p>
 								) : (
-									filtered.map(a => (
+									filtered.map(assessment => (
 										<AssessmentCard
-											key={a.id}
-											id={a.id}
+											key={assessment.id}
+											id={assessment.id}
 											logo='/company-logo.png'
-											name={a.name}
-											position={a.jobTitle}
+											name={assessment.name}
+											position={assessment.jobTitle}
 											company='LLC "Apple"'
 											location='Tashkent'
 											statusBadge={tab.title}
 											statusBadgeRole={tab.value}
-											stages={a.stages.map((s, i) => ({
-												id: s.id,
-												title: s.typeDisplayName || s.type,
-												difficulty: s.difficulty,
-												score: s.score, // ✅ foiz shu yerda keladi
-												status: s.completed
-													? 'completed'
-													: i === a.stages.findIndex(st => !st.completed)
-													? 'current'
-													: 'upcoming',
+											stages={assessment.stages.map((stage, index) => ({
+												id: stage.id,
+												title: stage.typeDisplayName || stage.type,
+												difficulty: stage.difficulty,
+												score: stage.score,
+												status: getStageStatus(
+													assessment,
+													index,
+													stage.completed
+												),
 											}))}
-											type={a.typeDisplayName || a.type}
-											deadline={a.deadline}
-											assignedBy={a.assignedUsers?.[0]?.firstName || 'Apple'}
-											difficulty={a.stages?.[0]?.difficulty || ''}
+											type={assessment.typeDisplayName || assessment.type}
+											deadline={assessment.deadline}
+											assignedBy={
+												assessment.assignedUsers?.[0]?.firstName || 'N/A'
+											}
+											difficulty={assessment.stages?.[0]?.difficulty || ''}
 										/>
 									))
 								)}

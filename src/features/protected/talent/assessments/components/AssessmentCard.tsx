@@ -14,7 +14,7 @@ type StageStatus = 'completed' | 'current' | 'upcoming'
 interface Stage {
 	id: string
 	title: string
-	score?: number
+	score?: number | null
 	difficulty?: string
 	status: StageStatus
 }
@@ -84,11 +84,28 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 		router.push(`/talent/assessments/${id}`)
 	}
 
-	// ✅ Umumiy score
+	//  Umumiy score
+	const completedStages = stages.filter(
+		stage =>
+			stage.status === 'completed' &&
+			stage.score !== null &&
+			stage.score !== undefined
+	)
 	const avgScore =
-		stages.length > 0
-			? stages.reduce((acc, s) => acc + (s.score || 0), 0) / stages.length
+		completedStages.length > 0
+			? completedStages.reduce((acc, s) => acc + (s.score || 0), 0) /
+			  completedStages.length
 			: 0
+
+	// Format deadline
+	const formatDeadline = (deadlineStr?: string) => {
+		if (!deadlineStr) return undefined
+		try {
+			return new Date(deadlineStr).toLocaleDateString()
+		} catch {
+			return deadlineStr
+		}
+	}
 
 	return (
 		<div className='bg-white border rounded-xl shadow-sm px-4 sm:px-6 py-4 sm:py-5 space-y-5'>
@@ -155,7 +172,8 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 								<p className='pt-1 text-sm sm:text-base font-medium text-[#282F3D]'>
 									{capitalize(stage.difficulty)} • {capitalize(stage.title)}
 									{stage.status === 'completed' &&
-										stage.score !== undefined && (
+										stage.score !== undefined &&
+										stage.score !== null && (
 											<span className='text-green-600 ml-2'>
 												{stage.score.toFixed(1)}%
 											</span>
@@ -173,24 +191,24 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 			{/* Info section */}
 			<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-2 sm:pt-4'>
 				<InfoCard label='Type' value={type} />
-				<InfoCard label='Deadline' value={deadline} />
+				<InfoCard label='Deadline' value={formatDeadline(deadline)} />
 				<InfoCard label='Assigned by' value={assignedBy} />
 				<InfoCard label='Difficulty' value={capitalize(difficulty)} />
 			</div>
 
-			{/* ✅ Actions */}
+			{/*  Actions */}
 			<div className='flex justify-end pt-4'>
 				{statusBadgeRole === 'completed' ? (
-					// ✅ Dumaloq progress chart
+					// Dumaloq progress chart
 					<div className='w-16 h-16'>
 						<CircularProgressbar
 							value={avgScore}
 							text={`${avgScore.toFixed(1)}%`}
 							strokeWidth={8}
 							styles={buildStyles({
-								pathColor: '#07B012', // yashil chiziq
-								textColor: '#07B012', // matn ham yashil
-								trailColor: '#e6e6e6', // fon chiziq
+								pathColor: '#07B012',
+								textColor: '#07B012',
+								trailColor: '#e6e6e6',
 								textSize: '24px',
 							})}
 						/>
