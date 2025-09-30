@@ -4,20 +4,12 @@ import profileCircle from '@/assets/icons/profile-circle.svg'
 import notificationBadge from '@/assets/icons/notification-badge.svg'
 import heartIcon from '@/assets/icons/heart.svg'
 import Link from 'next/link'
-import {
-	FaRocket,
-	FaLock,
-	FaVolumeUp,
-	FaUser,
-	FaSignOutAlt,
-	FaCog,
-	FaTrophy,
-	FaQuestionCircle,
-} from 'react-icons/fa'
+import { FaUser, FaSignOutAlt, FaTrophy, FaBars, FaTimes } from 'react-icons/fa'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import Statistic from './statistic/Statistic'
 import { useLogout } from '../login/hooks/useLogout'
+import { MobileSideBar } from './SideBar'
 
 type User = {
 	id: number
@@ -37,6 +29,7 @@ type User = {
 const Navbar: React.FC = () => {
 	const [openMenu, setOpenMenu] = useState<'status' | 'profile' | null>(null)
 	const [user, setUser] = useState<User | null>(null)
+	const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
 	const pathname = usePathname()
 	const logout = useLogout()
@@ -70,32 +63,55 @@ const Navbar: React.FC = () => {
 	return (
 		<>
 			<div
-				className='flex items-center justify-between w-full px-10 py-4 border-b border-[#FFFFFF1A]'
+				className='flex items-center justify-between w-full px-4 sm:px-6 lg:px-10 py-3 sm:py-4 border-b border-[#FFFFFF1A]'
 				style={{
 					background: 'linear-gradient(271.73deg, #2D8934 0%, #166727 100%)',
 				}}
 			>
+				{/* Mobile Menu Button */}
+				<button
+					className='lg:hidden text-white p-2'
+					onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+				>
+					{mobileMenuOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
+				</button>
+
 				<Link href='/talent/dashboard'>
-					<h1 className='text-white sm:text-2xl text-xl font-semibold'>
+					<h1 className='text-white text-lg sm:text-xl lg:text-2xl font-semibold'>
 						Talent bridge
 					</h1>
 				</Link>
 
-				<div ref={dropdownRef} className='flex items-center gap-4 relative'>
+				<div
+					ref={dropdownRef}
+					className='flex items-center gap-2 sm:gap-4 relative'
+				>
 					{/* Notifications */}
-					<span className='bg-[#1C7229] p-3 rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
-						<Image src={notificationBadge} alt='notification' />
+					<span className='bg-[#1C7229] p-2 sm:p-3 rounded-[10px] sm:rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
+						<Image
+							src={notificationBadge}
+							alt='notification'
+							width={20}
+							height={20}
+							className='w-4 h-4 sm:w-5 sm:h-5'
+						/>
 					</span>
 
 					{/* Heart */}
-					<span className='bg-[#1C7229] p-3 rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
-						<Image src={heartIcon} alt='favorites' />
+					<span className='bg-[#1C7229] p-2 sm:p-3 rounded-[10px] sm:rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
+						<Image
+							src={heartIcon}
+							alt='favorites'
+							width={20}
+							height={20}
+							className='w-4 h-4 sm:w-5 sm:h-5'
+						/>
 					</span>
 
 					{/* Profile Dropdown */}
 					<div className='relative'>
 						<div
-							className='flex items-center gap-3 bg-[#1C7229] px-4 py-2 rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'
+							className='flex items-center gap-2 sm:gap-3 bg-[#1C7229] px-3 sm:px-4 py-1.5 sm:py-2 rounded-[10px] sm:rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'
 							onClick={() =>
 								setOpenMenu(openMenu === 'profile' ? null : 'profile')
 							}
@@ -105,9 +121,9 @@ const Navbar: React.FC = () => {
 								alt='Profile'
 								width={28}
 								height={28}
-								className='rounded-full border-2 border-blue-100'
+								className='rounded-full border-2 border-blue-100 w-6 h-6 sm:w-7 sm:h-7'
 							/>
-							<span className='text-xs text-white'>
+							<span className='text-white hidden sm:block'>
 								{openMenu === 'profile' ? (
 									<svg
 										width='16'
@@ -141,23 +157,25 @@ const Navbar: React.FC = () => {
 						</div>
 
 						{openMenu === 'profile' && (
-							<div className='absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-xl z-20 border'>
+							<div className='absolute right-0 mt-2 w-56 sm:w-64 bg-white rounded-lg shadow-xl z-50 border'>
 								{/* User Info */}
-								<div className='p-4 border-b'>
+								<div className='p-3 sm:p-4 border-b'>
 									<div className='flex items-center gap-3'>
 										<Image
 											src={user?.profileImageUrl || profileCircle}
 											alt='Profile'
 											width={40}
 											height={40}
-											className='rounded-full border-2 border-blue-100 bg-black'
+											className='rounded-full border-2 border-blue-100 bg-black w-8 h-8 sm:w-10 sm:h-10'
 										/>
-										<div>
-											<h3 className='font-medium'>
+										<div className='flex-1 min-w-0'>
+											<h3 className='font-medium text-sm sm:text-base truncate'>
 												{user?.firstName} {user?.lastName}
 											</h3>
-											<p className='text-xs text-gray-500'>{user?.email}</p>
-											<p className='text-[11px] text-gray-400'>
+											<p className='text-xs text-gray-500 truncate'>
+												{user?.email}
+											</p>
+											<p className='text-[11px] text-gray-400 truncate'>
 												{user?.country?.name || 'No country'}
 											</p>
 										</div>
@@ -168,31 +186,30 @@ const Navbar: React.FC = () => {
 								<div className='py-1'>
 									<Link
 										href='/talent/profile'
-										className='flex items-center gap-3 px-4 py-2 hover:bg-gray-50'
+										className='flex items-center gap-3 px-3 sm:px-4 py-2 hover:bg-gray-50 text-sm sm:text-base'
+										onClick={() => setOpenMenu(null)}
 									>
-										<FaUser /> Edit Profile
-									</Link>
-									<Link
-										href='#'
-										className='flex items-center gap-3 px-4 py-2 hover:bg-gray-50'
-									>
-										<FaCog /> Settings
+										<FaUser size={14} /> Edit Profile
 									</Link>
 									<Link
 										href='/talent/achievements'
-										className='flex items-center gap-3 px-4 py-2 hover:bg-gray-50'
+										className='flex items-center gap-3 px-3 sm:px-4 py-2 hover:bg-gray-50 text-sm sm:text-base'
+										onClick={() => setOpenMenu(null)}
 									>
-										<FaTrophy /> Achievements
+										<FaTrophy size={14} /> Achievements
 									</Link>
-								</div>	
+								</div>
 
 								{/* Logout */}
 								<div className='py-1 border-t'>
 									<button
-										onClick={logout}
-										className='w-full flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-gray-50'
+										onClick={() => {
+											logout()
+											setOpenMenu(null)
+										}}
+										className='w-full flex items-center gap-3 px-3 sm:px-4 py-2 text-red-600 hover:bg-gray-50 text-sm sm:text-base'
 									>
-										<FaSignOutAlt /> Logout
+										<FaSignOutAlt size={14} /> Logout
 									</button>
 								</div>
 							</div>
@@ -200,6 +217,26 @@ const Navbar: React.FC = () => {
 					</div>
 				</div>
 			</div>
+
+			{/* Mobile Menu Overlay */}
+			{mobileMenuOpen && (
+				<div className='lg:hidden fixed inset-0 z-40 bg-black bg-opacity-50'>
+					<div className='fixed left-0 top-0 bottom-0 w-64 bg-white z-50'>
+						<div className='p-4 border-b'>
+							<div className='flex items-center justify-between'>
+								<h2 className='text-lg font-semibold'>Menu</h2>
+								<button
+									onClick={() => setMobileMenuOpen(false)}
+									className='p-2'
+								>
+									<FaTimes size={20} />
+								</button>
+							</div>
+						</div>
+						<MobileSideBar onItemClick={() => setMobileMenuOpen(false)} />
+					</div>
+				</div>
+			)}
 
 			{pathname === '/talent/dashboard' && <Statistic />}
 		</>

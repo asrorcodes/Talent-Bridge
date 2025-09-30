@@ -50,12 +50,17 @@ const ProfileCard: React.FC = () => {
 						</div>
 					</div>
 					<div className='flex gap-3'>
-						<button className='p-2 rounded-lg bg-[#EBEFFA]'>
-							<Image src={edit} alt='edit' width={20} height={20} />
-						</button>
-						<button className='p-2 rounded-lg bg-[#EBEFFA]'>
-							<Image src={view} alt='view' width={20} height={20} />
-						</button>
+						<Link href='/talent/profile'>
+							<button className='p-2 rounded-lg bg-[#EBEFFA]'>
+								<Image src={edit} alt='edit' width={20} height={20} />
+							</button>
+						</Link>
+
+						<Link href='/talent/profile'>
+							<button className='p-2 rounded-lg bg-[#EBEFFA]'>
+								<Image src={view} alt='view' width={20} height={20} />
+							</button>
+						</Link>
 					</div>
 				</div>
 
