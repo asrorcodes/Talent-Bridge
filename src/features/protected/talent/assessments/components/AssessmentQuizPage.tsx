@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import toast, { Toaster } from 'react-hot-toast'
@@ -10,7 +10,10 @@ import { TestAnswer, TheoryAnswer } from '../api/assessmentStartByStageId'
 const AssessmentQuizPage: React.FC = () => {
 	const { id } = useParams()
 	const router = useRouter()
-	const assessmentId = Number(id)
+	const assessmentId = useMemo(() => {
+		if (!id || Array.isArray(id)) return null
+		return Number(id)
+	}, [id])
 
 	const {
 		stage,
@@ -30,14 +33,39 @@ const AssessmentQuizPage: React.FC = () => {
 	>(new Set())
 	const [isSubmitting, setIsSubmitting] = useState(false)
 
-	// TIMER
+	// Auto submit function when time expires
+	const handleAutoSubmit = useCallback(async () => {
+		if (stage?.type === 'MULTIPLE_CHOICE' && testAnswers.length > 0) {
+			setIsSubmitting(true)
+			try {
+				const score = await submitMultipleChoiceStage(testAnswers)
+				if (score !== null) {
+					toast.success(`Time's up! Your score: ${score}`, { duration: 5000 })
+				}
+			} catch (error) {
+				toast.error('Failed to auto-submit answers')
+			} finally {
+				setTimeout(() => {
+					router.push('/talent/assessments')
+				}, 3000)
+			}
+		} else {
+			toast.error("Time's up! Assessment expired")
+			setTimeout(() => {
+				router.push('/talent/assessments')
+			}, 2000)
+		}
+	}, [stage, testAnswers, submitMultipleChoiceStage, router])
+
+	// TIMER - Fix interval to 1000ms (1 second)
 	useEffect(() => {
 		if (remainingTime <= 0 || !stage) return
+
 		const timer = setInterval(() => {
 			setRemainingTime(prev => {
 				if (prev <= 1) {
 					clearInterval(timer)
-					handleFinish() // vaqt tugaganda
+					handleAutoSubmit()
 					return 0
 				}
 				return prev - 1
@@ -45,31 +73,47 @@ const AssessmentQuizPage: React.FC = () => {
 		}, 1000)
 
 		return () => clearInterval(timer)
-	}, [remainingTime, stage])
+	}, [remainingTime, stage, setRemainingTime, handleAutoSubmit])
 
-	if (loading || !stage) {
-		return (
-			<div className='min-h-screen flex items-center justify-center'>
-				<div className='text-center'>
-					<div className='animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto'></div>
-					<p className='mt-4 text-gray-600'>Loading assessment...</p>
-				</div>
-			</div>
-		)
-	}
+	// Memoized current question data
+	const { questions, currentQ, isTheory, isLastQuestion } = useMemo(() => {
+		if (!stage) {
+			return {
+				questions: [],
+				currentQ: null,
+				isTheory: false,
+				isLastQuestion: true,
+			}
+		}
 
-	const questions = stage.questions
-	const currentQ = questions[current]
-	const isTheory = stage.type === 'THEORY'
-	const isLastQuestion = current === questions.length - 1
+		const questions = stage.questions
+		const currentQ = questions[current]
+		const isTheory = stage.type === 'THEORY'
+		const isLastQuestion = current === questions.length - 1
+
+		return { questions, currentQ, isTheory, isLastQuestion }
+	}, [stage, current])
+
+	// Load saved answers when question changes
+	useEffect(() => {
+		if (!currentQ || isTheory) return
+
+		const savedAnswer = testAnswers.find(a => a.questionId === currentQ.id)
+		setSelectedOption(savedAnswer?.selectedOptionId || null)
+	}, [current, currentQ, isTheory, testAnswers])
 
 	// Joriy savolga javob saqlanganmi?
-	const isCurrentQuestionAnswered = isTheory
-		? submittedTheoryQuestions.has(currentQ.id)
-		: testAnswers.some(a => a.questionId === currentQ.id)
+	const isCurrentQuestionAnswered = useMemo(() => {
+		if (!currentQ) return false
+		return isTheory
+			? submittedTheoryQuestions.has(currentQ.id)
+			: testAnswers.some(a => a.questionId === currentQ.id)
+	}, [currentQ, isTheory, submittedTheoryQuestions, testAnswers])
 
 	// Multiple Choice javobini saqlash
-	const saveMultipleChoiceAnswer = (): boolean => {
+	const saveMultipleChoiceAnswer = useCallback((): boolean => {
+		if (!currentQ) return false
+
 		if (selectedOption === null) {
 			toast.error('Please select an answer!')
 			return false
@@ -92,10 +136,12 @@ const AssessmentQuizPage: React.FC = () => {
 		})
 
 		return true
-	}
+	}, [currentQ, selectedOption])
 
-	//  Theory javobini yuborish
-	const submitCurrentTheoryAnswer = async (): Promise<boolean> => {
+	// Theory javobini yuborish
+	const submitCurrentTheoryAnswer = useCallback(async (): Promise<boolean> => {
+		if (!currentQ) return false
+
 		if (!theoryAnswer.trim()) {
 			toast.error('Please write your answer!')
 			return false
@@ -110,7 +156,7 @@ const AssessmentQuizPage: React.FC = () => {
 
 			if (score !== null) {
 				setSubmittedTheoryQuestions(prev => new Set(prev).add(currentQ.id))
-				toast.success(`Answer submitted!`)
+				toast.success(`Answer submitted! Score: ${score}%`)
 				return true
 			}
 			return false
@@ -120,18 +166,19 @@ const AssessmentQuizPage: React.FC = () => {
 		} finally {
 			setIsSubmitting(false)
 		}
-	}
+	}, [currentQ, theoryAnswer, submitTheoryQuestion])
 
-	//  Keyingi savolga o'tish
-	const handleNext = async () => {
+	// Keyingi savolga o'tish
+	const handleNext = useCallback(async () => {
+		if (!currentQ) return
+
 		if (isTheory) {
-			// Theory: Har bir savolni alohida yuborish
 			if (!isCurrentQuestionAnswered) {
 				const success = await submitCurrentTheoryAnswer()
 				if (!success) return
+				setTheoryAnswer('')
 			}
 		} else {
-			// Multiple Choice: Faqat lokal saqlash
 			const ok = saveMultipleChoiceAnswer()
 			if (!ok) return
 		}
@@ -143,48 +190,96 @@ const AssessmentQuizPage: React.FC = () => {
 		} else {
 			handleFinish()
 		}
-	}
+	}, [
+		currentQ,
+		isTheory,
+		isCurrentQuestionAnswered,
+		isLastQuestion,
+		submitCurrentTheoryAnswer,
+		saveMultipleChoiceAnswer,
+	])
 
-	//  Oldingi savolga qaytish
-	const handlePrev = () => {
+	// Oldingi savolga qaytish
+	const handlePrev = useCallback(() => {
 		if (current > 0) {
 			setCurrent(prev => prev - 1)
-			// Oldingi savolning javobini yuklash
-			if (!isTheory) {
-				const prevAnswer = testAnswers.find(
-					a => a.questionId === questions[current - 1].id
-				)
-				setSelectedOption(prevAnswer?.selectedOptionId || null)
-			} else {
-				setTheoryAnswer('') // Theory uchun faqat yangi javob yozish
-			}
 		}
-	}
+	}, [current])
 
 	// Yakunlash
-	const handleFinish = async () => {
+	const handleFinish = useCallback(async () => {
+		if (!currentQ) return
+
 		if (isTheory) {
-			// Theory: Oxirgi savolni yuborish
 			if (!isCurrentQuestionAnswered) {
 				const success = await submitCurrentTheoryAnswer()
 				if (!success) return
 			}
 			toast.success('All answers submitted! Redirecting...')
 		} else {
-			// Multiple Choice: Barcha javoblarni yuborish
-			const score = await submitMultipleChoiceStage(testAnswers)
-			if (score !== null) {
-				toast.success(`🎉 Your total score: ${score}`, { duration: 3000 })
+			if (testAnswers.length === 0) {
+				toast.error('Please answer at least one question!')
+				return
+			}
+
+			setIsSubmitting(true)
+			try {
+				const score = await submitMultipleChoiceStage(testAnswers)
+				if (score !== null) {
+					toast.success(`🎉 Assessment completed! Your score: ${score}%`, {
+						duration: 5000,
+					})
+				}
+			} catch (error) {
+				toast.error('Failed to submit assessment')
+				return
+			} finally {
+				setIsSubmitting(false)
 			}
 		}
 
 		setTimeout(() => {
 			router.push('/talent/assessments')
 		}, 2000)
+	}, [
+		currentQ,
+		isTheory,
+		isCurrentQuestionAnswered,
+		testAnswers,
+		submitCurrentTheoryAnswer,
+		submitMultipleChoiceStage,
+		router,
+	])
+
+	// Format time
+	const { minutes, seconds, isTimeLow } = useMemo(() => {
+		const minutes = Math.floor(remainingTime / 60)
+		const seconds = remainingTime % 60
+		const isTimeLow = remainingTime < 300
+
+		return { minutes, seconds, isTimeLow }
+	}, [remainingTime])
+
+	if (loading || !stage) {
+		return (
+			<div className='min-h-screen flex items-center justify-center'>
+				<div className='text-center'>
+					<div className='animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto'></div>
+					<p className='mt-4 text-gray-600'>Loading assessment...</p>
+				</div>
+			</div>
+		)
 	}
 
-	const minutes = Math.floor(remainingTime / 60)
-	const seconds = remainingTime % 60
+	if (!currentQ) {
+		return (
+			<div className='min-h-screen flex items-center justify-center'>
+				<div className='text-center'>
+					<p className='text-red-600'>Error: Question not found</p>
+				</div>
+			</div>
+		)
+	}
 
 	return (
 		<div className='min-h-screen bg-gray-50 py-8 px-4'>
@@ -202,11 +297,27 @@ const AssessmentQuizPage: React.FC = () => {
 							</h1>
 							<p className='text-gray-600 mt-1'>Stage ID: {stage.id}</p>
 						</div>
-						<div className='bg-red-50 border border-red-200 rounded-lg px-4 py-2'>
-							<div className='font-medium text-red-600 text-lg'>
+						<div
+							className={`border rounded-lg px-4 py-2 ${
+								isTimeLow
+									? 'bg-red-50 border-red-200'
+									: 'bg-blue-50 border-blue-200'
+							}`}
+						>
+							<div
+								className={`font-medium text-lg ${
+									isTimeLow ? 'text-red-600' : 'text-blue-600'
+								}`}
+							>
 								⏳ {minutes}:{seconds.toString().padStart(2, '0')}
 							</div>
-							<div className='text-xs text-red-500'>Time remaining</div>
+							<div
+								className={`text-xs ${
+									isTimeLow ? 'text-red-500' : 'text-blue-500'
+								}`}
+							>
+								{isTimeLow ? 'Time running out!' : 'Time remaining'}
+							</div>
 						</div>
 					</div>
 				</div>
@@ -250,7 +361,9 @@ const AssessmentQuizPage: React.FC = () => {
 							/>
 							{isCurrentQuestionAnswered && (
 								<div className='bg-green-50 border border-green-200 rounded-lg p-3'>
-									<p className='text-green-700 text-sm'>✓ Answer submitted</p>
+									<p className='text-green-700 text-sm'>
+										✓ Answer submitted and evaluated
+									</p>
 								</div>
 							)}
 						</div>
@@ -315,12 +428,36 @@ const AssessmentQuizPage: React.FC = () => {
 							<p className='text-sm text-blue-800'>
 								<strong>Note:</strong>{' '}
 								{isTheory
-									? 'Each theory question is submitted individually when you click "Next Question". You cannot change your answer after submission.'
-									: 'Your answers will be submitted all at once when you finish the assessment.'}
+									? 'Each theory question is submitted and evaluated individually when you click "Next Question". You cannot change your answer after submission.'
+									: 'Your answers are saved locally and will be submitted all at once when you finish the assessment.'}
 							</p>
+							{!isTheory && testAnswers.length > 0 && (
+								<p className='text-sm text-blue-800 mt-2'>
+									<strong>Progress:</strong> {testAnswers.length} of{' '}
+									{questions.length} questions answered
+								</p>
+							)}
 						</div>
 					</div>
 				</div>
+
+				{/* Time Warning */}
+				{isTimeLow && (
+					<div className='bg-red-50 border border-red-200 rounded-lg p-4'>
+						<div className='flex items-start gap-3'>
+							<div className='text-red-600 mt-0.5'>⚠️</div>
+							<div>
+								<p className='text-sm text-red-800 font-medium'>
+									Time is running out!
+								</p>
+								<p className='text-sm text-red-700 mt-1'>
+									Please submit your answers before time expires. The assessment
+									will auto-submit when time runs out.
+								</p>
+							</div>
+						</div>
+					</div>
+				)}
 			</div>
 		</div>
 	)
