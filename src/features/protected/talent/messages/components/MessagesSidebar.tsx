@@ -3,15 +3,17 @@ import React from 'react'
 import { FiSearch } from 'react-icons/fi'
 import MessageItem from './MessageItem'
 
-interface Message {
+export interface SidebarMessage {
 	id: number
 	title: string
 	time: string
 	description: string
+	chatData?: any
+	profilePhotoUrl?: string | null
 }
 
 interface MessagesSidebarProps {
-	messages: Message[]
+	messages: SidebarMessage[]
 	activeId: number | null
 	setActiveId: (id: number) => void
 }
@@ -43,6 +45,7 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({
 						description={msg.description}
 						isActive={activeId === msg.id}
 						onClick={() => setActiveId(msg.id)}
+						profilePhotoUrl={msg.profilePhotoUrl}
 					/>
 				))}
 			</ul>
