@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import profileCircle from '@/assets/icons/profile-circle.svg'
 import notificationBadge from '@/assets/icons/notification-badge.svg'
 import heartIcon from '@/assets/icons/heart.svg'
@@ -10,43 +10,20 @@ import { usePathname } from 'next/navigation'
 import Statistic from './statistic/Statistic'
 import { useLogout } from '../login/hooks/useLogout'
 import { MobileSideBar } from './SideBar'
-
-type User = {
-	id: number
-	firstName: string
-	lastName: string
-	email: string
-	authProvider: string
-	companyName: string | null
-	companyWebsite: string | null
-	country: { id: number; name: string; code: string } | null
-	emailVerified: boolean
-	profileImageUrl: string | null
-	registrationStep: string
-	userType: string
-}
+import { useProfile } from '../dashboard/hooks/useProfile'
 
 const Navbar: React.FC = () => {
 	const [openMenu, setOpenMenu] = useState<'status' | 'profile' | null>(null)
-	const [user, setUser] = useState<User | null>(null)
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
 	const pathname = usePathname()
 	const logout = useLogout()
 	const dropdownRef = useRef<HTMLDivElement>(null)
 
-	useEffect(() => {
-		const storedUser = localStorage.getItem('user')
-		if (storedUser) {
-			try {
-				const parsedUser = JSON.parse(storedUser) as User
-				setUser(parsedUser)
-			} catch {
-				setUser(null)
-			}
-		}
-	}, [])
+	// Faqat API dan profile ma'lumotlarini olish
+	const { data: profile, isLoading, error } = useProfile()
 
+	// Click outside handler
 	useEffect(() => {
 		function handleClickOutside(event: MouseEvent) {
 			if (
@@ -59,6 +36,89 @@ const Navbar: React.FC = () => {
 		document.addEventListener('mousedown', handleClickOutside)
 		return () => document.removeEventListener('mousedown', handleClickOutside)
 	}, [])
+
+	// Loading holati
+	if (isLoading) {
+		return (
+			<div
+				className='flex items-center justify-between w-full px-4 sm:px-6 lg:px-10 py-3 sm:py-4 border-b border-[#FFFFFF1A]'
+				style={{
+					background: 'linear-gradient(271.73deg, #2D8934 0%, #166727 100%)',
+				}}
+			>
+				<button className='lg:hidden text-white p-2 opacity-0'>
+					<FaBars size={20} />
+				</button>
+
+				<Link href='/talent/dashboard'>
+					<h1 className='text-white text-lg sm:text-xl lg:text-2xl font-semibold'>
+						Talent bridge
+					</h1>
+				</Link>
+
+				<div className='flex items-center gap-2 sm:gap-4'>
+					<div className='animate-pulse bg-[#1C7229] p-2 sm:p-3 rounded-[10px] sm:rounded-[12px] w-8 h-8 sm:w-10 sm:h-10'></div>
+					<div className='animate-pulse bg-[#1C7229] p-2 sm:p-3 rounded-[10px] sm:rounded-[12px] w-8 h-8 sm:w-10 sm:h-10'></div>
+					<div className='animate-pulse bg-[#1C7229] px-3 sm:px-4 py-1.5 sm:py-2 rounded-[10px] sm:rounded-[12px] w-20 h-8 sm:w-24 sm:h-10'></div>
+				</div>
+			</div>
+		)
+	}
+
+	// Xatolik holati - oddiy navbar ko'rsatish, profile rasmisiz
+	if (error) {
+		console.error('Profile loading error:', error)
+		return (
+			<div
+				className='flex items-center justify-between w-full px-4 sm:px-6 lg:px-10 py-3 sm:py-4 border-b border-[#FFFFFF1A]'
+				style={{
+					background: 'linear-gradient(271.73deg, #2D8934 0%, #166727 100%)',
+				}}
+			>
+				<button className='lg:hidden text-white p-2'>
+					<FaBars size={20} />
+				</button>
+
+				<Link href='/talent/dashboard'>
+					<h1 className='text-white text-lg sm:text-xl lg:text-2xl font-semibold'>
+						Talent bridge
+					</h1>
+				</Link>
+
+				<div className='flex items-center gap-2 sm:gap-4'>
+					<span className='bg-[#1C7229] p-2 sm:p-3 rounded-[10px] sm:rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
+						<Image
+							src={notificationBadge}
+							alt='notification'
+							width={20}
+							height={20}
+							className='w-4 h-4 sm:w-5 sm:h-5'
+						/>
+					</span>
+
+					<span className='bg-[#1C7229] p-2 sm:p-3 rounded-[10px] sm:rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
+						<Image
+							src={heartIcon}
+							alt='favorites'
+							width={20}
+							height={20}
+							className='w-4 h-4 sm:w-5 sm:h-5'
+						/>
+					</span>
+
+					<div className='bg-[#1C7229] px-3 sm:px-4 py-1.5 sm:py-2 rounded-[10px] sm:rounded-[12px]'>
+						<Image
+							src={profileCircle}
+							alt='Profile'
+							width={28}
+							height={28}
+							className='rounded-full w-6 h-6 sm:w-7 sm:h-7'
+						/>
+					</div>
+				</div>
+			</div>
+		)
+	}
 
 	return (
 		<>
@@ -117,11 +177,15 @@ const Navbar: React.FC = () => {
 							}
 						>
 							<Image
-								src={user?.profileImageUrl || profileCircle}
+								src={profile?.profileImageUrl || profileCircle}
 								alt='Profile'
 								width={28}
 								height={28}
 								className='rounded-full border-2 border-blue-100 w-6 h-6 sm:w-7 sm:h-7'
+								onError={e => {
+									// Agar rasm yuklanmasa, default rasmni ko'rsatish
+									e.currentTarget.src = profileCircle
+								}}
 							/>
 							<span className='text-white hidden sm:block'>
 								{openMenu === 'profile' ? (
@@ -156,27 +220,31 @@ const Navbar: React.FC = () => {
 							</span>
 						</div>
 
-						{openMenu === 'profile' && (
+						{openMenu === 'profile' && profile && (
 							<div className='absolute right-0 mt-2 w-56 sm:w-64 bg-white rounded-lg shadow-xl z-50 border'>
 								{/* User Info */}
 								<div className='p-3 sm:p-4 border-b'>
 									<div className='flex items-center gap-3'>
 										<Image
-											src={user?.profileImageUrl || profileCircle}
+											src={profile.profileImageUrl || profileCircle}
 											alt='Profile'
 											width={40}
 											height={40}
 											className='rounded-full border-2 border-blue-100 bg-black w-8 h-8 sm:w-10 sm:h-10'
+											onError={e => {
+												e.currentTarget.src = profileCircle
+											}}
 										/>
 										<div className='flex-1 min-w-0'>
 											<h3 className='font-medium text-sm sm:text-base truncate'>
-												{user?.firstName} {user?.lastName}
+												{profile.firstName} {profile.lastName}
 											</h3>
 											<p className='text-xs text-gray-500 truncate'>
-												{user?.email}
+												{/* Email localStorage da bo'lishi mumkin, lekin biz faqat API dan foydalanamiz */}
+												User
 											</p>
 											<p className='text-[11px] text-gray-400 truncate'>
-												{user?.country?.name || 'No country'}
+												{profile.roles?.[0]?.name || 'User'}
 											</p>
 										</div>
 									</div>
