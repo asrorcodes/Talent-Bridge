@@ -240,8 +240,7 @@ const Navbar: React.FC = () => {
 												{profile.firstName} {profile.lastName}
 											</h3>
 											<p className='text-xs text-gray-500 truncate'>
-												{/* Email localStorage da bo'lishi mumkin, lekin biz faqat API dan foydalanamiz */}
-												User
+												{profile.email}
 											</p>
 											<p className='text-[11px] text-gray-400 truncate'>
 												{profile.roles?.[0]?.name || 'User'}

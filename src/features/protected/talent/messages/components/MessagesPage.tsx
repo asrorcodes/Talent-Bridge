@@ -1,34 +1,87 @@
 'use client'
 import React, { useState } from 'react'
-import MessagesSidebar from './MessagesSidebar'
+import MessagesSidebar, { type SidebarMessage } from './MessagesSidebar'
 import ChatHeader from './ChatHeader'
 import ChatJobCard from './ChatJobCard'
 import MessageContent from './MessageContent'
 import ChatInput from './ChatInput'
-
-const messageList = [
-	{
-		id: 1,
-		title: 'Mobile UI/UX designer (Fi...',
-		time: '3:15 PM',
-		description: 'ГУ YAGONA MILLIY MEHNAT TIZIMИ ID...',
-	},
-	{
-		id: 2,
-		title: 'Frontend Developer Needed...',
-		time: '1:42 PM',
-		description: 'A new frontend role has opened...',
-	},
-	{
-		id: 3,
-		title: 'Project Collaboration Request',
-		time: '12:10 PM',
-		description: 'Would you like to collaborate on...',
-	},
-]
+import { useChats, type Chat } from '../hooks/useChats'
 
 const MessagesPage = () => {
-	const [activeId, setActiveId] = useState<number | null>(1)
+	const [activeId, setActiveId] = useState<number | null>(null)
+	const [page] = useState<number>(0)
+	const [size] = useState<number>(10)
+
+	const { data, isLoading, error } = useChats(page, size)
+
+	// API dan kelgan ma'lumotlarni MessagesSidebar formatiga o'tkazish
+	const formatChatsToMessages = (chats: Chat[]): SidebarMessage[] => {
+		return chats.map(chat => ({
+			id: chat.id,
+			title: chat.hrFullName,
+			time: chat.lastMessageTime
+				? new Date(chat.lastMessageTime).toLocaleTimeString([], {
+						hour: '2-digit',
+						minute: '2-digit',
+				  })
+				: 'No messages',
+			description: chat.lastMessageContent || 'Start a conversation',
+			profilePhotoUrl: chat.hrProfilePhotoUrl,
+			chatData: chat,
+		}))
+	}
+
+	// API dan kelgan ma'lumotlarni olish
+	const getMessageList = (): SidebarMessage[] => {
+		if (!data) return []
+
+		// Type assertion yordamida
+		const responseData = data as any
+		if (responseData.content && Array.isArray(responseData.content)) {
+			return formatChatsToMessages(responseData.content)
+		}
+
+		return []
+	}
+
+	const messageList = getMessageList()
+
+	// Birinchi chatni active qilish
+	React.useEffect(() => {
+		if (messageList.length > 0 && activeId === null) {
+			setActiveId(messageList[0].id)
+		}
+	}, [messageList, activeId])
+
+	if (isLoading) {
+		return (
+			<div className='w-full'>
+				<div className='bg-white p-6 rounded-2xl shadow-[0px_0px_1px_0px_#1C293D14]'>
+					<h2 className='font-semibold text-xl md:text-2xl text-gray-800'>
+						Messages
+					</h2>
+				</div>
+				<div className='flex justify-center items-center h-64'>
+					<div className='animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600'></div>
+				</div>
+			</div>
+		)
+	}
+
+	if (error) {
+		return (
+			<div className='w-full'>
+				<div className='bg-white p-6 rounded-2xl shadow-[0px_0px_1px_0px_#1C293D14]'>
+					<h2 className='font-semibold text-xl md:text-2xl text-gray-800'>
+						Messages
+					</h2>
+				</div>
+				<div className='flex justify-center items-center h-64 text-red-600'>
+					Xatolik yuz berdi: {error.message}
+				</div>
+			</div>
+		)
+	}
 
 	return (
 		<div className='w-full'>

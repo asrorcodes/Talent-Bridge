@@ -9,6 +9,7 @@ export interface Role {
 export interface Profile {
 	firstName: string
 	lastName: string
+	email: string
 	profileImageUrl: string | null
 	roles: Role[]
 }

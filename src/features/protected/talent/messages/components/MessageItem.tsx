@@ -9,6 +9,7 @@ interface MessageItemProps {
 	description: string
 	isActive: boolean
 	onClick: () => void
+	profilePhotoUrl?: string | null
 }
 
 const MessageItem: React.FC<MessageItemProps> = ({
@@ -18,6 +19,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
 	description,
 	isActive,
 	onClick,
+	profilePhotoUrl,
 }) => {
 	return (
 		<li
@@ -26,13 +28,23 @@ const MessageItem: React.FC<MessageItemProps> = ({
 				isActive ? 'bg-[#F4F6FC]' : 'bg-white'
 			}`}
 		>
-			<Image
-				src={messageAvatar}
-				alt='User avatar'
-				width={48}
-				height={48}
-				className='rounded-full'
-			/>
+			{profilePhotoUrl ? (
+				<Image
+					src={profilePhotoUrl}
+					alt='User avatar'
+					width={48}
+					height={48}
+					className='rounded-full object-cover'
+				/>
+			) : (
+				<Image
+					src={messageAvatar}
+					alt='User avatar'
+					width={48}
+					height={48}
+					className='rounded-full'
+				/>
+			)}
 			<div className='w-full'>
 				<div className='flex justify-between items-center'>
 					<p className='font-semibold text-[16px] leading-[24px] tracking-[-0.01em] text-[#282F3D]'>
