@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+'use client'
+import { useEffect, useState, useCallback } from 'react'
 import toast from 'react-hot-toast'
 import {
 	StageData,
@@ -16,8 +17,14 @@ export const useAssessmentStartByStageId = (assessmentId: number | null) => {
 	const [error, setError] = useState<string | null>(null)
 	const [remainingTime, setRemainingTime] = useState(0)
 
+	// Barcha useEffect'lar har doim chaqirilsin
 	useEffect(() => {
-		if (!assessmentId) return
+		// Faqat assessmentId bo'lganda API chaqiramiz
+		if (!assessmentId) {
+			setStage(null)
+			setLoading(false)
+			return
+		}
 
 		setLoading(true)
 		startAssessmentStage(assessmentId)
@@ -36,36 +43,40 @@ export const useAssessmentStartByStageId = (assessmentId: number | null) => {
 	}, [assessmentId])
 
 	// === SUBMIT Multiple Choice ===
-	const submitMultipleChoiceStage = async (answers: TestAnswer[]) => {
-		if (!assessmentId || !stage) return null
-		try {
-			const res = await submitAssessmentStage(assessmentId, stage.id, answers)
-			return res.totalScore
-		} catch (err) {
-			console.error('Submit error:', err)
-			toast.error('Failed to submit answers')
-			return null
-		}
-	}
+	const submitMultipleChoiceStage = useCallback(
+		async (answers: TestAnswer[]) => {
+			if (!assessmentId || !stage) return null
+			try {
+				const res = await submitAssessmentStage(assessmentId, stage.id, answers)
+				return res.totalScore
+			} catch (err) {
+				console.error('Submit error:', err)
+				toast.error('Failed to submit answers')
+				return null
+			}
+		},
+		[assessmentId, stage]
+	)
 
 	// === SUBMIT Theory Answer (Har bir savol uchun) ===
-	const submitTheoryQuestion = async (
-		answer: TheoryAnswer
-	): Promise<number | null> => {
-		if (!assessmentId || !stage) return null
-		try {
-			const res: TheorySubmitResponse = await submitTheoryAnswer(
-				assessmentId,
-				stage.id,
-				answer
-			)
-			return res.data.score
-		} catch (err) {
-			console.error('Theory submit error:', err)
-			toast.error('Failed to submit theory answer')
-			return null
-		}
-	}
+	const submitTheoryQuestion = useCallback(
+		async (answer: TheoryAnswer): Promise<number | null> => {
+			if (!assessmentId || !stage) return null
+			try {
+				const res: TheorySubmitResponse = await submitTheoryAnswer(
+					assessmentId,
+					stage.id,
+					answer
+				)
+				return res.data.score
+			} catch (err) {
+				console.error('Theory submit error:', err)
+				toast.error('Failed to submit theory answer')
+				return null
+			}
+		},
+		[assessmentId, stage]
+	)
 
 	return {
 		stage,
