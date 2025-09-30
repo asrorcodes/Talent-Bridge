@@ -8,6 +8,12 @@ import premium from '@/assets/icons/premium.svg'
 import AssessmentsModal from './AssessmentsModal'
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar'
 import 'react-circular-progressbar/dist/styles.css'
+import {
+	checkAssessmentDeadline,
+	getNextPendingStage,
+	getAssessmentProgress,
+} from '../utils/assessmentUtils'
+import { Stage as ApiStage } from '../api/assessmentsApi'
 
 type StageStatus = 'completed' | 'current' | 'upcoming'
 
@@ -17,6 +23,9 @@ interface Stage {
 	score?: number | null
 	difficulty?: string
 	status: StageStatus
+	timeLimitMinutes?: number
+	startTime?: string | null
+	endTime?: string | null
 }
 
 interface AssessmentCardProps {
@@ -49,10 +58,26 @@ const getStageCircleStyle = (status: StageStatus) => {
 	}
 }
 
-const InfoCard = ({ label, value }: { label: string; value?: string }) => (
-	<div className='bg-green-50 rounded-lg p-3 border-l-4 border-[#32C949]'>
+const InfoCard = ({
+	label,
+	value,
+	isExpired = false,
+}: {
+	label: string
+	value?: string
+	isExpired?: boolean
+}) => (
+	<div
+		className={`rounded-lg p-3 border-l-4 ${
+			isExpired ? 'bg-red-50 border-red-500' : 'bg-green-50 border-[#32C949]'
+		}`}
+	>
 		<p className='text-gray-500 text-xs sm:text-sm'>{label}</p>
-		<p className='text-gray-900 font-medium text-sm sm:text-base'>
+		<p
+			className={`font-medium text-sm sm:text-base ${
+				isExpired ? 'text-red-600' : 'text-gray-900'
+			}`}
+		>
 			{value ?? '—'}
 		</p>
 	</div>
@@ -84,7 +109,28 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 		router.push(`/talent/assessments/${id}`)
 	}
 
-	//  Umumiy score
+	// Check if assessment deadline has passed
+	const isExpired = checkAssessmentDeadline(deadline)
+
+	// Convert UI stages to API stages format for utility functions
+	const apiStages: ApiStage[] = stages.map(stage => ({
+		id: stage.id,
+		type: stage.title,
+		score: stage.score || null,
+		completed: stage.status === 'completed',
+		timeLimitMinutes: stage.timeLimitMinutes,
+		startTime: stage.startTime,
+		endTime: stage.endTime,
+		difficulty: stage.difficulty,
+	}))
+
+	// Find next pending stage
+	const nextStage = getNextPendingStage(apiStages)
+
+	// Calculate progress
+	const progress = getAssessmentProgress(apiStages)
+
+	// Calculate average score only for completed stages
 	const completedStages = stages.filter(
 		stage =>
 			stage.status === 'completed' &&
@@ -101,11 +147,35 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 	const formatDeadline = (deadlineStr?: string) => {
 		if (!deadlineStr) return undefined
 		try {
-			return new Date(deadlineStr).toLocaleDateString()
+			return new Date(deadlineStr).toLocaleDateString('en-US', {
+				year: 'numeric',
+				month: 'short',
+				day: 'numeric',
+			})
 		} catch {
 			return deadlineStr
 		}
 	}
+
+	// Get button text based on status
+	const getButtonText = () => {
+		if (isExpired) return 'Time Expired'
+		if (statusBadgeRole === 'completed') return 'Completed'
+		if (nextStage) {
+			const hasCompletedStage = stages.some(
+				stage => stage.status === 'completed'
+			)
+			return hasCompletedStage ? 'Continue' : 'Start Assessment'
+		}
+		return 'Start Assessment'
+	}
+
+	const isButtonDisabled = isExpired || statusBadgeRole === 'completed'
+
+	// Count completed stages
+	const completedStagesCount = stages.filter(
+		stage => stage.status === 'completed'
+	).length
 
 	return (
 		<div className='bg-white border rounded-xl shadow-sm px-4 sm:px-6 py-4 sm:py-5 space-y-5'>
@@ -142,14 +212,20 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 				<span
 					className={`absolute top-0 right-0 text-xs font-medium px-3 py-1 rounded-full
             ${
-							statusBadgeRole === 'new'
+							isExpired
+								? 'bg-red-500 text-white'
+								: statusBadgeRole === 'new'
 								? 'bg-[#5CC41D] text-white'
 								: statusBadgeRole === 'in-progress'
 								? 'bg-[#FAA434] text-white'
 								: 'bg-gray-300 text-gray-800'
 						}`}
 				>
-					{statusBadgeRole === 'completed' ? 'Completed' : statusBadge}
+					{isExpired
+						? 'Expired'
+						: statusBadgeRole === 'completed'
+						? 'Completed'
+						: statusBadge}
 				</span>
 			</div>
 
@@ -168,12 +244,17 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 							<div>
 								<p className='text-xs sm:text-sm text-[#697696]'>
 									Stage {i + 1}
+									{stage.status === 'current' && stage.timeLimitMinutes && (
+										<span className='ml-2 text-orange-500'>
+											({stage.timeLimitMinutes} min)
+										</span>
+									)}
 								</p>
 								<p className='pt-1 text-sm sm:text-base font-medium text-[#282F3D]'>
 									{capitalize(stage.difficulty)} • {capitalize(stage.title)}
 									{stage.status === 'completed' &&
-										stage.score !== undefined &&
-										stage.score !== null && (
+										stage.score !== null &&
+										stage.score !== undefined && (
 											<span className='text-green-600 ml-2'>
 												{stage.score.toFixed(1)}%
 											</span>
@@ -188,18 +269,46 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 				))}
 			</div>
 
+			{/* Progress Bar */}
+			{statusBadgeRole === 'in-progress' && (
+				<div className='bg-gray-50 rounded-lg p-4'>
+					<div className='flex justify-between text-sm text-gray-600 mb-2'>
+						<span>Overall Progress</span>
+						<span>{progress}%</span>
+					</div>
+					<div className='w-full bg-gray-200 rounded-full h-2'>
+						<div
+							className='bg-green-600 h-2 rounded-full transition-all duration-300'
+							style={{ width: `${progress}%` }}
+						></div>
+					</div>
+					<p className='text-xs text-gray-500 mt-2'>
+						{completedStagesCount} of {stages.length} stages completed
+					</p>
+				</div>
+			)}
+
 			{/* Info section */}
 			<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-2 sm:pt-4'>
 				<InfoCard label='Type' value={type} />
-				<InfoCard label='Deadline' value={formatDeadline(deadline)} />
+				<InfoCard
+					label='Deadline'
+					value={formatDeadline(deadline)}
+					isExpired={isExpired}
+				/>
 				<InfoCard label='Assigned by' value={assignedBy} />
 				<InfoCard label='Difficulty' value={capitalize(difficulty)} />
 			</div>
 
-			{/*  Actions */}
-			<div className='flex justify-end pt-4'>
+			{/* Actions */}
+			<div className='flex justify-between items-center pt-4'>
+				{statusBadgeRole === 'in-progress' && nextStage && (
+					<div className='text-sm text-gray-600'>
+						Next: <span className='font-medium'>{nextStage.type}</span>
+					</div>
+				)}
+
 				{statusBadgeRole === 'completed' ? (
-					// Dumaloq progress chart
 					<div className='w-16 h-16'>
 						<CircularProgressbar
 							value={avgScore}
@@ -215,12 +324,15 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 					</div>
 				) : (
 					<Button
-						className='bg-[#07B012] hover:bg-green-700 text-white w-full sm:w-auto'
-						onClick={handleOpenModal}
+						className={`w-full sm:w-auto ${
+							isButtonDisabled
+								? 'bg-gray-400 cursor-not-allowed'
+								: 'bg-[#07B012] hover:bg-green-700'
+						} text-white`}
+						onClick={isButtonDisabled ? undefined : handleOpenModal}
+						disabled={isButtonDisabled}
 					>
-						{statusBadgeRole === 'in-progress'
-							? 'Continue'
-							: 'Start Assessment'}
+						{getButtonText()}
 					</Button>
 				)}
 			</div>
@@ -232,6 +344,17 @@ const AssessmentCard: React.FC<AssessmentCardProps> = ({
 				title={`${name} — ${position}`}
 				stages={stages}
 				onStart={handleStartAssessment}
+				nextStage={
+					nextStage
+						? {
+								id: nextStage.id,
+								title: nextStage.type,
+								status: 'current' as StageStatus,
+								difficulty: nextStage.difficulty,
+								timeLimitMinutes: nextStage.timeLimitMinutes,
+						  }
+						: undefined
+				}
 			/>
 		</div>
 	)
