@@ -1,20 +1,24 @@
+'use client'
 import React from 'react'
-import Image from 'next/image'
-import messageAvatar from '@/assets/icons/message-avatar.png'
+import { Chat } from '../hooks/useChats'
 
-const ChatHeader = () => {
+interface ChatHeaderProps {
+	chat?: Chat
+}
+
+const ChatHeader: React.FC<ChatHeaderProps> = ({ chat }) => {
+	if (!chat) {
+		return (
+			<div className='p-4 border-b border-gray-200'>
+				<div className='h-6 bg-gray-200 rounded w-32'></div>
+			</div>
+		)
+	}
+
 	return (
-		<div className='flex items-center gap-3 py-4 px-4 border-b border-[#E2E6F5]'>
-			<Image
-				src={messageAvatar}
-				alt='User avatar'
-				width={40}
-				height={40}
-				className='rounded-full cursor-pointer'
-			/>
-			<h2 className='font-semibold text-[18px] leading-[24px] tracking-[-0.02em] text-[#282F3D]'>
-				Apple LLC
-			</h2>
+		<div className='p-4 border-b border-gray-200'>
+			<h3 className='font-semibold text-lg'>{chat.hrFullName}</h3>
+			<p className='text-sm text-gray-500'>{chat.assessmentName}</p>
 		</div>
 	)
 }

@@ -1,29 +1,32 @@
+'use client'
 import React from 'react'
-import Image from 'next/image'
-import messageGotoArrowIcon from '@/assets/icons/message-goto-arrow-icon.svg'
+import { Chat } from '../hooks/useChats'
 
-const ChatJobCard = () => {
+interface ChatJobCardProps {
+	chat?: Chat
+}
+
+const ChatJobCard: React.FC<ChatJobCardProps> = ({ chat }) => {
+	if (!chat) {
+		return (
+			<div className='p-4 border-b border-gray-200 bg-blue-50'>
+				<div className='h-4 bg-gray-200 rounded w-24 mb-2'></div>
+				<div className='h-3 bg-gray-200 rounded w-16'></div>
+			</div>
+		)
+	}
+
 	return (
-		<div className='py-3 px-4'>
-			<div className='flex justify-between items-center py-2 px-3 bg-[#F4F6FC] rounded-xl'>
+		<div className='p-4 border-b border-gray-200 bg-blue-50'>
+			<div className='flex items-center justify-between'>
 				<div>
-					<h3 className='font-medium text-[14px] leading-[22px] tracking-[-0.01em] text-[#282F3D]'>
-						Mobile UI/UX Designer (Figma)
-					</h3>
-					<p className='font-normal text-[12px] leading-[16px] tracking-[-0.01em] text-[#697696] mt-[2px]'>
-						Job Vacancy
-					</p>
+					<h4 className='font-medium text-sm text-gray-800'>
+						{chat.assessmentName}
+					</h4>
+					<p className='text-xs text-gray-600 mt-1'>Assessment in progress</p>
 				</div>
-				<div className='flex items-center gap-2 py-2 px-4 cursor-pointer'>
-					<h3 className='font-medium text-[12px] leading-[16px] tracking-[-0.01em] text-[#07B012]'>
-						Go to
-					</h3>
-					<Image
-						src={messageGotoArrowIcon}
-						alt='Go to arrow icon'
-						width={20}
-						height={20}
-					/>
+				<div className='px-2 py-1 bg-blue-100 rounded-lg'>
+					<span className='text-xs font-medium text-blue-600'>Active</span>
 				</div>
 			</div>
 		</div>
