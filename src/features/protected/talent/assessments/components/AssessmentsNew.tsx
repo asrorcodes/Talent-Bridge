@@ -55,7 +55,6 @@ const AssessmentsNew = () => {
 
 	const handleStart = () => {
 		setOpen(false)
-		console.log('Assessment started!')
 		// navigate('/assessment/...') yoki boshqa action
 	}
 

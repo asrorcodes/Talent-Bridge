@@ -201,6 +201,7 @@ const StepAccount: React.FC<StepAccountProps> = ({ onNext }) => {
 							country,
 							e => {
 								setCountry(e.target.value)
+								
 								setIsDropdownOpen(true) // har typingda ochish
 							},
 							FaMapMarkerAlt

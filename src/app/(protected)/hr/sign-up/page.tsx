@@ -1,5 +1,11 @@
-const SignUp = () => {
-	return <div>page</div>
-}
+import SignUpHr from "@/features/protected/hr/sign-up/components/SignUpHr";
 
-export default SignUp
+const SignUp = () => {
+  return (
+    <div>
+      <SignUpHr />
+    </div>
+  );
+};
+
+export default SignUp;
