@@ -1,43 +1,55 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-	getTalentChats,
-	searchTalentChats,
-	getUnreadCount,
-	markChatAsRead,
-} from '../api/chatApis'
-import { ChatResponse, UnreadCountResponse, Chat } from '../types/chat'
+	useQuery,
+	useInfiniteQuery,
+	useMutation,
+	useQueryClient,
+} from '@tanstack/react-query'
+import { chatApi, messageApi } from '../api'
+import { SendMessageRequest, EditMessageRequest } from '../types'
 
 export const useChats = (page: number = 0, size: number = 10) => {
-	return useQuery<ChatResponse, Error>({
-		queryKey: ['chats', 'talent', page, size],
-		queryFn: () =>
-			getTalentChats({ page, size }).then(response => response.data),
-		staleTime: 3000,
+	return useQuery({
+		queryKey: ['chats', page, size],
+		queryFn: () => chatApi.getChats(page, size),
+	})
+}
+
+export const useInfiniteChats = (size: number = 10) => {
+	return useInfiniteQuery({
+		queryKey: ['chats', 'infinite', size],
+		queryFn: ({ pageParam = 0 }) => chatApi.getChats(pageParam as number, size),
+		initialPageParam: 0,
+		getNextPageParam: (lastPage: any) => {
+			return lastPage.last ? undefined : lastPage.number + 1
+		},
 	})
 }
 
 export const useSearchChats = (
-	searchTerm: string,
+	search: string,
 	page: number = 0,
 	size: number = 10
 ) => {
-	return useQuery<ChatResponse, Error>({
-		queryKey: ['chats', 'search', searchTerm, page, size],
-		queryFn: () =>
-			searchTalentChats({ search: searchTerm, page, size }).then(
-				response => response.data
-			),
-		enabled: searchTerm.length > 0,
-		staleTime: 3000,
+	return useQuery({
+		queryKey: ['chats', 'search', search, page, size],
+		queryFn: () => chatApi.searchChats(search, page, size),
+		enabled: search.length > 0,
 	})
 }
 
 export const useUnreadCount = () => {
-	return useQuery<UnreadCountResponse, Error>({
-		queryKey: ['chats', 'unread-count'],
-		queryFn: () => getUnreadCount().then(response => response.data),
-		staleTime: 3000,
-		refetchInterval: 30 * 1000,
+	return useQuery({
+		queryKey: ['unread-count'],
+		queryFn: chatApi.getUnreadCount,
+		refetchInterval: 30000, // 30 soniyada bir yangilash
+	})
+}
+
+export const useChat = (chatId: number) => {
+	return useQuery({
+		queryKey: ['chat', chatId],
+		queryFn: () => chatApi.getChat(chatId),
+		enabled: !!chatId,
 	})
 }
 
@@ -45,28 +57,12 @@ export const useMarkAsRead = () => {
 	const queryClient = useQueryClient()
 
 	return useMutation({
-		mutationFn: (chatId: number) => markChatAsRead(chatId),
+		mutationFn: chatApi.markAsRead,
 		onSuccess: (_, chatId) => {
-			// Update chats list
-			queryClient.setQueryData<ChatResponse>(
-				['chats', 'talent', 0, 10],
-				oldData => {
-					if (!oldData?.content) return oldData
-
-					return {
-						...oldData,
-						content: oldData.content.map(chat =>
-							chat.id === chatId ? { ...chat, unreadCount: 0 } : chat
-						),
-					}
-				}
-			)
-
-			// Update unread count
-			queryClient.invalidateQueries({ queryKey: ['chats', 'unread-count'] })
+			// Chat ro'yxatini yangilash
+			queryClient.invalidateQueries({ queryKey: ['chats'] })
+			queryClient.invalidateQueries({ queryKey: ['unread-count'] })
+			queryClient.invalidateQueries({ queryKey: ['chat', chatId] })
 		},
 	})
 }
-
-// Export Chat type for components
-export type { Chat }
