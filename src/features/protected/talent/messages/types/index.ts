@@ -1,9 +1,25 @@
+export interface Chat {
+	id: number
+	hrId: number
+	hrFullName: string
+	hrProfilePhotoUrl: string | null
+	talentId: number
+	talentFullName: string
+	talentProfilePhotoUrl: string
+	assessmentId: number
+	assessmentName: string
+	lastMessageContent: string
+	lastMessageTime: string
+	lastMessageSenderId: number
+	unreadCount: number | null
+}
+
 export interface Message {
 	id: number
 	content: string
 	senderId: number
 	senderFullName: string
-	senderProfilePhotoUrl: string | null
+	senderProfilePhotoUrl: string
 	chatId: number
 	isRead: boolean
 	readAt: string | null
@@ -11,14 +27,14 @@ export interface Message {
 	updatedAt: string
 	fileUrl: string | null
 	fileName: string | null
-	messageType: 'TEXT' | 'FILE' | 'TEXT_WITH_FILE'
+	messageType: 'TEXT' | 'TEXT_WITH_FILE'
 	replyToId: number | null
 	replyToContent: string | null
 	isEdited: boolean
 }
 
-export interface MessageResponse {
-	content: Message[]
+export interface PaginatedResponse<T> {
+	content: T[]
 	pageable: {
 		pageNumber: number
 		pageSize: number
@@ -49,7 +65,12 @@ export interface MessageResponse {
 export interface SendMessageRequest {
 	content: string
 	chatId: number
-	fileUrl?: string
-	fileName?: string
-	messageType: 'TEXT' | 'FILE' | 'TEXT_WITH_FILE'
+	messageType: 'TEXT' | 'TEXT_WITH_FILE'
+	replyToId?: number
+	file?: File
+}
+
+export interface EditMessageRequest {
+	messageId: number
+	newContent: string
 }

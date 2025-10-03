@@ -1,132 +1,80 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getChatMessages, sendMessage } from '../api/messageApis'
-import { Message, MessageResponse, SendMessageRequest } from '../types/message'
-import { useMarkAsRead } from './useChats'
+import {
+	useQuery,
+	useInfiniteQuery,
+	useMutation,
+	useQueryClient,
+} from '@tanstack/react-query'
+import { messageApi } from '../api'
+import { SendMessageRequest, EditMessageRequest } from '../types'
 
 export const useMessages = (
-	chatId: number | null,
+	chatId: number,
 	page: number = 0,
-	size: number = 50
+	size: number = 20
 ) => {
-	const { mutate: markAsRead } = useMarkAsRead()
-
-	return useQuery<MessageResponse, Error>({
+	return useQuery({
 		queryKey: ['messages', chatId, page, size],
-		queryFn: () => {
-			if (!chatId) throw new Error('Chat ID required')
-			return getChatMessages(chatId, { page, size }).then(
-				response => response.data
-			)
+		queryFn: () => messageApi.getMessages(chatId, page, size),
+		enabled: !!chatId,
+	})
+}	
+
+export const useInfiniteMessages = (chatId: number, size: number = 20) => {
+	return useInfiniteQuery({
+		queryKey: ['messages', 'infinite', chatId],
+		queryFn: ({ pageParam = 0 }) =>
+			messageApi.getMessages(chatId, pageParam as number, size),
+		initialPageParam: 0,
+		getNextPageParam: (lastPage: any) => {
+			return lastPage.last ? undefined : lastPage.number + 1
 		},
 		enabled: !!chatId,
-		staleTime: 3000,
 	})
-}
-
-// Messages yuklanganda mark as read qilish uchun alohida hook
-export const useMarkMessagesAsRead = () => {
-	const { mutate: markAsRead } = useMarkAsRead()
-
-	const markChatAsRead = (chatId: number) => {
-		markAsRead(chatId)
-	}
-
-	return { markChatAsRead }
 }
 
 export const useSendMessage = () => {
 	const queryClient = useQueryClient()
 
-	return useMutation<Message, Error, SendMessageRequest>({
-		mutationFn: (messageData: SendMessageRequest) => {
-			const requestBody: any = {
-				chatId: messageData.chatId,
-				messageType: messageData.messageType,
-			}
+	return useMutation({
+		mutationFn: messageApi.sendMessage,
+		onSuccess: newMessage => {
+			// Xabarlar va chatlar ro'yxatini yangilash
+			queryClient.invalidateQueries({ queryKey: ['messages'] })
+			queryClient.invalidateQueries({ queryKey: ['chats'] })
+			queryClient.invalidateQueries({ queryKey: ['unread-count'] })
 
-			switch (messageData.messageType) {
-				case 'TEXT':
-					requestBody.content = messageData.content
-					break
-				case 'FILE':
-					requestBody.fileUrl = messageData.fileUrl
-					requestBody.fileName = messageData.fileName
-					break
-				case 'TEXT_WITH_FILE':
-					requestBody.content = messageData.content
-					requestBody.fileUrl = messageData.fileUrl
-					requestBody.fileName = messageData.fileName
-					break
-				default:
-					requestBody.content = messageData.content
-			}
-
-			return sendMessage(requestBody).then(response => response.data)
+			// Optimistic update
+			queryClient.setQueryData(['messages', newMessage.chatId], (old: any) => {
+				if (!old) return old
+				return {
+					...old,
+					content: [...old.content, newMessage],
+				}
+			})
 		},
-		onSuccess: (newMessage: Message, variables: SendMessageRequest) => {
-			// Update messages cache
-			queryClient.setQueryData<MessageResponse>(
-				['messages', variables.chatId, 0, 50],
-				(oldData: MessageResponse | undefined) => {
-					if (!oldData) {
-						return {
-							content: [newMessage],
-							pageable: {
-								pageNumber: 0,
-								pageSize: 50,
-								sort: { unsorted: false, sorted: true, empty: false },
-								offset: 0,
-								unpaged: false,
-								paged: true,
-							},
-							last: true,
-							totalPages: 1,
-							totalElements: 1,
-							first: true,
-							numberOfElements: 1,
-							size: 50,
-							number: 0,
-							sort: { unsorted: false, sorted: true, empty: false },
-							empty: false,
-						}
-					}
+	})
+}
 
-					return {
-						...oldData,
-						content: [newMessage, ...oldData.content],
-						totalElements: oldData.totalElements + 1,
-						numberOfElements: oldData.numberOfElements + 1,
-					}
-				}
-			)
+export const useEditMessage = () => {
+	const queryClient = useQueryClient()
 
-			// Update chats list with last message
-			queryClient.setQueryData<any>(
-				['chats', 'talent', 0, 10],
-				(oldData: any) => {
-					if (!oldData?.content) return oldData
+	return useMutation({
+		mutationFn: messageApi.editMessage,
+		onSuccess: updatedMessage => {
+			queryClient.invalidateQueries({ queryKey: ['messages'] })
+			queryClient.invalidateQueries({ queryKey: ['chats'] })
+		},
+	})
+}
 
-					return {
-						...oldData,
-						content: oldData.content.map((chat: any) =>
-							chat.id === variables.chatId
-								? {
-										...chat,
-										lastMessageContent:
-											newMessage.content ||
-											`Sent a ${newMessage.messageType.toLowerCase()}`,
-										lastMessageTime: newMessage.createdAt,
-										lastMessageSenderId: newMessage.senderId,
-										unreadCount: 0,
-								  }
-								: chat
-						),
-					}
-				}
-			)
+export const useDeleteMessage = () => {
+	const queryClient = useQueryClient()
 
-			// Update unread count
-			queryClient.invalidateQueries({ queryKey: ['chats', 'unread-count'] })
+	return useMutation({
+		mutationFn: messageApi.deleteMessage,
+		onSuccess: (_, messageId) => {
+			queryClient.invalidateQueries({ queryKey: ['messages'] })
+			queryClient.invalidateQueries({ queryKey: ['chats'] })
 		},
 	})
 }

@@ -12,6 +12,7 @@ export interface Profile {
 	email: string
 	profileImageUrl: string | null
 	roles: Role[]
+	userId?: number
 }
 
 export const fetchProfile = async (): Promise<Profile> => {
