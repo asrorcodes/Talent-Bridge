@@ -21,7 +21,7 @@ const Navbar: React.FC = () => {
 	const dropdownRef = useRef<HTMLDivElement>(null)
 
 	// Faqat API dan profile ma'lumotlarini olish
-	const { data: profile, isLoading, error } = useProfile()
+	const { data: profile, isLoading, error } = useProfile()	
 
 	// Click outside handler
 	useEffect(() => {
@@ -222,14 +222,11 @@ const Navbar: React.FC = () => {
 								<div className='p-3 sm:p-4 border-b'>
 									<div className='flex items-center gap-3'>
 										<Image
-											src={profile.profileImageUrl || profileCircle}
+											src={profile?.profileImageUrl || profileCircle}
 											alt='Profile'
 											width={40}
 											height={40}
 											className='rounded-full border-2 border-blue-100 bg-black w-8 h-8 sm:w-10 sm:h-10'
-											onError={e => {
-												e.currentTarget.src = profileCircle
-											}}
 										/>
 										<div className='flex-1 min-w-0'>
 											<h3 className='font-medium text-sm sm:text-base truncate'>
