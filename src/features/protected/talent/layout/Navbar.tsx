@@ -182,10 +182,6 @@ const Navbar: React.FC = () => {
 								width={28}
 								height={28}
 								className='rounded-full border-2 border-blue-100 w-6 h-6 sm:w-7 sm:h-7'
-								onError={e => {
-									// Agar rasm yuklanmasa, default rasmni ko'rsatish
-									e.currentTarget.src = profileCircle
-								}}
 							/>
 							<span className='text-white hidden sm:block'>
 								{openMenu === 'profile' ? (
