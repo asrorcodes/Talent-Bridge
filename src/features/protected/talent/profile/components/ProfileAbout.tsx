@@ -210,32 +210,62 @@ const ProfileAbout: React.FC<ProfileAboutProps> = ({
 						}}
 						onFocus={() => setShowRoleList(true)}
 					/>
-					{formData?.roles?.[0] && (
-						<div className='mt-2 text-sm text-gray-700'>
-							{formData.roles[0].name}
+					{/* Tanlangan rollarni ko‘rsatamiz */}
+					{formData?.roles && formData.roles.length > 0 && (
+						<div className='flex flex-wrap gap-2 mt-2'>
+							{formData.roles.map(role => (
+								<span
+									key={role.id}
+									className='px-3 py-1 text-sm bg-[#F4F6FC] text-[#697696] rounded-full cursor-pointer'
+									onClick={() => {
+										// Badge ustiga bosilganda roldan olib tashlash
+										setFormData(prev => ({
+											...prev,
+											roles: prev.roles?.filter(r => r.id !== role.id) || [],
+											roleIds: prev.roleIds?.filter(id => id !== role.id) || [],
+										}))
+									}}
+								>
+									{role.name} ✕
+								</span>
+							))}
 						</div>
 					)}
 
+					{/* Qidiruv ro‘yxati */}
 					{showRoleList && roleSearch && (
 						<div className='absolute z-10 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border bg-white shadow'>
 							{roles.length > 0 ? (
-								roles.map(r => (
-									<div
-										key={r.id}
-										className='px-4 py-2 cursor-pointer hover:bg-gray-100'
-										onClick={() => {
-											setFormData(prev => ({
-												...prev,
-												roleIds: [r.id],
-												roles: [r],
-											}))
-											setRoleSearch('')
-											setShowRoleList(false)
-										}}
-									>
-										{r.name}
-									</div>
-								))
+								roles.map(r => {
+									const isSelected = formData.roleIds?.includes(r.id)
+									return (
+										<div
+											key={r.id}
+											className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
+												isSelected ? 'bg-blue-50 font-medium' : ''
+											}`}
+											onClick={() => {
+												setFormData(prev => {
+													const alreadySelected = prev.roleIds?.includes(r.id)
+													return {
+														...prev,
+														roles: alreadySelected
+															? prev.roles?.filter(role => role.id !== r.id) ||
+															  []
+															: [...(prev.roles || []), r],
+														roleIds: alreadySelected
+															? prev.roleIds?.filter(id => id !== r.id) || []
+															: [...(prev.roleIds || []), r.id],
+													}
+												})
+												setRoleSearch('')
+												setShowRoleList(false)
+											}}
+										>
+											{r.name} {isSelected && '✓'}
+										</div>
+									)
+								})
 							) : (
 								<div className='px-4 py-2 text-gray-500'>No results found</div>
 							)}

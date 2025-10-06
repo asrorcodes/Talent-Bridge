@@ -86,9 +86,7 @@ const MessagesPage: React.FC = () => {
 		<>
 			{/* Header - hidden on mobile when chat is open */}
 			<header
-				className={`bg-white p-4 sm:p-6 rounded-2xl shadow-sm mb-4 sm:mb-6 ${
-					isMobile && selectedChat ? 'hidden' : 'block'
-				}`}
+				className={`bg-white p-4 sm:p-6 rounded-2xl shadow-sm mb-4 sm:mb-6`}
 			>
 				<h2 className='font-bold text-xl sm:text-2xl text-[#282F3D]'>
 					Messages

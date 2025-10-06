@@ -5,11 +5,23 @@ const nextConfig: NextConfig = {
 		remotePatterns: [
 			{
 				protocol: 'https',
-				hostname: '**',
+				hostname: 'api.talentbridge.uz',
 			},
 			{
-				protocol: 'http',
-				hostname: '**',
+				protocol: 'https',
+				hostname: 'images.unsplash.com',
+			},
+			{
+				protocol: 'https',
+				hostname: 'img.freepik.com',
+			},
+			{
+				protocol: 'https',
+				hostname: 'www.texnoman.uz',
+			},
+			{
+				protocol: 'https',
+				hostname: 'm.media-amazon.com',
 			},
 		],
 	},

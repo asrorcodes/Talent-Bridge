@@ -47,14 +47,11 @@ const AssessmentsPage: React.FC = () => {
 		)
 
 	return (
-		<div className='w-full min-h-screen bg-gray-50 p-4'>
+		<div className='w-full min-h-screen'>
 			<div className='bg-white p-6 rounded-2xl shadow-sm'>
 				<h2 className='font-semibold text-xl md:text-2xl text-gray-800'>
-					Assessments Dashboard
+					Assessments
 				</h2>
-				<p className='text-gray-600 mt-2'>
-					Manage and complete your assessments
-				</p>
 			</div>
 
 			<div className='bg-white mt-6 p-4 rounded-xl shadow-sm'>
