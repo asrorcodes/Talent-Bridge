@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 
 const MessagesPage: React.FC = () => {
 	const [selectedChat, setSelectedChat] = useState<Chat | null>(null)
+	console.log(selectedChat)
 	const [isMobile, setIsMobile] = useState(false)
 	const {
 		data: profile,

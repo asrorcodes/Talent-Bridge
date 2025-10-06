@@ -17,7 +17,7 @@ export const useMessages = (
 		queryFn: () => messageApi.getMessages(chatId, page, size),
 		enabled: !!chatId,
 	})
-}	
+}
 
 export const useInfiniteMessages = (chatId: number, size: number = 20) => {
 	return useInfiniteQuery({
