@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+	eslint: {
+		ignoreDuringBuilds: true,
+	},
 	images: {
 		remotePatterns: [
 			{
@@ -8,14 +11,8 @@ const nextConfig: NextConfig = {
 				hostname: 'api.talentbridge.uz',
 				pathname: '/api/files/image/**',
 			},
-			{ protocol: 'https', hostname: 'images.unsplash.com' },
-			{ protocol: 'https', hostname: 'img.freepik.com' },
-			{ protocol: 'https', hostname: 'www.texnoman.uz' },
-			{ protocol: 'https', hostname: 'm.media-amazon.com' },
 		],
-	},
-	eslint: {
-		ignoreDuringBuilds: true,
+		unoptimized: true,
 	},
 }
 
