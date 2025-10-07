@@ -32,7 +32,7 @@ const Navbar = () => {
 
 				{/* Logo */}
 				<Link href='/talent/dashboard'>
-					<h1 className='text-white text-lg sm:text-xl lg:text-2xl font-semibold'>
+					<h1 className='text-white text-lg sm:text-xl lg:text-2xl font-semibold max-sm:hidden'>
 						Talent bridge
 					</h1>
 				</Link>

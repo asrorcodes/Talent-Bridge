@@ -30,12 +30,20 @@ export const useNotifications = () => {
 		},
 	})
 
+	const unReadNotifications = useMutation({
+		mutationFn: () => notificationApi.unReadNotifications(),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ['notifications'] })
+		},
+	})
+
 	return {
 		notifications: query.data as Notification[] | undefined,
 		isLoading: query.isLoading,
 		isError: query.isError,
 		markAsRead,
 		markAllAsRead,
+		unReadNotifications,
 		refetch: query.refetch,
 	}
 }

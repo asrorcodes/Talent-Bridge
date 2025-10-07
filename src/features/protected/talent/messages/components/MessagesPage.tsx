@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button'
 
 const MessagesPage: React.FC = () => {
 	const [selectedChat, setSelectedChat] = useState<Chat | null>(null)
-	console.log(selectedChat)
 	const [isMobile, setIsMobile] = useState(false)
+
 	const {
 		data: profile,
 		isLoading: profileLoading,
@@ -19,7 +19,7 @@ const MessagesPage: React.FC = () => {
 
 	const currentUserId = profile?.userId
 
-	// Check if mobile view
+	// Detect mobile view
 	useEffect(() => {
 		const checkMobile = () => {
 			setIsMobile(window.innerWidth < 768)
@@ -69,14 +69,12 @@ const MessagesPage: React.FC = () => {
 		return (
 			<div className='flex items-center justify-center h-64'>
 				<div className='text-center'>
-					<div className='text-red-600 text-lg mb-2'>
-						Profilni yuklashda xatolik
-					</div>
+					<div className='text-red-600 text-lg mb-2'>Error loading profile</div>
 					<Button
 						onClick={() => window.location.reload()}
 						className='bg-red-600 hover:bg-red-700'
 					>
-						Qayta yuklash
+						Reload
 					</Button>
 				</div>
 			</div>
@@ -86,9 +84,7 @@ const MessagesPage: React.FC = () => {
 	return (
 		<>
 			{/* Header - hidden on mobile when chat is open */}
-			<header
-				className={`bg-white p-4 sm:p-6 rounded-2xl shadow-sm mb-4 sm:mb-6`}
-			>
+			<header className='bg-white p-4 sm:p-6 rounded-2xl shadow-sm mb-4 sm:mb-6'>
 				<h2 className='font-bold text-xl sm:text-2xl text-[#282F3D]'>
 					Messages
 				</h2>
@@ -96,7 +92,7 @@ const MessagesPage: React.FC = () => {
 
 			{/* Main Chat Area */}
 			<main className='flex h-[calc(100vh-120px)] sm:h-[calc(100vh-140px)] bg-white rounded-2xl shadow-sm overflow-hidden'>
-				{/* Chat List Sidebar - hidden on mobile when chat is selected */}
+				{/* Chat List Sidebar - hidden on mobile when a chat is selected */}
 				<aside
 					className={`${
 						isMobile && selectedChat ? 'hidden' : 'block'
@@ -122,10 +118,8 @@ const MessagesPage: React.FC = () => {
 						!isMobile && (
 							<div className='flex items-center justify-center h-full text-gray-500'>
 								<div className='text-center'>
-									<h3 className='text-lg font-semibold mb-2'>Chat tanlang</h3>
-									<p>
-										Suhbatlashishni boshlash uchun chatlardan birini tanlang
-									</p>
+									<h3 className='text-lg font-semibold mb-2'>Select a chat</h3>
+									<p>Choose a chat from the list to start messaging</p>
 								</div>
 							</div>
 						)

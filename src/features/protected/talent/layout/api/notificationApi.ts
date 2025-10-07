@@ -75,4 +75,8 @@ export const notificationApi = {
 	// Barcha bildirishnomalarni o'qilgan deb belgilash
 	markAllAsRead: () =>
 		axiosInstance.put<ApiResponse<null>>('/notifications/read-all'),
+
+	unReadNotifications: () => {
+		return axiosInstance.get<NotificationsResponse>('/notifications/unread')
+	},
 }

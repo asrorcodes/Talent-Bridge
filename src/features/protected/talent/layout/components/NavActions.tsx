@@ -37,17 +37,6 @@ const NavActions = () => {
 				)}
 			</span>
 
-			{/* Favorites */}
-			<span className='bg-[#1C7229] p-2 sm:p-3 rounded-[10px] sm:rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'>
-				<Image
-					src={heartIcon}
-					alt='favorites'
-					width={20}
-					height={20}
-					className='w-4 h-4 sm:w-5 sm:h-5'
-				/>
-			</span>
-
 			{/* Offers */}
 			<OffersDropdown />
 

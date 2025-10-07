@@ -12,6 +12,7 @@ import {
 	useSearchChats,
 	useUnreadCount,
 } from '../hooks/useChats'
+import { CiSearch } from 'react-icons/ci'
 
 interface ChatListProps {
 	onSelectChat: (chat: Chat) => void
@@ -83,48 +84,57 @@ export const ChatList: React.FC<ChatListProps> = ({
 
 	return (
 		<div
-			className={`flex flex-col h-full border-r border-green-200 bg-white ${className}`}
+			className={`flex flex-col h-full border-r border-[#E2E6F5] bg-white ${className}`}
 		>
 			<div className='p-4 border-b border-green-200'>
 				<div className='flex items-center justify-between mb-4'>
-					<h2 className='text-xl font-semibold text-green-900'>Chatlar</h2>
-					{unreadCount && unreadCount > 0 && (
-						<Badge className='bg-green-500 hover:bg-green-600'>
-							{unreadCount}
+					<h2 className='text-xl font-semibold text-[#282F3D]'>Chatlar</h2>
+					{(unreadCount ?? 0) > 0 && (
+						<Badge
+							variant='outline'
+							className='border border-[#07B012CC] bg-[#C7FAC34D] text-[#07B012]'
+						>
+							{unreadCount} unread
 						</Badge>
 					)}
 				</div>
-				<Input
-					placeholder='Qidirish...'
-					value={searchTerm}
-					onChange={e => setSearchTerm(e.target.value)}
-					className='w-full border-green-300 focus:border-green-500 focus:ring-green-500'
-				/>
+				<div className='relative w-full'>
+					{/* Search Icon */}
+					<CiSearch className='text-xl absolute left-3 top-1/2 -translate-y-1/2 text-gray-400' />
+
+					{/* Input */}
+					<Input
+						placeholder='Qidirish...'
+						value={searchTerm}
+						onChange={e => setSearchTerm(e.target.value)}
+						className='w-full pl-10 border-[#E2E6F5] focus:border-green-500 focus:ring-green-500 rounded-[10px]'
+					/>
+				</div>
 			</div>
 
 			<ScrollArea className='flex-1'>
-				<div className='p-2 space-y-1'>
+				<div className='space-y-1'>
 					{chats.map(chat => (
 						<div
 							key={chat.id}
-							className={`p-3 rounded-lg cursor-pointer transition-colors border ${
+							className={`p-3 cursor-pointer transition-colors border-t ${
 								selectedChatId === chat.id
-									? 'bg-green-50 border-green-300 shadow-sm'
-									: 'border-transparent hover:bg-green-50 hover:border-green-200'
+									? 'bg-[#F4F6FC] border-[#E2E6F5] shadow-sm'
+									: 'border-white hover:bg-[#F4F6FC]'
 							} ${
 								chat.unreadCount && chat.unreadCount > 0
-									? 'bg-amber-50 border-amber-200'
+									? 'bg-white border-[#E2E6F5]'
 									: ''
 							}`}
 							onClick={() => handleChatSelect(chat)}
 						>
 							<div className='flex items-start space-x-3'>
-								<Avatar className='h-12 w-12 border-2 border-green-300'>
+								<Avatar className='h-12 w-12 border-2 border-gray-300'>
 									<AvatarImage
 										src={chat.hrProfilePhotoUrl || ''}
 										alt={chat.hrFullName}
 									/>
-									<AvatarFallback className='bg-green-100 text-green-800'>
+									<AvatarFallback className='bg-gray-200 text-green-800'>
 										{chat.hrFullName
 											.split(' ')
 											.map(n => n[0])
@@ -134,29 +144,28 @@ export const ChatList: React.FC<ChatListProps> = ({
 
 								<div className='flex-1 min-w-0'>
 									<div className='flex items-center justify-between'>
-										<h3 className='font-semibold text-sm truncate text-green-900'>
+										<h3 className='font-semibold text-sm truncate text-[#282F3D]'>
 											{chat.hrFullName}
 										</h3>
-										<span className='text-xs text-green-600 whitespace-nowrap'>
+										<span className='text-xs text-[#697696] whitespace-nowrap'>
 											{formatTime(chat.lastMessageTime)}
 										</span>
 									</div>
 
 									<div className='flex items-center justify-between mt-1'>
-										<span className='text-xs text-green-700 font-medium truncate'>
-											{chat.assessmentName}
-										</span>
-										{chat.unreadCount && chat.unreadCount > 0 && (
+										<p className='text-sm text-[#364057] truncate mt-1'>
+											{chat.lastMessageSenderId === chat.talentId
+												? 'You: '
+												: ''}
+											{chat.lastMessageContent}
+										</p>
+
+										{(chat.unreadCount ?? 0) > 0 && (
 											<Badge className='h-5 w-5 p-0 flex items-center justify-center bg-green-500 hover:bg-green-600'>
 												{chat.unreadCount}
 											</Badge>
 										)}
 									</div>
-
-									<p className='text-sm text-green-600 truncate mt-1'>
-										{chat.lastMessageSenderId === chat.talentId ? 'Siz: ' : ''}
-										{chat.lastMessageContent}
-									</p>
 								</div>
 							</div>
 						</div>
@@ -176,7 +185,7 @@ export const ChatList: React.FC<ChatListProps> = ({
 								className='w-full border-green-300 text-green-700 hover:bg-green-50'
 								onClick={() => fetchNextPage()}
 							>
-								Ko'proq yuklash
+								Load more
 							</Button>
 						</div>
 					)}

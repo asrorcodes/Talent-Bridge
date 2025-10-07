@@ -72,7 +72,7 @@ export const MessagesList: React.FC<MessagesListProps> = ({
 				{isError && (
 					<div className='text-center py-8'>
 						<div className='text-red-600 text-sm mb-2'>
-							Xabarlarni yuklashda xatolik yuz berdi
+							Failed to load messages
 						</div>
 						<Button
 							variant='outline'
@@ -80,7 +80,7 @@ export const MessagesList: React.FC<MessagesListProps> = ({
 							onClick={() => window.location.reload()}
 							className='border-red-300 text-red-700'
 						>
-							Qayta urinish
+							Retry
 						</Button>
 					</div>
 				)}
@@ -95,15 +95,15 @@ export const MessagesList: React.FC<MessagesListProps> = ({
 									size='sm'
 									onClick={onFetchNextPage}
 									disabled={isFetchingNextPage}
-									className='border-green-300 text-green-700 hover:bg-green-50 text-xs'
+									className='border-[#F4F6FC] text-gray-700 hover:bg-[#F4F6FC] text-xs'
 								>
 									{isFetchingNextPage ? (
 										<div className='flex items-center gap-2'>
-											<div className='h-3 w-3 border-2 border-green-600 border-t-transparent rounded-full animate-spin' />
-											Yuklanmoqda...
+											<div className='h-3 w-3 border-2 border-gray-500 border-t-transparent rounded-full animate-spin' />
+											Loading...
 										</div>
 									) : (
-										'Oldingi xabarlar'
+										'Load previous messages'
 									)}
 								</Button>
 							</div>
@@ -112,7 +112,7 @@ export const MessagesList: React.FC<MessagesListProps> = ({
 						{messages.length === 0 && !isLoading ? (
 							<div className='text-center py-8'>
 								<div className='text-gray-500 text-sm'>
-									Hozircha xabarlar yo‘q. Suhbatni boshlang!
+									No messages yet. Start the conversation!
 								</div>
 							</div>
 						) : (
