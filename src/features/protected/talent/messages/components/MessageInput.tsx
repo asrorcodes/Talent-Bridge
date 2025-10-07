@@ -1,9 +1,9 @@
 'use client'
 
-import React from 'react'
+import React, { useRef, useEffect } from 'react'
 import { Message } from '../types'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+import { Loader2, Send } from 'lucide-react'
 
 interface MessageInputProps {
 	newMessage: string
@@ -26,25 +26,25 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 	editingMessage,
 	isSending = false,
 }) => {
-	const handleKeyPress = (e: React.KeyboardEvent) => {
-		if (e.key === 'Enter' && !e.shiftKey) {
-			e.preventDefault()
-			if (editingMessage) {
-				onEdit()
-			} else {
-				onSend()
-			}
+	const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+
+	// Har safar matn o‘zgarsa, textarea balandligini moslash
+	useEffect(() => {
+		const textarea = textareaRef.current
+		if (textarea) {
+			textarea.style.height = 'auto' // balandlikni qayta hisoblashdan oldin reset
+			textarea.style.height = textarea.scrollHeight + 'px'
 		}
-	}
+	}, [newMessage])
 
 	return (
-		<>
-			{/* Reply/Edit Indicator */}
+		<div className='w-full border-t border-slate-200 bg-white'>
+			{/* Reply yoki Edit panel */}
 			{(replyingTo || editingMessage) && (
 				<div className='border-t border-green-200 bg-green-50 px-3 sm:px-4 py-2 flex items-center justify-between'>
 					<div className='flex-1 min-w-0'>
 						<p className='text-xs sm:text-sm font-medium text-green-800 truncate'>
-							{editingMessage ? 'Xabarni tahrirlash:' : 'Javob berish:'}
+							{editingMessage ? 'Editing message:' : 'Replying to:'}
 						</p>
 						<p className='text-xs sm:text-sm text-green-600 truncate'>
 							{editingMessage ? editingMessage.content : replyingTo?.content}
@@ -61,35 +61,50 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 				</div>
 			)}
 
-			{/* Message Input */}
-			<div className='border-t border-green-200 bg-white p-3 sm:p-4'>
-				<div className='flex gap-2'>
-					<Textarea
-						value={newMessage}
-						onChange={e => onNewMessageChange(e.target.value)}
-						onKeyDown={handleKeyPress}
-						placeholder='Xabar yozing...'
-						className='min-h-[50px] sm:min-h-[60px] resize-none border-green-300 focus:border-green-500 focus:ring-green-500 text-sm'
-						disabled={isSending}
-					/>
+			{/* Input qismi */}
+			<div className='w-full p-3 sm:p-4 flex flex-col sm:flex-row items-end gap-3 border-t border-slate-200'>
+				<div className='flex-1 w-full flex items-center gap-3'>
+					{/* Textarea */}
+					<div className='flex-1 w-full px-3.5 py-2 bg-violet-50 rounded-lg flex items-center'>
+						<textarea
+							ref={textareaRef}
+							value={newMessage}
+							onChange={e => onNewMessageChange(e.target.value)}
+							disabled={isSending}
+							placeholder={
+								editingMessage
+									? 'Edit your message...'
+									: replyingTo
+									? 'Write a reply...'
+									: 'Write a message...'
+							}
+							className='flex-1 bg-transparent outline-none text-slate-700 text-sm sm:text-base placeholder:text-slate-400 resize-none overflow-hidden leading-relaxed'
+							rows={1} // boshlang‘ich balandlik
+						/>
+					</div>
+
+					{/* Yuborish tugmasi */}
 					<Button
 						onClick={editingMessage ? onEdit : onSend}
 						disabled={!newMessage.trim() || isSending}
-						className='self-end bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm px-3 sm:px-4 py-2 h-auto min-w-[80px]'
+						className='h-11 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-[10px] flex items-center justify-center gap-2 transition-all w-10 sm:w-24'
 					>
 						{isSending ? (
-							<div className='flex items-center gap-1'>
-								<div className='h-3 w-3 border-2 border-white border-t-transparent rounded-full animate-spin' />
-								<span className='hidden sm:inline'>Yuborilmoqda...</span>
-							</div>
-						) : editingMessage ? (
-							'Tahrirlash'
+							<>
+								<Loader2 className='h-4 w-4 animate-spin' />
+								<span className='hidden sm:inline'>Sending...</span>
+							</>
 						) : (
-							'Yuborish'
+							<>
+								<span className='hidden sm:inline'>
+									{editingMessage ? 'Update' : 'Send'}
+								</span>
+								<Send className='h-5 w-5' />
+							</>
 						)}
 					</Button>
 				</div>
 			</div>
-		</>
+		</div>
 	)
 }

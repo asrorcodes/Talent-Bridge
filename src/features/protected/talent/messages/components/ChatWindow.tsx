@@ -86,12 +86,10 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 	}
 
 	const handleDeleteMessage = async (messageId: number) => {
-		if (window.confirm("Bu xabarni o'chirmoqchimisiz?")) {
-			try {
-				await deleteMessageMutation.mutateAsync(messageId)
-			} catch (error) {
-				console.error("Xabarni o'chirishda xatolik:", error)
-			}
+		try {
+			await deleteMessageMutation.mutateAsync(messageId)
+		} catch (error) {
+			console.error("Xabarni o'chirishda xatolik:", error)
 		}
 	}
 
@@ -113,7 +111,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 	}
 
 	return (
-		<div className='flex flex-col h-full bg-gradient-to-b from-green-50 to-white'>
+		<div className='flex flex-col h-full bg-white'>
 			<ChatHeader chat={chat} onBack={onBack} />
 
 			<MessagesList

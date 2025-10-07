@@ -80,7 +80,7 @@ const WorkExperienceForm = ({
 				<Input
 					type='text'
 					placeholder='Search company'
-					value={formData.companyName}
+					value={formData.companyName ?? ''}
 					onChange={e => {
 						handleChange('companyName', e.target.value)
 						handleChange('companyId', 0)
@@ -127,14 +127,14 @@ const WorkExperienceForm = ({
 				<Input
 					type='date'
 					placeholder='Start date'
-					value={formData.startDate}
+					value={formData.startDate ?? ''}
 					onChange={e => handleChange('startDate', e.target.value)}
 					className={inputClass}
 				/>
 				<Input
 					type='date'
 					placeholder='End date'
-					value={formData.endDate}
+					value={formData.endDate ?? ''}
 					disabled={formData.isCurrent}
 					onChange={e => handleChange('endDate', e.target.value)}
 					className={inputClass}

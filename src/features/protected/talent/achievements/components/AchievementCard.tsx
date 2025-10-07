@@ -55,7 +55,7 @@ const AchievementCard: React.FC<Props> = ({
 					alt='view'
 					bg='bg-[#EBEFFA]'
 					onClick={() =>
-						window.open(`/talent/achievements/certificate/${id}`, '_blank')
+						(window.location.href = `/talent/achievements/certificate/${id}`)
 					}
 				/>
 			</div>

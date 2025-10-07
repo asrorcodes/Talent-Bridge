@@ -10,7 +10,14 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { MoreHorizontal, Reply, Edit, Trash2 } from 'lucide-react'
+import {
+	MoreVertical,
+	Edit,
+	Trash2,
+	Reply,
+	CheckCheck,
+	Check,
+} from 'lucide-react'
 
 interface MessageItemProps {
 	message: Message
@@ -27,8 +34,10 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 	onEdit,
 	onDelete,
 }) => {
+	const isOwn = message.senderId === currentUserId
+
 	const formatMessageTime = (dateString: string) => {
-		return new Date(dateString).toLocaleTimeString('uz-UZ', {
+		return new Date(dateString).toLocaleTimeString('en-US', {
 			hour: '2-digit',
 			minute: '2-digit',
 		})
@@ -36,126 +45,158 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
 	return (
 		<div
-			className={`flex gap-2 sm:gap-3 ${
-				message.senderId === currentUserId ? 'flex-row-reverse' : ''
+			className={`w-full px-2 py-3 flex items-start gap-3 ${
+				isOwn ? 'justify-end' : 'justify-start'
 			}`}
 		>
-			<Avatar className='h-7 w-7 sm:h-8 sm:w-8 border border-green-200'>
-				<AvatarImage
-					src={message.senderProfilePhotoUrl || ''}
-					alt={message.senderFullName}
-				/>
-				<AvatarFallback className='bg-green-100 text-green-800 text-xs'>
-					{message.senderFullName
-						.split(' ')
-						.map(n => n[0])
-						.join('')}
-				</AvatarFallback>
-			</Avatar>
+			{/* Avatar for other users */}
+			{!isOwn && (
+				<Avatar className='w-7 h-7 bg-neutral-100 rounded-full border border-gray-200 shrink-0'>
+					<AvatarImage
+						src={message.senderProfilePhotoUrl || ''}
+						alt={message.senderFullName}
+					/>
+					<AvatarFallback className='bg-neutral-100 text-gray-800 font-semibold'>
+						{message.senderFullName
+							.split(' ')
+							.map(n => n[0])
+							.join('')}
+					</AvatarFallback>
+				</Avatar>
+			)}
 
-			<div
-				className={`flex-1 max-w-[80%] sm:max-w-[70%] ${
-					message.senderId === currentUserId ? 'text-right' : ''
-				}`}
-			>
-				{/* Reply Preview */}
-				{message.replyToId && (
-					<div className='mb-1 p-2 text-xs border-l-2 border-green-500 bg-green-50 rounded'>
-						<div className='font-medium text-green-700'>
-							{message.replyToContent?.startsWith('Siz: ')
-								? 'Siz'
-								: message.senderFullName}
-						</div>
-						<div className='text-green-600 truncate'>
-							{message.replyToContent?.replace('Siz: ', '')}
-						</div>
-					</div>
-				)}
+			{/* Message Body */}
+			<div className='flex-1 flex flex-col gap-1.5 min-w-0'>
+				{/* Date */}
+				<div
+					className={`flex items-center gap-2 text-slate-500 text-xs sm:text-sm font-normal ${
+						isOwn ? 'justify-end' : 'justify-start'
+					}`}
+				>
+					<span>
+						{new Date(message.createdAt).toLocaleDateString('en-US', {
+							month: 'short',
+							day: 'numeric',
+							year: 'numeric',
+						})}
+					</span>
+				</div>
 
-				{/* Message Bubble */}
-				<div className='group relative'>
+				{/* Message bubble */}
+				<div
+					className={`inline-flex flex-col gap-2 max-w-full ${
+						isOwn ? 'items-end' : 'items-start'
+					}`}
+				>
 					<div
-						className={`inline-block px-3 py-2 sm:px-4 sm:py-2 rounded-2xl shadow-sm ${
-							message.senderId === currentUserId
-								? 'bg-green-600 text-white'
-								: 'bg-white text-gray-900 border border-green-200'
-						}`}
+						className={`w-full sm:w-auto max-w-[90%] sm:max-w-[420px] md:max-w-[500px] lg:max-w-[600px]
+						px-3.5 py-3 rounded-xl flex flex-col gap-2 shadow-sm break-words
+						${isOwn ? 'bg-green-50' : 'bg-violet-50'}
+						`}
 					>
-						<p className='text-sm break-words whitespace-pre-wrap'>
+						{/* Header with name and menu */}
+						<div className='flex justify-between items-start gap-2'>
+							<div className='text-green-600 text-sm sm:text-base font-semibold leading-tight truncate'>
+								{message.senderFullName}
+							</div>
+
+							{/* Dropdown menu */}
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button
+										variant='ghost'
+										size='icon'
+										className='h-6 w-6 p-0 hover:bg-slate-100'
+									>
+										<MoreVertical className='w-4 h-4 text-slate-500' />
+									</Button>
+								</DropdownMenuTrigger>
+
+								<DropdownMenuContent className='w-48 sm:w-56 rounded-xl shadow-[0px_10px_30px_rgba(28,65,92,0.25)]'>
+									{/* Only show Edit/Delete for own messages */}
+									{isOwn && (
+										<>
+											<DropdownMenuItem
+												onClick={() => onEdit(message)}
+												className='text-slate-600 font-medium hover:bg-slate-50 cursor-pointer'
+											>
+												<Edit className='w-4 h-4 mr-2 text-slate-500' />
+												Edit
+											</DropdownMenuItem>
+											<DropdownMenuItem
+												onClick={() => onDelete(message.id)}
+												className='text-red-600 font-medium hover:bg-red-50 cursor-pointer'
+											>
+												<Trash2 className='w-4 h-4 mr-2 text-red-500' />
+												Delete
+											</DropdownMenuItem>
+										</>
+									)}
+
+									{/* Everyone can reply */}
+									<DropdownMenuItem
+										onClick={() => onReply(message)}
+										className='text-slate-600 font-medium hover:bg-slate-50 cursor-pointer'
+									>
+										<Reply className='w-4 h-4 mr-2 text-slate-500' />
+										Reply
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</div>
+
+						{/* Reply preview */}
+						{message.replyToId && (
+							<div className='px-2 py-1 border-l-2 border-violet-500 bg-violet-100 text-slate-600 text-xs sm:text-sm rounded break-words'>
+								{message.replyToContent}
+							</div>
+						)}
+						{/* Message content */}
+						<p className='text-slate-800 text-sm sm:text-base font-medium leading-snug break-words whitespace-pre-wrap'>
 							{message.content}
 						</p>
 
+						{/* File attachment */}
 						{message.fileUrl && (
 							<a
 								href={message.fileUrl}
 								target='_blank'
 								rel='noopener noreferrer'
-								className='block mt-1 sm:mt-2 text-xs sm:text-sm underline truncate'
+								className='block text-xs sm:text-sm text-blue-600 underline truncate'
 							>
 								📎 {message.fileName}
 							</a>
 						)}
-
-						<div
-							className={`flex items-center gap-1 sm:gap-2 mt-1 text-xs ${
-								message.senderId === currentUserId
-									? 'text-green-200'
-									: 'text-green-600'
-							}`}
-						>
-							<span>{formatMessageTime(message.createdAt)}</span>
-							{message.isEdited && <span>(tahrir)</span>}
-							{message.senderId === currentUserId && (
-								<span>{message.isRead ? '✓✓' : '✓'}</span>
-							)}
-						</div>
 					</div>
 
-					{/* Message Actions */}
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<Button
-								variant='ghost'
-								size='sm'
-								className='absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-white border border-green-200 shadow-sm p-1 h-6 w-6 sm:h-8 sm:w-8'
-								style={{
-									[message.senderId === currentUserId ? 'left' : 'right']:
-										'-1.5rem',
-								}}
-							>
-								<MoreHorizontal className='h-3 w-3 sm:h-4 sm:w-4 text-green-700' />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent className='border-green-200 text-xs sm:text-sm'>
-							<DropdownMenuItem
-								onClick={() => onReply(message)}
-								className='text-green-700 focus:text-green-800 focus:bg-green-50'
-							>
-								<Reply className='h-3 w-3 sm:h-4 sm:w-4 mr-2' />
-								Javob berish
-							</DropdownMenuItem>
-							{message.senderId === currentUserId && (
-								<>
-									<DropdownMenuItem
-										onClick={() => onEdit(message)}
-										className='text-green-700 focus:text-green-800 focus:bg-green-50'
-									>
-										<Edit className='h-3 w-3 sm:h-4 sm:w-4 mr-2' />
-										Tahrirlash
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										onClick={() => onDelete(message.id)}
-										className='text-red-600 focus:text-red-700 focus:bg-red-50'
-									>
-										<Trash2 className='h-3 w-3 sm:h-4 sm:w-4 mr-2' />
-										O'chirish
-									</DropdownMenuItem>
-								</>
-							)}
-						</DropdownMenuContent>
-					</DropdownMenu>
+					{/* Time and read status */}
+					<div className='flex items-center gap-1 text-slate-500 text-[11px] sm:text-xs font-normal'>
+						<span>{formatMessageTime(message.createdAt)}</span>
+						{isOwn &&
+							(message.isRead ? (
+								<CheckCheck className='w-3 h-3 text-green-500 ml-1' />
+							) : (
+								<Check className='w-3 h-3 text-gray-400 ml-1' />
+							))}
+					</div>
 				</div>
 			</div>
+
+			{/* Avatar for own messages */}
+			{isOwn && (
+				<Avatar className='w-7 h-7 bg-neutral-100 rounded-full border border-gray-200 shrink-0'>
+					<AvatarImage
+						src={message.senderProfilePhotoUrl || ''}
+						alt={message.senderFullName}
+					/>
+					<AvatarFallback className='bg-neutral-100 text-gray-800 font-semibold'>
+						{message.senderFullName
+							.split(' ')
+							.map(n => n[0])
+							.join('')}
+					</AvatarFallback>
+				</Avatar>
+			)}
 		</div>
 	)
 }
