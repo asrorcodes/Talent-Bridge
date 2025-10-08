@@ -70,6 +70,12 @@ const AchievementsPage = () => {
 					</Alert>
 				)}
 
+				{!isLoading && !isError && achievements?.length === 0 && (
+					<div className='text-center py-12 text-gray-500'>
+						<p className='text-lg'>No achievements have been added yet.</p>
+					</div>
+				)}
+
 				{!isLoading && !isError && (
 					<div className='grid grid-cols-1 lg:grid-cols-2 gap-4'>
 						{achievements?.map(achieve => (

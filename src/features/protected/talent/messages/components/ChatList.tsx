@@ -1,3 +1,5 @@
+'use client'
+
 import React, { useState, useEffect } from 'react'
 import { Chat } from '../types'
 import { Input } from '@/components/ui/input'
@@ -33,9 +35,15 @@ export const ChatList: React.FC<ChatListProps> = ({
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
+		isLoading,
+		isError,
 	} = useInfiniteChats(10)
 
-	const { data: searchResults } = useSearchChats(debouncedSearch, 0, 10)
+	const { data: searchResults, isLoading: isSearching } = useSearchChats(
+		debouncedSearch,
+		0,
+		10
+	)
 	const { data: unreadCount } = useUnreadCount()
 	const markAsReadMutation = useMarkAsRead()
 
@@ -44,7 +52,6 @@ export const ChatList: React.FC<ChatListProps> = ({
 		const timer = setTimeout(() => {
 			setDebouncedSearch(searchTerm)
 		}, 300)
-
 		return () => clearTimeout(timer)
 	}, [searchTerm])
 
@@ -71,11 +78,11 @@ export const ChatList: React.FC<ChatListProps> = ({
 				minute: '2-digit',
 			})
 		} else if (diffDays === 1) {
-			return 'Kecha'
+			return 'Yesterday'
 		} else if (diffDays < 7) {
-			return date.toLocaleDateString('uz-UZ', { weekday: 'short' })
+			return date.toLocaleDateString('en-US', { weekday: 'short' })
 		} else {
-			return date.toLocaleDateString('uz-UZ', {
+			return date.toLocaleDateString('en-US', {
 				day: 'numeric',
 				month: 'short',
 			})
@@ -86,9 +93,10 @@ export const ChatList: React.FC<ChatListProps> = ({
 		<div
 			className={`flex flex-col h-full border-r border-[#E2E6F5] bg-white ${className}`}
 		>
+			{/* Header */}
 			<div className='p-4 border-b border-green-200'>
 				<div className='flex items-center justify-between mb-4'>
-					<h2 className='text-xl font-semibold text-[#282F3D]'>Chatlar</h2>
+					<h2 className='text-xl font-semibold text-[#282F3D]'>Chats</h2>
 					{(unreadCount ?? 0) > 0 && (
 						<Badge
 							variant='outline'
@@ -98,13 +106,12 @@ export const ChatList: React.FC<ChatListProps> = ({
 						</Badge>
 					)}
 				</div>
-				<div className='relative w-full'>
-					{/* Search Icon */}
-					<CiSearch className='text-xl absolute left-3 top-1/2 -translate-y-1/2 text-gray-400' />
 
-					{/* Input */}
+				{/* Search */}
+				<div className='relative w-full'>
+					<CiSearch className='text-xl absolute left-3 top-1/2 -translate-y-1/2 text-gray-400' />
 					<Input
-						placeholder='Qidirish...'
+						placeholder='Search...'
 						value={searchTerm}
 						onChange={e => setSearchTerm(e.target.value)}
 						className='w-full pl-10 border-[#E2E6F5] focus:border-green-500 focus:ring-green-500 rounded-[10px]'
@@ -112,8 +119,26 @@ export const ChatList: React.FC<ChatListProps> = ({
 				</div>
 			</div>
 
+			{/* Chats List */}
 			<ScrollArea className='flex-1'>
 				<div className='space-y-1'>
+					{/* Loading */}
+					{isLoading && (
+						<div className='space-y-3 p-3'>
+							<Skeleton className='h-16 w-full bg-green-100' />
+							<Skeleton className='h-16 w-full bg-green-100' />
+							<Skeleton className='h-16 w-full bg-green-100' />
+						</div>
+					)}
+
+					{/* Bo'sh holat */}
+					{!isLoading && chats.length === 0 && (
+						<div className='flex items-center justify-center h-[200px] text-gray-500'>
+							<p className='text-lg font-medium'>No chats yet</p>
+						</div>
+					)}
+
+					{/* Chatlar */}
 					{chats.map(chat => (
 						<div
 							key={chat.id}
@@ -171,13 +196,7 @@ export const ChatList: React.FC<ChatListProps> = ({
 						</div>
 					))}
 
-					{isFetchingNextPage && (
-						<div className='space-y-3 p-3'>
-							<Skeleton className='h-16 w-full bg-green-100' />
-							<Skeleton className='h-16 w-full bg-green-100' />
-						</div>
-					)}
-
+					{/* Load more */}
 					{hasNextPage && !isFetchingNextPage && (
 						<div className='p-3'>
 							<Button
@@ -187,6 +206,14 @@ export const ChatList: React.FC<ChatListProps> = ({
 							>
 								Load more
 							</Button>
+						</div>
+					)}
+
+					{/* Loading next page */}
+					{isFetchingNextPage && (
+						<div className='space-y-3 p-3'>
+							<Skeleton className='h-16 w-full bg-green-100' />
+							<Skeleton className='h-16 w-full bg-green-100' />
 						</div>
 					)}
 				</div>

@@ -18,6 +18,8 @@ import {
 	CheckCheck,
 	Check,
 } from 'lucide-react'
+import { CiFileOn } from 'react-icons/ci'
+import { FaFileDownload } from 'react-icons/fa'
 
 interface MessageItemProps {
 	message: Message
@@ -147,7 +149,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
 						{/* Reply preview */}
 						{message.replyToId && (
-							<div className='px-2 py-1 border-l-2 border-violet-500 bg-violet-100 text-slate-600 text-xs sm:text-sm rounded break-words'>
+							<div className='px-2 py-1 border-l-2 border-green-500 bg-violet-100 text-slate-600 text-xs sm:text-sm rounded break-words'>
 								{message.replyToContent}
 							</div>
 						)}
@@ -160,11 +162,20 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 						{message.fileUrl && (
 							<a
 								href={message.fileUrl}
-								target='_blank'
-								rel='noopener noreferrer'
-								className='block text-xs sm:text-sm text-blue-600 underline truncate'
+								download={message.fileName || true}
+								className='mt-2 w-full max-w-xs border rounded-lg bg-white shadow-sm hover:shadow-md transition p-3 flex items-center gap-3 cursor-pointer'
 							>
-								📎 {message.fileName}
+								{/* Icon */}
+								<div className='flex-shrink-0'>
+									<CiFileOn className='text-green-600 w-8 h-8' />
+								</div>
+
+								{/* File Info */}
+								<div className='flex-1 min-w-0'>
+									<p className='text-sm font-medium text-gray-800 truncate'>
+										{message.fileName || 'Fayl'}
+									</p>
+								</div>
 							</a>
 						)}
 					</div>

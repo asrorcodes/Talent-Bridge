@@ -45,19 +45,21 @@ export default function StepResume({ onBack }: Props) {
 	const validateAndSet = (f: File) => {
 		const ext = f.name.split('.').pop()?.toLowerCase()
 		if (!ext || !ACCEPTED_EXT.includes(ext)) {
-			toast.error('❌ Faqat .pdf, .doc, .docx fayllar qabul qilinadi')
+			toast.error('Only .pdf, .doc, .docx files are allowed')
 			return false
 		}
 		if (f.size > MAX_BYTES) {
-			toast.error(`❌ ${f.name} hajmi 20MB dan katta`)
+			toast.error(`File size should be less than 20MB`)
 			return false
 		}
-		setFile(f)
 		return true
 	}
 
 	const handleFileUpload = (selectedFile: File) => {
 		if (!validateAndSet(selectedFile)) return
+
+		// Avval faylni set qilish
+		setFile(selectedFile)
 
 		// Upload resume immediately
 		uploadResume(selectedFile, {
@@ -65,15 +67,21 @@ export default function StepResume({ onBack }: Props) {
 				setResumePath(res.data.filePath)
 				toast.success('Resume uploaded successfully!')
 			},
-			onError: () => {
-				toast.error('Resume upload failed')
+			onError: (error: any) => {
+				toast.error(error?.response?.data?.message || 'Resume upload failed')
 				setFile(null)
+				setResumePath(null)
 			},
 		})
 	}
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		if (e.target.files?.[0]) handleFileUpload(e.target.files[0])
+		const selectedFile = e.target.files?.[0]
+		if (selectedFile) {
+			handleFileUpload(selectedFile)
+		}
+		// Inputni reset qilish yangi fayl tanlash uchun
+		e.target.value = ''
 	}
 
 	const handleDrag = (e: React.DragEvent<HTMLDivElement>, active: boolean) => {
@@ -94,8 +102,8 @@ export default function StepResume({ onBack }: Props) {
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault()
-		if (!resumePath) return toast.error('Iltimos fayl yuklang')
-		if (!heardFrom) return toast.error('Qayerdan eshitganingizni tanlang')
+		if (!resumePath) return toast.error('Please upload your resume')
+		if (!heardFrom) return toast.error('Please select how you heard about us')
 
 		submitStep3(
 			{
@@ -107,8 +115,8 @@ export default function StepResume({ onBack }: Props) {
 					toast.success('Registration completed successfully!')
 					router.push('/talent/dashboard')
 				},
-				onError: () => {
-					toast.error('Step 3 submission failed')
+				onError: (error: any) => {
+					toast.error(error?.response?.data?.message || 'Registration failed')
 				},
 			}
 		)
@@ -173,12 +181,16 @@ export default function StepResume({ onBack }: Props) {
 							<div className='text-xs text-slate-500'>
 								{formatBytes(file.size)}
 							</div>
+							{isUploading && (
+								<div className='text-xs text-blue-500'>Uploading...</div>
+							)}
 						</div>
 					</div>
 					<button
 						type='button'
 						onClick={removeFile}
-						className='text-slate-500 hover:text-red-600 p-2 rounded-md'
+						disabled={isUploading}
+						className='text-slate-500 hover:text-red-600 p-2 rounded-md disabled:opacity-50'
 					>
 						<X size={16} />
 					</button>
@@ -213,18 +225,21 @@ export default function StepResume({ onBack }: Props) {
 				<button
 					type='button'
 					onClick={onBack}
-					className='w-1/2 py-3 bg-gray-200 rounded-[12px] font-medium text-[#282F3D]'
+					disabled={isSubmitting}
+					className='w-1/2 py-3 bg-gray-200 rounded-[12px] font-medium text-[#282F3D] disabled:opacity-50'
 				>
 					Back
 				</button>
 				<button
 					type='submit'
 					className={`w-1/2 py-3 rounded-[12px] font-medium text-white ${
-						file && resumePath && heardFrom
+						file && resumePath && heardFrom && !isUploading
 							? 'bg-[#07B012]'
 							: 'bg-[#07B01280] cursor-not-allowed'
 					}`}
-					disabled={!file || !resumePath || !heardFrom || isSubmitting}
+					disabled={
+						!file || !resumePath || !heardFrom || isSubmitting || isUploading
+					}
 				>
 					{isSubmitting ? 'Submitting...' : 'Sign Up'}
 				</button>

@@ -3,21 +3,41 @@ import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import SignUpBanner from './SignUpBanner'
 import SignUpSteps from './SignUpSteps'
+import StepAccount from './steps/StepAccount'
+import StepEmailVerification from './steps/StepEmailVerification'
 import StepExperience from './steps/StepExperience'
 import StepResume from './steps/StepResume'
 import SocialSignUpButtons from './SocialSignUpButtons'
-import StepAccount from './steps/StepAccount'
 
 const SignUpPage = () => {
 	const [currentStep, setCurrentStep] = useState<string>('ACCOUNT_INFO')
+	const [registeredEmail, setRegisteredEmail] = useState<string>('')
 
 	useEffect(() => {
+		// oldingi stepni tekshiramiz
 		const storedStep = localStorage.getItem('registrationStep')
-		if (storedStep) setCurrentStep(storedStep)
+		const emailVerified = localStorage.getItem('emailVerified')
+		const storedEmail = localStorage.getItem('registeredEmail')
+
+		if (storedEmail) setRegisteredEmail(storedEmail)
+
+		// Agar email tasdiqlanmagan bo‘lsa, email verification stepga yo'naltiramiz
+		if (emailVerified === 'false') {
+			setCurrentStep('EMAIL_VERIFICATION')
+		} else if (storedStep) {
+			setCurrentStep(storedStep)
+		}
 	}, [])
 
-	const handleNext = (nextStep: string) => setCurrentStep(nextStep)
-	const handleBack = (prevStep: string) => setCurrentStep(prevStep)
+	const handleNext = (nextStep: string) => {
+		setCurrentStep(nextStep)
+		localStorage.setItem('registrationStep', nextStep)
+	}
+
+	const handleBack = (prevStep: string) => {
+		setCurrentStep(prevStep)
+		localStorage.setItem('registrationStep', prevStep)
+	}
 
 	return (
 		<div className='flex h-screen bg-white'>
@@ -29,29 +49,46 @@ const SignUpPage = () => {
 						Apply to join Talent bridge
 					</h1>
 					<p className='text-[#697696] mt-2 text-[16px]'>
-						Discover exciting remote roles at the world's best companies, join a
-						vibrant community, and access exclusive learning opportunities and
-						benefits.
+						Discover exciting remote roles at the world's best companies...
 					</p>
 
-					{/* Stepper */}
 					<SignUpSteps currentStep={currentStep} />
 
-					{/* Dynamic steps */}
-					{currentStep === 'ACCOUNT_INFO' && 'COMPLETED' && (
-						<StepAccount onNext={() => handleNext('PROFESSIONAL_INFO')} />
+					{/* Steps */}
+					{currentStep === 'ACCOUNT_INFO' && (
+						<StepAccount
+							onNext={email => {
+								setRegisteredEmail(email)
+								localStorage.setItem('registeredEmail', email)
+								localStorage.setItem('emailVerified', 'false')
+								handleNext('EMAIL_VERIFICATION')
+							}}
+						/>
 					)}
-					{currentStep === 'PROFESSIONAL_INFO' && (
-						<StepExperience
-							onNext={() => handleNext('RESUME_UPLOAD')}
+
+					{currentStep === 'EMAIL_VERIFICATION' && (
+						<StepEmailVerification
+							email={registeredEmail}
+							onNext={() => {
+								localStorage.setItem('emailVerified', 'true')
+								handleNext('PROFESSIONAL_INFO')
+							}}
 							onBack={() => handleBack('ACCOUNT_INFO')}
 						/>
 					)}
+
+					{currentStep === 'PROFESSIONAL_INFO' && (
+						<StepExperience
+							onNext={() => handleNext('RESUME_UPLOAD')}
+							onBack={() => handleBack('EMAIL_VERIFICATION')}
+						/>
+					)}
+
 					{currentStep === 'RESUME_UPLOAD' && (
 						<StepResume onBack={() => handleBack('PROFESSIONAL_INFO')} />
 					)}
 
-					{/* Social sign up faqat ACCOUNT_INFO stepda */}
+					{/* Social sign up faqat ACCOUNT_INFO da */}
 					{currentStep === 'ACCOUNT_INFO' && <SocialSignUpButtons />}
 
 					{currentStep === 'ACCOUNT_INFO' && (
