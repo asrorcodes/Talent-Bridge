@@ -1,49 +1,47 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { notificationApi, Notification } from '../api/notificationApi'
+import { notificationsApi } from '../api/notificationsApi'
 
-// Bildirishnomalarni olish
-export const useNotifications = () => {
+export const useNotifications = (page = 0, size = 10) => {
 	const queryClient = useQueryClient()
 
-	const query = useQuery({
-		queryKey: ['notifications'],
-		queryFn: () =>
-			notificationApi
-				.getNotifications(0, 10)
-				.then(res => res.data.data.content),
-		refetchOnWindowFocus: false,
+	const { data, isLoading, isError } = useQuery({
+		queryKey: ['notifications', page, size],
+		queryFn: () => notificationsApi.getAll(page, size),
 	})
 
-	// Bitta bildirishnomani o'qilgan deb belgilash
-	const markAsRead = useMutation({
-		mutationFn: (id: number) => notificationApi.markAsRead(id),
+	const notifications = data?.content ?? []
+	const totalPages = data?.totalPages ?? 1
+
+	const { data: count = 0, isLoading: countLoading } = useQuery({
+		queryKey: ['notifications-count'],
+		queryFn: notificationsApi.getCount,
+		refetchInterval: 10000,
+	})
+
+	const markAsReadMutation = useMutation({
+		mutationFn: (id: number) => notificationsApi.markAsRead(id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['notifications'] })
+			queryClient.invalidateQueries({ queryKey: ['notifications-count'] })
 		},
 	})
 
-	// Barchasini o'qilgan deb belgilash
-	const markAllAsRead = useMutation({
-		mutationFn: () => notificationApi.markAllAsRead(),
+	const markAllAsReadMutation = useMutation({
+		mutationFn: notificationsApi.markAllAsRead,
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['notifications'] })
-		},
-	})
-
-	const unReadNotifications = useMutation({
-		mutationFn: () => notificationApi.unReadNotifications(),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ['notifications'] })
+			queryClient.invalidateQueries({ queryKey: ['notifications-count'] })
 		},
 	})
 
 	return {
-		notifications: query.data as Notification[] | undefined,
-		isLoading: query.isLoading,
-		isError: query.isError,
-		markAsRead,
-		markAllAsRead,
-		unReadNotifications,
-		refetch: query.refetch,
+		notifications,
+		totalPages,
+		count,
+		isLoading,
+		countLoading,
+		isError,
+		markAsRead: markAsReadMutation.mutate,
+		markAllAsRead: markAllAsReadMutation.mutate,
 	}
 }
