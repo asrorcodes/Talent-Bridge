@@ -52,10 +52,10 @@ const ProfileDropdown: React.FC<Props> = ({ profile }) => {
 								alt='Profile'
 								width={40}
 								height={40}
-								className='rounded-full w-8 h-8 sm:w-10 sm:h-10'
+								className='rounded-full w-8 h-8 sm:w-10 sm:h-10 border border-blue-100 bg-black'
 							/>
 							<div className='flex-1'>
-								<h3 className='font-medium text-sm sm:text-base truncate'>
+								<h3 className='font-medium text-sm sm:text-base'>
 									{profile.firstName} {profile.lastName}
 								</h3>
 								<p className='text-xs text-gray-500 truncate'>

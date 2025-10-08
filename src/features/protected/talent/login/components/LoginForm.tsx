@@ -35,12 +35,10 @@ const LoginForm = ({ goToForgot }: { goToForgot: () => void }) => {
 			{ email, password },
 			{
 				onSuccess: () => {
-					toast.success('Login successful!', {
-						duration: 2000,
-					})
-					setTimeout(() => {
-						router.push('/talent/dashboard')
-					}, 1500)
+					router.push('/talent/dashboard')
+					// toast.success('Login successful!', {
+					// 	duration: 2000,
+					// })
 				},
 			}
 		)

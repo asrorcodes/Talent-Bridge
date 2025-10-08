@@ -79,7 +79,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 									: 'Write a message...'
 							}
 							className='flex-1 bg-transparent outline-none text-slate-700 text-sm sm:text-base placeholder:text-slate-400 resize-none overflow-hidden leading-relaxed'
-							rows={1} // boshlang‘ich balandlik
+							rows={1}
 						/>
 					</div>
 
