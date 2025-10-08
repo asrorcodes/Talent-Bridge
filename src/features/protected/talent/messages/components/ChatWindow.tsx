@@ -12,6 +12,9 @@ import {
 	useSendMessage,
 } from '../hooks/useMessages'
 import { useMarkAsRead } from '../hooks/useChats'
+import axios from 'axios'
+import axiosInstance from '@/shared/api/axiosInstance'
+import { useFileUpload } from '../hooks/useFileUpload'
 
 interface ChatWindowProps {
 	chat: Chat
@@ -44,25 +47,55 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
 	const messages = infiniteMessages?.pages.flatMap(page => page.content) || []
 
-	// Mark as read when chat is opened
+	//  Mark as read
 	useEffect(() => {
 		if (chat.unreadCount && chat.unreadCount > 0) {
 			markAsReadMutation.mutate(chat.id)
 		}
 	}, [chat.id])
 
-	const handleSendMessage = async () => {
-		if (!newMessage.trim()) return
+	const { uploadFile, isUploading: isFileUploading } = useFileUpload()
+
+	//  Yangi xabar yuborish
+	const handleSendMessage = async (file?: File) => {
+		if (!newMessage.trim() && !file) return
 
 		try {
-			const messageData = {
-				content: newMessage,
-				chatId: chat.id,
-				messageType: 'TEXT' as const,
-				replyToId: replyingTo?.id,
+			let fileUrl: string | undefined
+			let fileName: string | undefined
+			let messageType: 'TEXT' | 'FILE' | 'TEXT_WITH_FILE' = 'TEXT'
+
+			//  Agar fayl bo‘lsa yuklaymiz
+			if (file) {
+				const uploaded = await uploadFile(file)
+				fileUrl = uploaded.filePath
+				fileName = uploaded.originalName
+
+				//  Matn + Fayl
+				messageType = newMessage.trim() ? 'TEXT_WITH_FILE' : 'FILE'
+			} else {
+				messageType = 'TEXT'
 			}
 
-			await sendMessageMutation.mutateAsync(messageData)
+			//  Payload
+			const payload: any = {
+				chatId: chat.id,
+				messageType,
+			}
+
+			if (newMessage.trim()) {
+				payload.content = newMessage
+			}
+
+			if (fileUrl) payload.fileUrl = fileUrl
+			if (fileName) payload.fileName = fileName
+
+			if (replyingTo) {
+				payload.replyToId = replyingTo.id
+			}
+
+			await sendMessageMutation.mutateAsync(payload)
+
 			setNewMessage('')
 			setReplyingTo(null)
 		} catch (error) {
@@ -70,16 +103,45 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 		}
 	}
 
-	const handleEditMessage = async () => {
-		if (!editingMessage || !newMessage.trim()) return
+	//  Xabarni tahrirlash
+	const handleEditMessage = async (file?: File) => {
+		if (!editingMessage) return
 
 		try {
-			await editMessageMutation.mutateAsync({
+			let fileUrl = editingMessage.fileUrl
+			let fileName = editingMessage.fileName
+			let messageType: 'TEXT' | 'FILE' | 'TEXT_WITH_FILE' = 'TEXT'
+
+			// Agar yangi fayl tanlansa
+			if (file) {
+				const uploaded = await uploadFile(file)
+				fileUrl = uploaded.filePath
+				fileName = uploaded.originalName
+				messageType = newMessage.trim() ? 'TEXT_WITH_FILE' : 'FILE'
+			} else {
+				// Faqat matn yoki eskisi qoladi
+				if (newMessage.trim() && fileUrl) {
+					messageType = 'TEXT_WITH_FILE'
+				} else if (newMessage.trim()) {
+					messageType = 'TEXT'
+				} else if (fileUrl) {
+					messageType = 'FILE'
+				}
+			}
+
+			const payload: any = {
 				messageId: editingMessage.id,
 				newContent: newMessage,
-			})
+				messageType,
+				fileUrl,
+				fileName,
+			}
+
+			await editMessageMutation.mutateAsync(payload)
+
 			setNewMessage('')
 			setEditingMessage(null)
+			setReplyingTo(null)
 		} catch (error) {
 			console.error('Xabarni tahrirlashda xatolik:', error)
 		}

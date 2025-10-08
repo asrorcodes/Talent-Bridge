@@ -1,15 +1,16 @@
 'use client'
 
-import React, { useRef, useEffect } from 'react'
+import React, { useRef, useEffect, useState } from 'react'
 import { Message } from '../types'
 import { Button } from '@/components/ui/button'
-import { Loader2, Send } from 'lucide-react'
+import { Loader2, Send, Paperclip, X } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 interface MessageInputProps {
 	newMessage: string
 	onNewMessageChange: (message: string) => void
-	onSend: () => void
-	onEdit: () => void
+	onSend: (file?: File) => void
+	onEdit: (file?: File) => void
 	onCancel: () => void
 	replyingTo?: Message | null
 	editingMessage?: Message | null
@@ -27,15 +28,62 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 	isSending = false,
 }) => {
 	const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+	const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-	// Har safar matn o‘zgarsa, textarea balandligini moslash
+	const [selectedFile, setSelectedFile] = useState<File | null>(null)
+
+	// textarea balandligini auto resize
 	useEffect(() => {
 		const textarea = textareaRef.current
 		if (textarea) {
-			textarea.style.height = 'auto' // balandlikni qayta hisoblashdan oldin reset
+			textarea.style.height = 'auto'
 			textarea.style.height = textarea.scrollHeight + 'px'
 		}
 	}, [newMessage])
+
+	// Ruxsat etilgan fayl turlari
+	const allowedTypes = [
+		'application/pdf',
+		'application/msword',
+		'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+		'image/png',
+		'image/jpeg',
+		'image/jpg',
+	]
+
+	const MAX_FILE_SIZE_MB = 10
+
+	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0]
+		if (!file) return
+
+		// File type check
+		if (!allowedTypes.includes(file.type)) {
+			toast.error('Faqat PDF, DOCX, JPG, JPEG yoki PNG yuklash mumkin!')
+			e.target.value = ''
+			return
+		}
+
+		// File size check
+		if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+			toast.error(`Fayl hajmi ${MAX_FILE_SIZE_MB}MB dan oshmasligi kerak!`)
+			e.target.value = ''
+			return
+		}
+
+		setSelectedFile(file)
+
+		e.target.value = ''
+	}
+
+	const handleSendClick = () => {
+		if (editingMessage) {
+			onEdit(selectedFile || undefined)
+		} else {
+			onSend(selectedFile || undefined)
+		}
+		setSelectedFile(null)
+	}
 
 	return (
 		<div className='w-full border-t border-slate-200 bg-white'>
@@ -61,9 +109,41 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 				</div>
 			)}
 
+			{/* Fayl preview */}
+			{selectedFile && (
+				<div className='flex items-center gap-2 px-4 py-2 bg-slate-50 border-t'>
+					<span className='text-sm text-slate-700 truncate'>
+						{selectedFile.name}
+					</span>
+					<button
+						onClick={() => setSelectedFile(null)}
+						className='text-red-500 hover:text-red-700'
+					>
+						<X size={18} />
+					</button>
+				</div>
+			)}
+
 			{/* Input qismi */}
 			<div className='w-full p-3 sm:p-4 flex flex-col sm:flex-row items-end gap-3 border-t border-slate-200'>
 				<div className='flex-1 w-full flex items-center gap-3'>
+					{/* File select */}
+					<Button
+						type='button'
+						variant='outline'
+						onClick={() => fileInputRef.current?.click()}
+						className='flex-shrink-0'
+					>
+						<Paperclip className='h-5 w-5' />
+					</Button>
+					<input
+						type='file'
+						ref={fileInputRef}
+						className='hidden'
+						accept={allowedTypes.join(',')}
+						onChange={handleFileChange}
+					/>
+
 					{/* Textarea */}
 					<div className='flex-1 w-full px-3.5 py-2 bg-violet-50 rounded-lg flex items-center'>
 						<textarea
@@ -85,8 +165,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
 
 					{/* Yuborish tugmasi */}
 					<Button
-						onClick={editingMessage ? onEdit : onSend}
-						disabled={!newMessage.trim() || isSending}
+						onClick={handleSendClick}
+						disabled={(!newMessage.trim() && !selectedFile) || isSending}
 						className='h-11 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-[10px] flex items-center justify-center gap-2 transition-all w-10 sm:w-24'
 					>
 						{isSending ? (

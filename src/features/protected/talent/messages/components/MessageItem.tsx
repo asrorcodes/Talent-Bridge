@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { CiFileOn } from 'react-icons/ci'
 import { FaFileDownload } from 'react-icons/fa'
+import { downloadChatFile } from '../hooks/useDownloadFile'
 
 interface MessageItemProps {
 	message: Message
@@ -43,6 +44,12 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 			hour: '2-digit',
 			minute: '2-digit',
 		})
+	}
+
+	// Faylni yuklab olish URL
+	const getDownloadUrl = (fileUrl: string) => {
+		// Masalan, serverdan keladigan fileUrl:  "chats/chats_20251008_161207_94ac4698.pdf"
+		return `https://api.talentbridge.uz/api/files/download/${fileUrl}`
 	}
 
 	return (
@@ -160,23 +167,27 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
 						{/* File attachment */}
 						{message.fileUrl && (
-							<a
-								href={message.fileUrl}
-								download={message.fileName || true}
+							<div
+								onClick={() => {
+									const filename = message.fileUrl?.split('/').pop()
+									if (!filename) return
+									downloadChatFile('chats', filename)
+								}}
 								className='mt-2 w-full max-w-xs border rounded-lg bg-white shadow-sm hover:shadow-md transition p-3 flex items-center gap-3 cursor-pointer'
 							>
-								{/* Icon */}
 								<div className='flex-shrink-0'>
 									<CiFileOn className='text-green-600 w-8 h-8' />
 								</div>
 
-								{/* File Info */}
 								<div className='flex-1 min-w-0'>
 									<p className='text-sm font-medium text-gray-800 truncate'>
 										{message.fileName || 'Fayl'}
 									</p>
 								</div>
-							</a>
+
+								{/* download icon */}
+								<FaFileDownload className='text-green-500 w-5 h-5' />
+							</div>
 						)}
 					</div>
 

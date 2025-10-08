@@ -25,7 +25,7 @@ export interface Message {
 	readAt: string | null
 	createdAt: string
 	updatedAt: string
-	fileUrl: string | null
+	fileUrl?: string | null
 	fileName: string | null
 	messageType: 'TEXT' | 'TEXT_WITH_FILE'
 	replyToId: number | null
