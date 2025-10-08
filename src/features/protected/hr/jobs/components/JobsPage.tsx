@@ -10,7 +10,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FiSearch } from "react-icons/fi";
+import { useState } from "react";
 import JobCard from "./JobCard";
+import JobCreateModal from "./create-job/JobCreateModal"; // Adjust the import path as needed
 
 const filterOptions = [
   "Location",
@@ -20,6 +22,16 @@ const filterOptions = [
 ];
 
 const JobsPage: React.FC = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
   return (
     <div>
       {/* Header */}
@@ -37,7 +49,10 @@ const JobsPage: React.FC = () => {
               className="bg-transparent border-none focus:ring-0 focus:outline-none"
             />
           </div>
-          <Button className="px-6 h-12 bg-[#07B012] hover:bg-green-600 text-white text-lg font-medium rounded-xl">
+          <Button
+            onClick={handleOpenModal}
+            className="px-6 h-12 bg-[#07B012] hover:bg-green-600 text-white text-lg font-medium rounded-xl"
+          >
             Create Job
           </Button>
         </div>
@@ -62,6 +77,21 @@ const JobsPage: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 mt-4">
         <JobCard />
       </div>
+
+      {/* Modal Overlay */}
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+          onClick={handleCloseModal}
+        >
+          <div
+            className="relative bg-white rounded-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <JobCreateModal />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
