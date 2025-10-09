@@ -9,8 +9,10 @@ import InfoBox from "../../dashboard/components/InfoBox";
 import { FaMoneyBill, FaSuitcase } from "react-icons/fa";
 import { deleteJob } from "../api/jobApi";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 const JobCard = () => {
+  const router = useRouter();
   const { data, isLoading, isError, refetch } = useSearchJobs({
     page: 0,
     size: 100,
@@ -47,6 +49,7 @@ const JobCard = () => {
     <div className="space-y-5 w-full rounded-2xl">
       {jobs.map((job: any, index: any) => (
         <Card
+          onClick={() => router.push(`/hr/jobs/${job.id}`)}
           key={index}
           className="bg-white rounded-2xl p-5 border border-[#E2E6F5] relative shadow-[0_0_1px_0_#1C293D14]"
         >

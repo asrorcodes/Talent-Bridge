@@ -38,3 +38,7 @@ export const deleteJob = async (id: number) => {
   const res = await axiosInstance.delete(`/hr/jobs/${id}`);
   return res.data;
 };
+export const jobDetail = async (id: number) => {
+  const res = await axiosInstance.post(`/hr/jobs/${id}/details`, {});
+  return res.data;
+};
