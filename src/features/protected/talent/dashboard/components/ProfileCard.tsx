@@ -22,14 +22,11 @@ const ProfileCard: React.FC = () => {
 	const { data: achievements } = useAchievements()
 
 	if (isLoading) return <ProfileCardSkeleton />
-
-	if (isError || !profile) {
-		return <Error message='Error loading profile' />
-	}
+	if (isError || !profile) return <Error message='Error loading profile' />
 
 	return (
 		<div className='sm:min-w-[350px] flex flex-col gap-5'>
-			{/* Profile Info */}
+			{/* === Profile Info === */}
 			<div className='w-full p-6 rounded-xl shadow-sm border border-gray-100 bg-white'>
 				<div className='flex items-start justify-between mb-6'>
 					<div className='flex items-start flex-wrap gap-4'>
@@ -50,6 +47,7 @@ const ProfileCard: React.FC = () => {
 							</p>
 						</div>
 					</div>
+
 					<div className='flex gap-3'>
 						<Link href='/talent/profile'>
 							<div className='w-10 h-10 flex items-center justify-center rounded-lg bg-[#EBEFFA]'>
@@ -65,7 +63,7 @@ const ProfileCard: React.FC = () => {
 					</div>
 				</div>
 
-				{/* Medals */}
+				{/* === Medals === */}
 				<div className='flex gap-2'>
 					<Image
 						src={Medal1}
@@ -91,63 +89,59 @@ const ProfileCard: React.FC = () => {
 				</div>
 			</div>
 
-			{/* Achievements */}
-			<div className='rounded-xl shadow-sm p-6 bg-white'>
-				<h2 className='font-medium text-xl mb-3'>Achievements</h2>
+			{/* === Achievements Card (faqat achievements mavjud bo‘lsa) === */}
+			{achievements && achievements.length > 0 && (
+				<div className='rounded-xl shadow-sm p-6 bg-white'>
+					<h2 className='font-medium text-xl mb-3'>Achievements</h2>
 
-				{achievements && achievements.length > 0 ? (
-					<>
-						<div className='space-y-3'>
-							{achievements.slice(0, 3).map(achieve => (
-								<div
-									key={achieve.id}
-									className='border border-gray-300 p-3 rounded-xl'
-								>
-									<div className='flex justify-between items-center mb-4'>
-										{achieve.company.logoUrl && (
-											<Image
-												src={achieve.company.logoUrl}
-												alt={achieve.company.name}
-												width={32}
-												height={32}
-												className='object-contain rounded w-8 h-8'
-											/>
-										)}
-										<button
-											className='p-2 rounded-lg bg-[#EBEFFA]'
-											onClick={() =>
-												router.push(
-													`/talent/achievements/certificate/${achieve.id}`
-												)
-											}
-										>
-											<Image src={view} alt='view' width={16} height={16} />
-										</button>
-									</div>
-									<div>
-										<h3 className='font-semibold'>{achieve.certificateName}</h3>
-										<p className='text-sm text-gray-600'>
-											{achieve.company.name}
-										</p>
-									</div>
-								</div>
-							))}
-						</div>
-
-						{/* View all */}
-						<div className='mt-4 text-center'>
-							<Link
-								href='/talent/achievements'
-								className='text-green-600 font-medium hover:underline'
+					<div className='space-y-3'>
+						{achievements.slice(0, 3).map(achieve => (
+							<div
+								key={achieve.id}
+								className='border border-gray-300 p-3 rounded-xl'
 							>
-								View all
-							</Link>
-						</div>
-					</>
-				) : (
-					<p className='text-gray-500 text-center'>No achievements yet</p>
-				)}
-			</div>
+								<div className='flex justify-between items-center mb-4'>
+									{achieve.company.logoUrl && (
+										<Image
+											src={achieve.company.logoUrl}
+											alt={achieve.company.name}
+											width={32}
+											height={32}
+											className='object-contain rounded w-8 h-8'
+										/>
+									)}
+									<button
+										className='p-2 rounded-lg bg-[#EBEFFA]'
+										onClick={() =>
+											router.push(
+												`/talent/achievements/certificate/${achieve.id}`
+											)
+										}
+									>
+										<Image src={view} alt='view' width={16} height={16} />
+									</button>
+								</div>
+								<div>
+									<h3 className='font-semibold'>{achieve.certificateName}</h3>
+									<p className='text-sm text-gray-600'>
+										{achieve.company.name}
+									</p>
+								</div>
+							</div>
+						))}
+					</div>
+
+					{/* === View all link === */}
+					<div className='mt-4 text-center'>
+						<Link
+							href='/talent/achievements'
+							className='text-green-600 font-medium hover:underline'
+						>
+							View all
+						</Link>
+					</div>
+				</div>
+			)}
 		</div>
 	)
 }

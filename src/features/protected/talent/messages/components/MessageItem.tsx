@@ -46,26 +46,20 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 		})
 	}
 
-	// Faylni yuklab olish URL
-	const getDownloadUrl = (fileUrl: string) => {
-		// Masalan, serverdan keladigan fileUrl:  "chats/chats_20251008_161207_94ac4698.pdf"
-		return `https://api.talentbridge.uz/api/files/download/${fileUrl}`
-	}
-
 	return (
 		<div
-			className={`w-full px-2 py-3 flex items-start gap-3 ${
+			className={`w-full px-2 py-3 flex items-start gap-2 sm:gap-3 ${
 				isOwn ? 'justify-end' : 'justify-start'
 			}`}
 		>
-			{/* Avatar for other users */}
+			{/* Avatar - faqat boshqa foydalanuvchilar uchun */}
 			{!isOwn && (
-				<Avatar className='w-7 h-7 bg-neutral-100 rounded-full border border-gray-200 shrink-0'>
+				<Avatar className='w-7 h-7 sm:w-8 sm:h-8 bg-neutral-100 border border-gray-200 shrink-0'>
 					<AvatarImage
 						src={message.senderProfilePhotoUrl || ''}
 						alt={message.senderFullName}
 					/>
-					<AvatarFallback className='bg-neutral-100 text-gray-800 font-semibold'>
+					<AvatarFallback className='bg-neutral-100 text-gray-800 font-semibold text-xs sm:text-sm'>
 						{message.senderFullName
 							.split(' ')
 							.map(n => n[0])
@@ -74,11 +68,11 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 				</Avatar>
 			)}
 
-			{/* Message Body */}
+			{/* Asosiy xabar qismi */}
 			<div className='flex-1 flex flex-col gap-1.5 min-w-0'>
-				{/* Date */}
+				{/* Sana */}
 				<div
-					className={`flex items-center gap-2 text-slate-500 text-xs sm:text-sm font-normal ${
+					className={`flex items-center gap-2 text-slate-500 text-[11px] sm:text-xs ${
 						isOwn ? 'justify-end' : 'justify-start'
 					}`}
 				>
@@ -91,50 +85,49 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 					</span>
 				</div>
 
-				{/* Message bubble */}
+				{/* Xabar pufagi */}
 				<div
-					className={`inline-flex flex-col gap-2 max-w-full ${
+					className={`inline-flex flex-col gap-2 ${
 						isOwn ? 'items-end' : 'items-start'
 					}`}
 				>
 					<div
-						className={`w-full sm:w-auto max-w-[90%] sm:max-w-[420px] md:max-w-[500px] lg:max-w-[600px]
-						px-3.5 py-3 rounded-xl flex flex-col gap-2 shadow-sm break-words
+						className={`w-full sm:w-auto max-w-[95%] sm:max-w-[420px] md:max-w-[500px] lg:max-w-[600px]
+						px-3 py-2 sm:px-3.5 sm:py-3 rounded-xl flex flex-col gap-2 shadow-sm break-words
 						${isOwn ? 'bg-green-50' : 'bg-violet-50'}
 						`}
 					>
-						{/* Header with name and menu */}
-						<div className='flex justify-between items-start gap-2'>
-							<div className='text-green-600 text-sm sm:text-base font-semibold leading-tight truncate'>
+						{/* Sarlavha + menyu */}
+						<div className='flex justify-between items-start gap-1 sm:gap-2'>
+							<div className='text-green-600 text-xs sm:text-sm font-semibold leading-tight truncate max-w-[70%] sm:max-w-[80%]'>
 								{message.senderFullName}
 							</div>
 
-							{/* Dropdown menu */}
+							{/* Dropdown menyu */}
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
 									<Button
 										variant='ghost'
 										size='icon'
-										className='h-6 w-6 p-0 hover:bg-slate-100'
+										className='h-5 w-5 sm:h-6 sm:w-6 p-0 hover:bg-slate-100'
 									>
 										<MoreVertical className='w-4 h-4 text-slate-500' />
 									</Button>
 								</DropdownMenuTrigger>
 
-								<DropdownMenuContent className='w-48 sm:w-56 rounded-xl shadow-[0px_10px_30px_rgba(28,65,92,0.25)]'>
-									{/* Only show Edit/Delete for own messages */}
+								<DropdownMenuContent className='w-44 sm:w-56 rounded-xl shadow-[0px_10px_30px_rgba(28,65,92,0.25)]'>
 									{isOwn && (
 										<>
 											<DropdownMenuItem
 												onClick={() => onEdit(message)}
-												className='text-slate-600 font-medium hover:bg-slate-50 cursor-pointer'
+												className='text-slate-600 text-sm font-medium hover:bg-slate-50 cursor-pointer'
 											>
 												<Edit className='w-4 h-4 mr-2 text-slate-500' />
 												Edit
 											</DropdownMenuItem>
 											<DropdownMenuItem
 												onClick={() => onDelete(message.id)}
-												className='text-red-600 font-medium hover:bg-red-50 cursor-pointer'
+												className='text-red-600 text-sm font-medium hover:bg-red-50 cursor-pointer'
 											>
 												<Trash2 className='w-4 h-4 mr-2 text-red-500' />
 												Delete
@@ -142,10 +135,9 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 										</>
 									)}
 
-									{/* Everyone can reply */}
 									<DropdownMenuItem
 										onClick={() => onReply(message)}
-										className='text-slate-600 font-medium hover:bg-slate-50 cursor-pointer'
+										className='text-slate-600 text-sm font-medium hover:bg-slate-50 cursor-pointer'
 									>
 										<Reply className='w-4 h-4 mr-2 text-slate-500' />
 										Reply
@@ -160,12 +152,13 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 								{message.replyToContent}
 							</div>
 						)}
-						{/* Message content */}
+
+						{/* Xabar matni */}
 						<p className='text-slate-800 text-sm sm:text-base font-medium leading-snug break-words whitespace-pre-wrap'>
 							{message.content}
 						</p>
 
-						{/* File attachment */}
+						{/* Fayl ulangan bo‘lsa */}
 						{message.fileUrl && (
 							<div
 								onClick={() => {
@@ -173,26 +166,25 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 									if (!filename) return
 									downloadChatFile('chats', filename)
 								}}
-								className='mt-2 w-full max-w-xs border rounded-lg bg-white shadow-sm hover:shadow-md transition p-3 flex items-center gap-3 cursor-pointer'
+								className='mt-2 w-full border rounded-lg bg-white shadow-sm hover:shadow-md transition p-2 sm:p-3 flex flex-wrap items-center gap-2 sm:gap-3 cursor-pointer'
 							>
 								<div className='flex-shrink-0'>
-									<CiFileOn className='text-green-600 w-8 h-8' />
+									<CiFileOn className='text-green-600 w-6 h-6 sm:w-8 sm:h-8' />
 								</div>
 
 								<div className='flex-1 min-w-0'>
-									<p className='text-sm font-medium text-gray-800 truncate'>
+									<p className='text-xs sm:text-sm font-medium text-gray-800 truncate'>
 										{message.fileName || 'Fayl'}
 									</p>
 								</div>
 
-								{/* download icon */}
-								<FaFileDownload className='text-green-500 w-5 h-5' />
+								<FaFileDownload className='text-green-500 w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0' />
 							</div>
 						)}
 					</div>
 
-					{/* Time and read status */}
-					<div className='flex items-center gap-1 text-slate-500 text-[11px] sm:text-xs font-normal'>
+					{/* Vaqt va status */}
+					<div className='flex items-center gap-1 text-slate-500 text-[10px] sm:text-xs font-normal'>
 						<span>{formatMessageTime(message.createdAt)}</span>
 						{isOwn &&
 							(message.isRead ? (
@@ -204,14 +196,14 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 				</div>
 			</div>
 
-			{/* Avatar for own messages */}
+			{/* Avatar - o‘zi uchun */}
 			{isOwn && (
-				<Avatar className='w-7 h-7 bg-neutral-100 rounded-full border border-gray-200 shrink-0'>
+				<Avatar className='w-7 h-7 sm:w-8 sm:h-8 bg-neutral-100 border border-gray-200 shrink-0'>
 					<AvatarImage
 						src={message.senderProfilePhotoUrl || ''}
 						alt={message.senderFullName}
 					/>
-					<AvatarFallback className='bg-neutral-100 text-gray-800 font-semibold'>
+					<AvatarFallback className='bg-neutral-100 text-gray-800 font-semibold text-xs sm:text-sm'>
 						{message.senderFullName
 							.split(' ')
 							.map(n => n[0])
