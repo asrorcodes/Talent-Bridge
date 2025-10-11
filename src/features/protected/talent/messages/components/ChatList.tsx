@@ -73,9 +73,11 @@ export const ChatList: React.FC<ChatListProps> = ({
 		const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
 
 		if (diffDays === 0) {
-			return date.toLocaleTimeString('uz-UZ', {
+			// 🔽 Bu yerda hour12: true qo‘shildi
+			return date.toLocaleTimeString('en-US', {
 				hour: '2-digit',
 				minute: '2-digit',
+				hour12: true,
 			})
 		} else if (diffDays === 1) {
 			return 'Yesterday'

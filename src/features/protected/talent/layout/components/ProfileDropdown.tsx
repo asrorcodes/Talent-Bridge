@@ -1,8 +1,14 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { FaUser, FaTrophy, FaSignOutAlt } from 'react-icons/fa'
+import {
+	FaUser,
+	FaTrophy,
+	FaSignOutAlt,
+	FaCog,
+	FaQuestionCircle,
+} from 'react-icons/fa'
 import profileCircle from '@/assets/icons/profile-circle.svg'
 import { useLogout } from '../../login/hooks/useLogout'
 
@@ -13,10 +19,25 @@ interface Props {
 const ProfileDropdown: React.FC<Props> = ({ profile }) => {
 	const [open, setOpen] = useState(false)
 	const logout = useLogout()
+	const dropdownRef = useRef<HTMLDivElement>(null)
+
+	// 🔹 Tashqariga bosilganda yopish
+	useEffect(() => {
+		function handleClickOutside(e: MouseEvent) {
+			if (
+				dropdownRef.current &&
+				!dropdownRef.current.contains(e.target as Node)
+			) {
+				setOpen(false)
+			}
+		}
+		document.addEventListener('mousedown', handleClickOutside)
+		return () => document.removeEventListener('mousedown', handleClickOutside)
+	}, [])
 
 	return (
-		<div className='relative'>
-			{/* Button */}
+		<div className='relative' ref={dropdownRef}>
+			{/* 🔹 Tugma */}
 			<div
 				className='flex items-center gap-2 sm:gap-3 bg-[#1C7229] px-3 sm:px-4 py-1.5 sm:py-2 
                            rounded-[10px] sm:rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition'
@@ -41,10 +62,10 @@ const ProfileDropdown: React.FC<Props> = ({ profile }) => {
 				</svg>
 			</div>
 
-			{/* Dropdown */}
+			{/* 🔹 Dropdown */}
 			{open && (
-				<div className='absolute right-0 mt-2 w-56 sm:w-64 bg-white rounded-lg shadow-xl z-50 border'>
-					{/* Info */}
+				<div className='absolute right-0 mt-2 w-56 sm:w-64 bg-white rounded-lg shadow-xl z-50 border animate-in fade-in-0 zoom-in-95'>
+					{/* Profil ma’lumotlari */}
 					<div className='p-3 sm:p-4 border-b'>
 						<div className='flex items-center gap-3'>
 							<Image
@@ -68,7 +89,7 @@ const ProfileDropdown: React.FC<Props> = ({ profile }) => {
 						</div>
 					</div>
 
-					{/* Links */}
+					{/* 🔹 Linklar */}
 					<div className='py-1'>
 						<Link
 							href='/talent/profile'
@@ -84,9 +105,23 @@ const ProfileDropdown: React.FC<Props> = ({ profile }) => {
 						>
 							<FaTrophy size={14} /> Achievements
 						</Link>
+						<Link
+							href='#'
+							className='flex items-center gap-3 px-3 sm:px-4 py-2 hover:bg-gray-50 text-sm sm:text-base'
+							onClick={() => setOpen(false)}
+						>
+							<FaCog size={14} /> Settings
+						</Link>
+						<Link
+							href='#'
+							className='flex items-center gap-3 px-3 sm:px-4 py-2 hover:bg-gray-50 text-sm sm:text-base'
+							onClick={() => setOpen(false)}
+						>
+							<FaQuestionCircle size={14} /> Help
+						</Link>
 					</div>
 
-					{/* Logout */}
+					{/* 🔹 Logout */}
 					<div className='py-1 border-t'>
 						<button
 							onClick={() => {
