@@ -1,139 +1,75 @@
 'use client'
 
-import React from 'react'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import AssessmentCard from './AssessmentCard'
+import React, { useState } from 'react'
 import { useAssessments } from '../hooks/useAssessments'
-import {
-	getAssessmentStatus,
-	getStageStatus,
-} from '../utils/getAssessmentStatus'
-
-const TABS = [
-	{ title: 'New', value: 'new', emptyMsg: 'No new assessments available' },
-	{
-		title: 'In Progress',
-		value: 'in-progress',
-		emptyMsg: 'No assessments in progress',
-	},
-	{
-		title: 'Completed',
-		value: 'completed',
-		emptyMsg: 'No completed assessments yet',
-	},
-] as const
+import { AssessmentTabs } from './AssessmentTabs'
+import { AssessmentTab } from '../types/assessment'
 
 const AssessmentsPage: React.FC = () => {
-	const { data: assessments = [], isLoading, isError } = useAssessments()
+	const [activeTab, setActiveTab] = useState<AssessmentTab>('new')
+	const { categorizedAssessments, isLoading, error } = useAssessments()
 
-	if (isLoading)
+	if (isLoading) {
 		return (
-			<div className='min-h-screen flex items-center justify-center'>
+			<div className='min-h-screen flex items-center justify-center bg-gray-50'>
 				<div className='text-center'>
 					<div className='animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto'></div>
 					<p className='mt-4 text-gray-600'>Loading assessments...</p>
 				</div>
 			</div>
 		)
+	}
 
-	if (isError)
+	if (error) {
 		return (
-			<div className='min-h-screen flex items-center justify-center'>
+			<div className='min-h-screen flex items-center justify-center bg-gray-50'>
 				<div className='text-center'>
-					<p className='text-red-600'>Error loading assessments</p>
-					<p className='text-gray-600 mt-2'>Please try again later</p>
+					<div className='text-red-500 mb-4'>
+						<svg
+							className='mx-auto h-12 w-12'
+							fill='none'
+							viewBox='0 0 24 24'
+							stroke='currentColor'
+						>
+							<path
+								strokeLinecap='round'
+								strokeLinejoin='round'
+								strokeWidth={2}
+								d='M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'
+							/>
+						</svg>
+					</div>
+					<h3 className='text-lg font-semibold text-gray-900 mb-1'>
+						Error loading assessments
+					</h3>
+					<p className='text-gray-500 max-w-sm mx-auto mb-4'>
+						{(error as Error).message}
+					</p>
+					<button
+						onClick={() => window.location.reload()}
+						className='bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-5 rounded-lg shadow transition-all'
+					>
+						Try Again
+					</button>
 				</div>
 			</div>
 		)
+	}
 
 	return (
-		<div className='w-full min-h-screen'>
-			<div className='bg-white p-6 rounded-2xl shadow-sm'>
-				<h2 className='font-semibold text-xl md:text-2xl text-gray-800'>
-					Assessments
-				</h2>
+		<div className='w-full space-y-6'>
+			{/* Header */}
+			<div className='bg-white p-6 rounded-2xl shadow-sm border border-gray-100'>
+				<h1 className='text-2xl  font-bold text-gray-900'>My Assessments</h1>
 			</div>
 
-			<div className='bg-white mt-6 p-4 rounded-xl shadow-sm'>
-				<Tabs defaultValue='new' className='w-full'>
-					<TabsList className='bg-[#F4F6FC] rounded-lg flex justify-start p-1 gap-2 flex-wrap'>
-						{TABS.map(tab => {
-							const count = assessments.filter(
-								a => getAssessmentStatus(a) === tab.value
-							).length
-
-							return (
-								<TabsTrigger
-									key={tab.value}
-									value={tab.value}
-									className='px-4 rounded-md text-sm font-medium text-[#697696]
-                    hover:text-gray-800 transition-all
-                    data-[state=active]:bg-white data-[state=active]:shadow-md
-                    data-[state=active]:text-gray-800 data-[state=active]:font-semibold'
-								>
-									{tab.title} {count > 0 && `(${count})`}
-								</TabsTrigger>
-							)
-						})}
-					</TabsList>
-
-					{TABS.map(tab => {
-						const filtered = assessments.filter(
-							a => getAssessmentStatus(a) === tab.value
-						)
-
-						return (
-							<TabsContent
-								key={tab.value}
-								value={tab.value}
-								className='space-y-4 mt-4'
-							>
-								{filtered.length === 0 ? (
-									<div className='text-center text-gray-500 py-12'>
-										<p className='text-lg'>{tab.emptyMsg}</p>
-									</div>
-								) : (
-									filtered.map(assessment => (
-										<AssessmentCard
-											key={assessment.id}
-											id={assessment.id.toString()}
-											logo='/company-logo.png'
-											name={assessment.name}
-											position={assessment.jobTitle}
-											company={assessment.roleName || 'Company'}
-											location='Location'
-											statusBadge={tab.title}
-											statusBadgeRole={tab.value}
-											stages={assessment.stages.map((stage, index) => ({
-												id: stage.id.toString(),
-												title: stage.typeDisplayName || stage.type,
-												difficulty:
-													stage.difficultyDisplayName || stage.difficulty,
-												score: stage.score,
-												timeLimitMinutes: stage.timeLimitMinutes,
-												startTime: stage.startTime,
-												endTime: stage.endTime,
-												status: getStageStatus(
-													assessment,
-													index,
-													stage.completed
-												),
-											}))}
-											type={assessment.typeDisplayName || assessment.type}
-											deadline={assessment.deadline}
-											assignedBy={
-												assessment.assignedUsers?.[0]?.firstName || 'System'
-											}
-											difficulty={
-												assessment.stages?.[0]?.difficulty || 'Medium'
-											}
-										/>
-									))
-								)}
-							</TabsContent>
-						)
-					})}
-				</Tabs>
+			{/* Tabs Section */}
+			<div className='bg-white p-6 rounded-2xl shadow-sm border border-gray-100'>
+				<AssessmentTabs
+					categorizedAssessments={categorizedAssessments}
+					activeTab={activeTab}
+					onTabChange={setActiveTab}
+				/>
 			</div>
 		</div>
 	)
