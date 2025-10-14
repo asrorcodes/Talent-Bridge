@@ -17,21 +17,37 @@ import { cn } from '@/lib/utils'
 
 interface EducationFormProps {
 	initialData?: {
-		id?: number
-		universityId?: number
-		universityName: string
-		graduationLevel: string
-		fieldOfStudy: string
-		gpa?: number
-		gpaMax?: number
-		startDate: string
-		endDate?: string
-		isCurrent: boolean
-		description?: string
+		id?: number | null
+		universityId?: number | null
+		universityName?: string | null
+		graduationLevel?: string | null
+		fieldOfStudy?: string | null
+		gpa?: number | null
+		gpaMax?: number | null
+		startDate?: string | null
+		endDate?: string | null
+		isCurrent?: boolean | null
+		description?: string | null
 	}
 	onSave: (data: any) => void
 	onCancel: () => void
 	isSaving?: boolean
+}
+
+const normalizeInitial = (d?: EducationFormProps['initialData']) => {
+	return {
+		universityId: d?.universityId ?? 0,
+		universityName: d?.universityName ?? '',
+		graduationLevel: d?.graduationLevel ?? '',
+		fieldOfStudy: d?.fieldOfStudy ?? '',
+		gpa: d?.gpa ?? undefined,
+		gpaMax: d?.gpaMax ?? undefined,
+		startDate: d?.startDate ?? '',
+		endDate: d?.endDate ?? '',
+		isCurrent: d?.isCurrent ?? false,
+		description: d?.description ?? '',
+		id: d?.id ?? undefined,
+	}
 }
 
 const EducationForm = ({
@@ -40,28 +56,18 @@ const EducationForm = ({
 	onCancel,
 	isSaving,
 }: EducationFormProps) => {
-	const [formData, setFormData] = useState(
-		initialData || {
-			universityId: 0,
-			universityName: '',
-			graduationLevel: '',
-			fieldOfStudy: '',
-			gpa: undefined,
-			gpaMax: undefined,
-			startDate: '',
-			endDate: '',
-			isCurrent: false,
-			description: '',
-		}
-	)
+	const [formData, setFormData] = useState(normalizeInitial(initialData))
 	const [showDropdown, setShowDropdown] = useState(false)
 
-	// Universities hook
+	// Universities hook (search by name)
 	const { data: universities = [] } = useUniversities(formData.universityName)
 
 	const handleChange = (field: string, value: any) => {
-		setFormData(prev => ({ ...prev, [field]: value }))
+		// avoid setting null into state values
+		const safeValue = value === null ? '' : value
+		setFormData(prev => ({ ...prev, [field]: safeValue }))
 		if (field === 'universityName') {
+			// clear selected id when user types new name
 			setFormData(prev => ({ ...prev, universityId: 0 }))
 			setShowDropdown(true)
 		}
@@ -81,7 +87,8 @@ const EducationForm = ({
 				<Input
 					type='text'
 					placeholder='Search University Name'
-					value={formData.universityName}
+					// protect against null
+					value={formData.universityName ?? ''}
 					onChange={e => handleChange('universityName', e.target.value)}
 					onFocus={() => setShowDropdown(true)}
 					className={inputClass}
@@ -117,14 +124,15 @@ const EducationForm = ({
 			<Input
 				type='text'
 				placeholder='Field of Study'
-				value={formData.fieldOfStudy}
+				value={formData.fieldOfStudy ?? ''}
 				onChange={e => handleChange('fieldOfStudy', e.target.value)}
 				className={inputClass}
 			/>
 
 			{/* Graduation Level */}
 			<Select
-				value={formData.graduationLevel}
+				// Select expects a string value; protect against null
+				value={formData.graduationLevel ?? ''}
 				onValueChange={value => handleChange('graduationLevel', value)}
 			>
 				<SelectTrigger className={inputClass}>
@@ -144,15 +152,22 @@ const EducationForm = ({
 				<Input
 					type='number'
 					placeholder='GPA'
+					// show '' when undefined to avoid controlled-null
 					value={formData.gpa ?? ''}
-					onChange={e => handleChange('gpa', parseFloat(e.target.value))}
+					onChange={e => {
+						const v = e.target.value
+						handleChange('gpa', v === '' ? undefined : parseFloat(v))
+					}}
 					className={inputClass}
 				/>
 				<Input
 					type='number'
 					placeholder='GPA Max'
 					value={formData.gpaMax ?? ''}
-					onChange={e => handleChange('gpaMax', parseFloat(e.target.value))}
+					onChange={e => {
+						const v = e.target.value
+						handleChange('gpaMax', v === '' ? undefined : parseFloat(v))
+					}}
 					className={inputClass}
 				/>
 			</div>
@@ -162,14 +177,14 @@ const EducationForm = ({
 				<Input
 					type='date'
 					placeholder='Start Date'
-					value={formData.startDate}
+					value={formData.startDate ?? ''}
 					onChange={e => handleChange('startDate', e.target.value)}
 					className={inputClass}
 				/>
 				<Input
 					type='date'
 					placeholder='End Date'
-					value={formData.endDate}
+					value={formData.endDate ?? ''}
 					disabled={formData.isCurrent}
 					onChange={e => handleChange('endDate', e.target.value)}
 					className={inputClass}
@@ -181,7 +196,7 @@ const EducationForm = ({
 				<input
 					id='currentEducation'
 					type='checkbox'
-					checked={formData.isCurrent}
+					checked={!!formData.isCurrent}
 					onChange={e => handleChange('isCurrent', e.target.checked)}
 					className='border-[#E2E6F5] rounded'
 				/>
@@ -193,7 +208,7 @@ const EducationForm = ({
 			{/* Description */}
 			<Textarea
 				placeholder='Enter description'
-				value={formData.description}
+				value={formData.description ?? ''}
 				onChange={e => handleChange('description', e.target.value)}
 				className='w-full min-h-[120px] rounded-xl bg-white border border-[#E2E6F5] p-4 outline-none font-medium text-[16px] leading-[20px] text-[#697696] resize-none'
 			/>

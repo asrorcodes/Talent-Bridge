@@ -14,6 +14,7 @@ import {
 	Briefcase,
 	LogOut,
 } from 'lucide-react'
+import { useLogout } from '../login/hooks/useLogout'
 
 const menuItems = [
 	{ name: 'Dashboard', icon: LayoutDashboard, href: '/admin/dashboard' },
@@ -29,6 +30,7 @@ const menuItems = [
 
 export default function AdminSidebar() {
 	const pathname = usePathname()
+	const logout = useLogout()
 
 	return (
 		<aside className='hidden lg:flex flex-col justify-between w-64 h-screen p-4 border-r bg-white'>
@@ -67,7 +69,10 @@ export default function AdminSidebar() {
 			</div>
 
 			{/* Exit button */}
-			<button className='flex items-center gap-3 px-2 text-red-500 hover:text-red-600 transition-colors'>
+			<button
+				className='flex items-center gap-3 px-2 text-red-500 hover:text-red-600 transition-colors'
+				onClick={() => logout()}
+			>
 				<LogOut size={20} strokeWidth={1.8} />
 				<span className='font-medium text-base leading-6 tracking-[0.16px]'>
 					Exit

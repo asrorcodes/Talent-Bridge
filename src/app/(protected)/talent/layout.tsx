@@ -10,6 +10,7 @@ function isTokenExpired(token: string): boolean {
 		const exp = payload.exp * 1000
 		return Date.now() > exp
 	} catch {
+		// agar token yaroqsiz bo‘lsa
 		return true
 	}
 }
@@ -23,18 +24,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 		const registrationStep = localStorage.getItem('registrationStep')
 		const userType = localStorage.getItem('userType')
 
-		if (pathname.startsWith('/talent/dashboard')) {
+		// faqat talent panelidagi sahifalarda tekshiradi
+		if (pathname.startsWith('/talent')) {
+			// token yo‘q yoki muddati o‘tgan bo‘lsa
 			if (!token || isTokenExpired(token)) {
 				localStorage.clear()
 				router.replace('/talent/login')
 				return
 			}
 
+			// ro‘yxatdan o‘tish tugallanmagan bo‘lsa
 			if (registrationStep !== 'COMPLETED') {
 				router.replace('/talent/sign-up')
 				return
 			}
 
+			// foydalanuvchi tipi noto‘g‘ri bo‘lsa
 			if (userType !== 'TALENT') {
 				router.replace('/talent/login')
 				return
@@ -42,6 +47,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 		}
 	}, [pathname, router])
 
+	// login va sign-up sahifalarida layout ko‘rinmasin
 	const authPages = ['/talent/login', '/talent/sign-up']
 	const hideLayout = authPages.some(path => pathname.startsWith(path))
 
