@@ -8,6 +8,7 @@ import StepEmailVerification from './steps/StepEmailVerification'
 import StepExperience from './steps/StepExperience'
 import StepResume from './steps/StepResume'
 import SocialSignUpButtons from './SocialSignUpButtons'
+import { IoChevronBack } from 'react-icons/io5'
 
 const SignUpPage = () => {
 	const [currentStep, setCurrentStep] = useState<string>('ACCOUNT_INFO')
@@ -44,8 +45,14 @@ const SignUpPage = () => {
 			<SignUpBanner />
 
 			<div className='flex-1 h-screen overflow-y-auto'>
-				<div className='max-w-[600px] mx-auto py-[64px] px-5'>
-					<h1 className='text-[#282F3D] text-[28px] font-bold'>
+				<div className='max-w-[600px] mx-auto py-10 px-5'>
+					<Link
+						href='/'
+						className='w-9 h-9 bg-[#EBEFFA] rounded-[16px] flex items-center justify-center'
+					>
+						<IoChevronBack className='text-xl text-[#99A7C4]' />
+					</Link>
+					<h1 className='text-[#282F3D] text-[28px] font-bold mt-2'>
 						Apply to join Talent bridge
 					</h1>
 					<p className='text-[#697696] mt-2 text-[16px]'>

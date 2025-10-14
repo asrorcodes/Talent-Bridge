@@ -26,6 +26,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 		// faqat talent panelidagi sahifalarda tekshiradi
 		if (pathname.startsWith('/talent')) {
+			// agar sign-up sahifasida bo‘lsa, tekshirmaydi
+			if (pathname.startsWith('/talent/sign-up')) return
+
 			// token yo‘q yoki muddati o‘tgan bo‘lsa
 			if (!token || isTokenExpired(token)) {
 				localStorage.clear()
