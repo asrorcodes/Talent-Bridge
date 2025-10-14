@@ -55,7 +55,7 @@ const DiscoverArticleCard: React.FC<DiscoverArticleCardProps> = ({
 				)}
 			</div>
 
-			<CardContent className='p-5 flex flex-col justify-between h-[150px] sm:h-[180px]'>
+			<CardContent className='p-5 flex flex-col justify-between min-h-[150px] sm:min-h-[180px]'>
 				<div className='text-xs text-gray-500 mb-2 flex justify-between'>
 					<span>{formatDate(createdAt)}</span>
 					<span>{formatViews(viewCount)}</span>

@@ -1,59 +1,102 @@
 'use client'
-import React, { useState } from 'react'
-import MessagesSidebar from './MessagesSidebar'
-import ChatHeader from './ChatHeader'
-import ChatJobCard from './ChatJobCard'
-import MessageContent from './MessageContent'
-import ChatInput from './ChatInput'
 
-const messageList = [
-	{
-		id: 1,
-		title: 'Mobile UI/UX designer (Fi...',
-		time: '3:15 PM',
-		description: 'ГУ YAGONA MILLIY MEHNAT TIZIMИ ID...',
-	},
-	{
-		id: 2,
-		title: 'Frontend Developer Needed...',
-		time: '1:42 PM',
-		description: 'A new frontend role has opened...',
-	},
-	{
-		id: 3,
-		title: 'Project Collaboration Request',
-		time: '12:10 PM',
-		description: 'Would you like to collaborate on...',
-	},
-]
+import React, { useState, useEffect } from 'react'
+import { ChatList } from './ChatList'
+import { ChatWindow } from './ChatWindow'
+import { Chat } from '../types'
+import { useProfile } from '../../dashboard/hooks/useProfile'
+import { Button } from '@/components/ui/button'
+import Loading from '@/components/common/Loading'
 
-const MessagesPage = () => {
-	const [activeId, setActiveId] = useState<number | null>(1)
+const MessagesPage: React.FC = () => {
+	const [selectedChat, setSelectedChat] = useState<Chat | null>(null)
+	const [isMobile, setIsMobile] = useState(false)
 
-	return (
-		<div className='w-full'>
-			{/* Header */}
-			<div className='bg-white p-6 rounded-2xl shadow-[0px_0px_1px_0px_#1C293D14]'>
-				<h2 className='font-semibold text-xl md:text-2xl text-gray-800'>
-					Messages
-				</h2>
-			</div>
+	const {
+		data: profile,
+		isLoading: profileLoading,
+		isError: profileError,
+	} = useProfile()
 
-			{/* Main content */}
-			<div className='w-full min-h-screen bg-white mt-6 rounded-xl shadow-sm flex'>
-				<MessagesSidebar
-					messages={messageList}
-					activeId={activeId}
-					setActiveId={setActiveId}
-				/>
-				<div className='w-full'>
-					<ChatHeader />
-					<ChatJobCard />
-					<MessageContent />
-					<ChatInput />
+	const currentUserId = profile?.userId
+
+	// Detect mobile view
+	useEffect(() => {
+		const checkMobile = () => {
+			setIsMobile(window.innerWidth < 768)
+		}
+
+		checkMobile()
+		window.addEventListener('resize', checkMobile)
+		return () => window.removeEventListener('resize', checkMobile)
+	}, [])
+
+	if (profileLoading) {
+		return <Loading />
+	}
+
+	if (profileError) {
+		return (
+			<div className='flex items-center justify-center h-64'>
+				<div className='text-center'>
+					<div className='text-red-600 text-lg mb-2'>Error loading profile</div>
+					<Button
+						onClick={() => window.location.reload()}
+						className='bg-red-600 hover:bg-red-700'
+					>
+						Reload
+					</Button>
 				</div>
 			</div>
-		</div>
+		)
+	}
+
+	return (
+		<>
+			{/* Header - hidden on mobile when chat is open */}
+			<header className='bg-white p-4 sm:p-6 rounded-2xl shadow-sm mb-4 sm:mb-6'>
+				<h2 className='font-bold text-xl sm:text-2xl text-[#282F3D]'>
+					Messages
+				</h2>
+			</header>
+
+			{/* Main Chat Area */}
+			<main className='flex h-[calc(100vh-120px)] sm:h-[calc(100vh-140px)] bg-white rounded-2xl shadow-sm overflow-hidden'>
+				{/* Chat List Sidebar - hidden on mobile when a chat is selected */}
+				<aside
+					className={`${
+						isMobile && selectedChat ? 'hidden' : 'block'
+					} w-full md:w-80 border-r border-gray-200`}
+				>
+					<ChatList
+						onSelectChat={setSelectedChat}
+						selectedChatId={selectedChat?.id}
+					/>
+				</aside>
+
+				{/* Chat Window */}
+				<section
+					className={`${isMobile && !selectedChat ? 'hidden' : 'block'} flex-1`}
+				>
+					{selectedChat ? (
+						<ChatWindow
+							chat={selectedChat}
+							currentUserId={currentUserId}
+							onBack={() => setSelectedChat(null)}
+						/>
+					) : (
+						!isMobile && (
+							<div className='flex items-center justify-center h-full text-gray-500'>
+								<div className='text-center'>
+									<h3 className='text-lg font-semibold mb-2'>Select a chat</h3>
+									<p>Choose a chat from the list to start messaging</p>
+								</div>
+							</div>
+						)
+					)}
+				</section>
+			</main>
+		</>
 	)
 }
 

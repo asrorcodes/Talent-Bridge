@@ -12,10 +12,14 @@ import { useResumeUpload } from '@/hooks/publicHooks/useResumeUpload'
 
 interface ResumeUploadFormProps {
 	formData: any
+	setFormData: React.Dispatch<React.SetStateAction<any>>
 }
 
-const ResumeUploadForm: React.FC<ResumeUploadFormProps> = ({ formData }) => {
-	const [files, setFiles] = useState<File[]>([])
+const ResumeUploadForm: React.FC<ResumeUploadFormProps> = ({
+	formData,
+	setFormData,
+}) => {
+	const [file, setFile] = useState<File | null>(null)
 	const [dragActive, setDragActive] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 
@@ -26,59 +30,48 @@ const ResumeUploadForm: React.FC<ResumeUploadFormProps> = ({ formData }) => {
 		if (formData?.resumeFilePath) {
 			const fileName = formData.resumeFilePath.split('/').pop() || 'resume'
 			const fakeFile = new File([], fileName)
-			setFiles([fakeFile])
+			setFile(fakeFile)
 		}
 	}, [formData?.resumeFilePath])
 
-	const addFiles = async (newFiles: File[]) => {
+	const addFile = async (newFile: File) => {
 		setError(null)
 
-		const validFiles = newFiles.filter(file => {
-			if (file.size > 20 * 1024 * 1024) {
-				setError(`❌ ${file.name} hajmi 20MB dan katta`)
-				return false
-			}
-			return true
-		})
+		if (newFile.size > 20 * 1024 * 1024) {
+			setError(`❌ ${newFile.name} hajmi 20MB dan katta`)
+			return
+		}
 
-		if (validFiles.length) {
-			// Delete old resume if exists
-			if (resumePath) {
-				await handleDelete()
-				setFiles([])
-			}
+		// Delete old resume if exists
+		if (resumePath) {
+			await handleDelete()
+			setFile(null)
+		}
 
-			setFiles(validFiles)
+		setFile(newFile)
 
-			// Automatic upload
-			for (const file of validFiles) {
-				const filePath = await handleUpload(file)
-
-				if (filePath) {
-					await handleUpdate(filePath)
-				}
-			}
+		// Automatic upload
+		const filePath = await handleUpload(newFile)
+		if (filePath) {
+			await handleUpdate(filePath)
+			// FormData ni yangilash - bu Profile tabdagi formData ni ham yangilaydi
+			setFormData((prev: any) => ({
+				...prev,
+				resumeFilePath: filePath,
+			}))
 		}
 	}
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		if (e.target.files) addFiles(Array.from(e.target.files))
-	}
-
-	const removeFile = async (index: number) => {
-		const removedFile = files[index]
-		setFiles(files.filter((_, i) => i !== index))
-
-		if (resumePath) {
-			await handleDelete()
-		}
+		if (e.target.files && e.target.files[0]) addFile(e.target.files[0])
 	}
 
 	const handleDrag = (e: React.DragEvent<HTMLDivElement>, active: boolean) => {
 		e.preventDefault()
 		if (e.type === 'drop') {
 			setDragActive(false)
-			if (e.dataTransfer.files) addFiles(Array.from(e.dataTransfer.files))
+			if (e.dataTransfer.files && e.dataTransfer.files[0])
+				addFile(e.dataTransfer.files[0])
 		} else {
 			setDragActive(active)
 		}
@@ -121,7 +114,6 @@ const ResumeUploadForm: React.FC<ResumeUploadFormProps> = ({ formData }) => {
 						Choose file
 						<Input
 							type='file'
-							multiple
 							accept='.pdf,.doc,.docx,.jpg,.png'
 							onChange={handleFileChange}
 							className='hidden'
@@ -134,30 +126,12 @@ const ResumeUploadForm: React.FC<ResumeUploadFormProps> = ({ formData }) => {
 				</div>
 			</div>
 
-			{/* Files list */}
-			{files.length > 0 && (
-				<div className='space-y-2'>
-					<p className='text-base font-semibold text-slate-800'>
-						Uploaded files ({files.length})
-					</p>
-					{files.map((file, i) => (
-						<div
-							key={i}
-							className='flex justify-between items-center p-3 bg-slate-50 rounded-xl'
-						>
-							<span className='text-sm font-medium text-slate-800 truncate max-w-[70%]'>
-								{file.name}
-							</span>
-							<Button
-								variant='ghost'
-								size='icon'
-								onClick={() => removeFile(i)}
-								className='text-slate-500 hover:text-red-600'
-							>
-								✕
-							</Button>
-						</div>
-					))}
+			{/* File display */}
+			{file && (
+				<div className='flex justify-between items-center p-3 bg-slate-50 rounded-xl'>
+					<span className='text-sm font-medium text-slate-800 truncate max-w-[70%]'>
+						{file.name}
+					</span>
 				</div>
 			)}
 

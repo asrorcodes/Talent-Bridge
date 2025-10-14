@@ -23,6 +23,7 @@ const YourSkills: React.FC<YourSkillsProps> = ({ formData, setFormData }) => {
 	const { data: allSkills, isLoading } = useSkills()
 	const [search, setSearch] = useState('')
 	const [showSuggestions, setShowSuggestions] = useState(false)
+	const [highlightedIndex, setHighlightedIndex] = useState(0)
 
 	const inputClass =
 		'w-full rounded-xl bg-white border border-[#E2E6F5] outline-none font-medium text-[16px] leading-[20px] text-[#697696]'
@@ -56,6 +57,7 @@ const YourSkills: React.FC<YourSkillsProps> = ({ formData, setFormData }) => {
 
 		setSearch('')
 		setShowSuggestions(false)
+		setHighlightedIndex(0)
 	}
 
 	const filteredSkills: Skill[] =
@@ -70,7 +72,7 @@ const YourSkills: React.FC<YourSkillsProps> = ({ formData, setFormData }) => {
 			: []
 
 	return (
-		<div className='flex flex-col md:flex-row items-start md:justify-between gap-8 md:gap-20 relative'>
+		<div className='flex flex-col xl:flex-row items-start xl:justify-between gap-8 xl:gap-20 relative'>
 			<ProfileMainHeading
 				title='Your skills'
 				description='This will help startups hone in on your strengths.'
@@ -86,11 +88,33 @@ const YourSkills: React.FC<YourSkillsProps> = ({ formData, setFormData }) => {
 						onChange={e => {
 							setSearch(e.target.value)
 							setShowSuggestions(true)
+							setHighlightedIndex(0)
 						}}
+						onFocus={() => setShowSuggestions(true)}
 						onKeyDown={e => {
-							if (e.key === 'Enter') {
+							if (!showSuggestions) return
+
+							if (e.key === 'ArrowDown') {
 								e.preventDefault()
-								addSkill()
+								setHighlightedIndex(prev =>
+									prev < filteredSkills.length ? prev + 1 : prev
+								)
+							} else if (e.key === 'ArrowUp') {
+								e.preventDefault()
+								setHighlightedIndex(prev => (prev > 0 ? prev - 1 : 0))
+							} else if (e.key === 'Enter') {
+								e.preventDefault()
+								if (
+									filteredSkills.length > 0 &&
+									highlightedIndex < filteredSkills.length
+								) {
+									// mavjud skill tanlash
+									const selectedSkill = filteredSkills[highlightedIndex]
+									addSkill(selectedSkill.name, selectedSkill.id)
+								} else {
+									// yangi skill qo'shish
+									addSkill()
+								}
 							}
 						}}
 						placeholder='e.g. Python, React'
@@ -103,10 +127,13 @@ const YourSkills: React.FC<YourSkillsProps> = ({ formData, setFormData }) => {
 							{isLoading ? (
 								<div className='p-3 text-sm text-gray-500'>Loading...</div>
 							) : filteredSkills.length > 0 ? (
-								filteredSkills.map(skill => (
+								filteredSkills.map((skill, index) => (
 									<div
-										key={skill.id}
-										className='px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm'
+										key={skill.id || skill.name}
+										className={`px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm ${
+											index === highlightedIndex ? 'bg-gray-200' : ''
+										}`}
+										onMouseEnter={() => setHighlightedIndex(index)}
 										onClick={() => addSkill(skill.name, skill.id)}
 									>
 										{skill.name}
@@ -114,7 +141,10 @@ const YourSkills: React.FC<YourSkillsProps> = ({ formData, setFormData }) => {
 								))
 							) : (
 								<div
-									className='px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm text-green-600'
+									className={`px-4 py-2 cursor-pointer hover:bg-gray-100 text-sm text-green-600 ${
+										highlightedIndex === 0 ? 'bg-gray-200' : ''
+									}`}
+									onMouseEnter={() => setHighlightedIndex(0)}
 									onClick={() => addSkill()}
 								>
 									Add "{search}"

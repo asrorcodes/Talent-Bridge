@@ -31,7 +31,6 @@ export interface WorkExperience {
 	endDate: string
 	isCurrent: boolean
 	description: string
-	displayOrder: number
 }
 
 export interface University {
@@ -55,7 +54,6 @@ export interface Education {
 	endDate: string
 	isCurrent: boolean
 	description: string
-	displayOrder: number
 }
 
 export interface Language {

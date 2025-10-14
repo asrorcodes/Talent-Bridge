@@ -1,65 +1,158 @@
-import Link from 'next/link'
+'use client'
+
 import React from 'react'
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { FaCheckCircle } from 'react-icons/fa'
+import { format } from 'date-fns'
+import { useStartAssessment } from '../hooks/useAssessments'
+
+interface Stage {
+	id: number
+	type: string
+	difficulty: string
+	timeLimitMinutes: number
+	completed: boolean | null
+}
 
 interface AssessmentModalProps {
-	isOpen: boolean
-	onClose: () => void
-	onStart: () => void
+	open: boolean
+	setOpen: (open: boolean) => void
+	assessment: {
+		id: number
+		name: string
+		jobTitle: string
+		deadline?: string
+		stages: Stage[]
+		totalScore?: number | null
+	}
+	tab: 'new' | 'inprogress' | 'completed'
 }
 
-const checklistItems = [
-	'Total stages: "3 Stages"',
-	'Estimated time: “~2.5 hours total”',
-	'You must complete each stage to unlock the next one',
-]
-
-const AssessmentModal: React.FC<AssessmentModalProps> = ({
-	isOpen,
-	onClose,
-	onStart,
+export const AssessmentModal: React.FC<AssessmentModalProps> = ({
+	open,
+	setOpen,
+	assessment,
+	tab,
 }) => {
-	if (!isOpen) return null
+	const totalStages = assessment.stages?.length || 0
+	const completedStages =
+		assessment.stages?.filter(s => s.completed === true)?.length || 0
+	const estimatedTime =
+		assessment.stages?.reduce((sum, s) => sum + (s.timeLimitMinutes || 0), 0) ||
+		0
+	const progressPercent =
+		totalStages > 0 ? Math.round((completedStages / totalStages) * 100) : 0
+
+	//  Deadline tekshirish
+	const isDeadlinePassed = !!(
+		assessment.deadline && new Date(assessment.deadline) < new Date()
+	)
+
+	//  Formatlangan deadline (agar mavjud bo‘lsa)
+	const formattedDeadline = assessment.deadline
+		? format(new Date(assessment.deadline), 'dd MMM yyyy, HH:mm')
+		: '—'
+
+	// hooks
+	const { mutate: startAssessment } = useStartAssessment()
 
 	return (
-		<div className='fixed inset-0 z-50 h-screen flex items-center justify-center bg-black bg-opacity-50'>
-			<div className='bg-white rounded-3xl px-10 py-12 w-[700px] max-w-full text-center shadow-xl space-y-9'>
-				<h2 className='text-[32px] font-semibold text-[#282F3D]'>
-					Frontend Developer — Level 1
-				</h2>
+		<Dialog open={open} onOpenChange={setOpen}>
+			<DialogContent
+				className={cn(
+					'w-[90%] sm:w-[600px] md:w-[717px] max-w-full p-6 sm:p-8 md:p-11 rounded-3xl bg-white'
+				)}
+			>
+				{/* Header */}
+				<DialogHeader>
+					<DialogTitle className='text-start text-2xl sm:text-3xl font-semibold text-slate-800 break-words'>
+						{assessment.jobTitle} — {assessment.name}
+					</DialogTitle>
+				</DialogHeader>
 
-				<ul className='space-y-4'>
-					{checklistItems.map((text, index) => (
-						<li
-							key={index}
-							className='flex items-center gap-3 bg-[#F4F6FC] border border-[#E2E6F5] rounded-xl px-4 py-3'
-						>
-							<FaCheckCircle className='text-[#07B012] text-xl' />
-							<p className='text-[#282F3D] text-base font-medium text-left'>
-								{text}
+				<div className='flex flex-col justify-start items-center gap-8 mt-6'>
+					{/* Info Cards */}
+					<div className='flex flex-col justify-start items-start gap-3 w-full'>
+						{[
+							{
+								label: `Total stages: ${totalStages}`,
+							},
+							{
+								label: `Completed stages: ${completedStages} (${progressPercent}%)`,
+							},
+							{
+								label: `Estimated time: ~${estimatedTime} min total`,
+							},
+							{
+								label: `Deadline: ${formattedDeadline}`,
+							},
+							{
+								label: 'You must complete each stage to unlock the next one.',
+							},
+						].map((item, i) => (
+							<Card
+								key={i}
+								className={cn(
+									'w-full px-3 py-2 sm:px-4 sm:py-3 bg-violet-50 border border-slate-200 rounded-xl shadow-sm flex items-start sm:items-center gap-2 sm:gap-3'
+								)}
+							>
+								<FaCheckCircle className='text-green-600 text-lg flex-shrink-0 mt-[2px]' />
+								<p className='text-slate-800 text-sm sm:text-base font-medium leading-tight'>
+									{item.label}
+								</p>
+							</Card>
+						))}
+
+						{/* Deadline expired holati */}
+						{isDeadlinePassed && (
+							<p className='text-red-600 font-medium text-sm sm:text-base mt-2'>
+								⚠️ The deadline has expired — you can no longer start this
+								assessment.
 							</p>
-						</li>
-					))}
-				</ul>
+						)}
+					</div>
 
-				<div className='flex gap-4'>
-					<button
-						className='w-1/2 py-3 rounded-xl bg-[#EBEFFA] text-[#282F3D] text-base font-medium'
-						onClick={onClose}
-					>
-						Back
-					</button>
-					<Link
-						href='/assessments/test'
-						className='w-1/2 py-3 rounded-xl bg-[#07B012] text-white text-base font-medium'
-						onClick={onStart}
-					>
-						Start Assessment
-					</Link>
+					{/* Buttons */}
+					<div className='w-full flex flex-col sm:flex-row justify-center items-stretch gap-3'>
+						<Button
+							variant='outline'
+							className='flex-1 h-11 sm:h-12 bg-indigo-50 text-slate-800 text-sm sm:text-base font-medium rounded-xl shadow-sm hover:bg-indigo-100'
+							onClick={() => setOpen(false)}
+						>
+							Back
+						</Button>
+
+						<Button
+							disabled={isDeadlinePassed}
+							className={cn(
+								'flex-1 h-11 sm:h-12 text-sm sm:text-base font-medium rounded-xl shadow-sm transition',
+								isDeadlinePassed
+									? 'bg-gray-300 text-gray-600 cursor-not-allowed'
+									: 'bg-green-600 text-white hover:bg-green-700'
+							)}
+							onClick={() => {
+								if (isDeadlinePassed) return
+								setOpen(false)
+								startAssessment(assessment.id)
+							}}
+						>
+							{isDeadlinePassed
+								? 'Deadline Expired'
+								: tab === 'new'
+								? 'Start Assessment'
+								: 'Continue Assessment'}
+						</Button>
+					</div>
 				</div>
-			</div>
-		</div>
+			</DialogContent>
+		</Dialog>
 	)
 }
-
-export default AssessmentModal

@@ -5,7 +5,7 @@ export const useProfile = () => {
 	return useQuery<Profile, Error>({
 		queryKey: ['profile'],
 		queryFn: fetchProfile,
-		staleTime: 1000 * 60 * 5,
+		staleTime: 3000,
 		refetchOnWindowFocus: false,
 	})
 }

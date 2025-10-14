@@ -32,28 +32,34 @@ const Steps: React.FC = () => {
 	]
 
 	return (
-		<div className='flex flex-col items-center w-full py-[120px] bg-[#F4F6FC]'>
+		<div className='flex flex-col items-center w-full py-12 md:py-20 lg:py-[120px] bg-[#F4F6FC] px-4 sm:px-6 lg:px-8'>
 			<div className='flex flex-col items-center max-w-[1200px] w-full min-[1500px]:max-w-[1440px]'>
-				<h2 className='text-[#282F3D] text-[48px] leading-[56px] font-[700]'>
+				<h2 className='text-[#282F3D] text-3xl sm:text-4xl md:text-5xl lg:text-[48px] leading-tight sm:leading-[48px] lg:leading-[56px] font-[700] text-center'>
 					How it works
 				</h2>
 
-				<p className='text-[#364057] text-[20px] font-[400] leading-[28px] pt-[20px] text-center max-w-[600px]'>
+				<p className='text-[#364057] text-base sm:text-lg md:text-[20px] font-[400] leading-relaxed sm:leading-[28px] pt-4 sm:pt-5 md:pt-[20px] text-center max-w-[90%] sm:max-w-[500px] md:max-w-[600px]'>
 					Bridging talent with leading companies, HR professionals, and career
 					opportunities.
 				</p>
 
-				<div className='flex items-start gap-[32px] flex-wrap justify-center pt-[80px]'>
+				<div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-[32px] pt-12 sm:pt-16 md:pt-20 lg:pt-[80px] w-full max-w-[90%] sm:max-w-[95%]'>
 					{steps.map((item, index) => (
 						<div
 							key={index}
-							className='flex flex-col items-center max-w-[276px] w-full h-[180px] text-center'
+							className='flex flex-col items-center w-full min-h-[180px] sm:min-h-[200px] text-center p-4 sm:p-0'
 						>
-							<Image src={item.icon} alt={item.title} />
-							<p className='text-[#282F3D] text-[22px] leading-[28px] font-[600] pt-[18px]'>
+							<div className='w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 flex items-center justify-center'>
+								<Image
+									src={item.icon}
+									alt={item.title}
+									className='w-full h-auto'
+								/>
+							</div>
+							<p className='text-[#282F3D] text-lg sm:text-xl md:text-[22px] leading-tight sm:leading-[26px] md:leading-[28px] font-[600] pt-3 sm:pt-4 md:pt-[18px]'>
 								{item.title}
 							</p>
-							<p className='text-[#697696] text-[14px] font-[400] leading-[20px] pt-[16px]'>
+							<p className='text-[#697696] text-sm sm:text-[14px] font-[400] leading-relaxed sm:leading-[20px] pt-3 sm:pt-4 md:pt-[16px]'>
 								{item.desc}
 							</p>
 						</div>

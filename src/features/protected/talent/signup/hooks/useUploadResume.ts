@@ -5,11 +5,11 @@ import { uploadResume } from '../api/filesApi'
 export const useUploadResume = () => {
 	return useMutation({
 		mutationFn: uploadResume,
-		onSuccess: data => {
-			toast.success(data.message || ' Resume uploaded successfully')
-		},
-		onError: () => {
-			toast.error('Resume upload failed')
-		},
+		// onSuccess: data => {
+		// 	toast.success(data.message || ' Resume uploaded successfully')
+		// },
+		// onError: () => {
+		// 	toast.error('Resume upload failed')
+		// },
 	})
 }

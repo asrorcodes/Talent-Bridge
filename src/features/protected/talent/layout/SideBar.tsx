@@ -16,7 +16,7 @@ const menuItems = [
 				fill='currentColor'
 				xmlns='http://www.w3.org/2000/svg'
 			>
-				<path d='M20.0402 6.82L14.2802 2.79C12.7102 1.69 10.3002 1.75 8.79023 2.92L3.78023 6.83C2.78023 7.61 1.99023 9.21 1.99023 10.47V17.37C1.99023 19.92 4.06023 22 6.61023 22H17.3902C19.9402 22 22.0102 19.93 22.0102 17.38V10.6C22.0102 9.25 21.1402 7.59 20.0402 6.82ZM12.7502 18C12.7502 18.41 12.4102 18.75 12.0002 18.75C11.5902 18.75 11.2502 18.41 11.2502 18V15C11.2502 14.59 11.5902 14.25 12.0002 14.25C12.4102 14.25 12.7502 14.59 12.7502 15V18Z' />
+				<path d='M20.0402 6.82L14.2802 2.79C12.7102 1.69 10.3002 1.75 8.79023 2.92L3.78023 6.83C2.78023 7.61 1.99023 9.21 1.99023 10.47V17.37C1.99023 19.92 4.06023 22 6.61023 22H17.3902C19.9402 22 22.0102 19.93 22.0102 17.38V10.6C22.0102 9.25 21.1402 7.59 20.0402 6.82ZM12.7502 18C12.7502 18.41 12.4102 18.75 12.0002 18.75C12.0002 18.75 12.0002 18.75 12.0002 18.75C11.5902 18.75 11.2502 18.41 11.2502 18V15C11.2502 14.59 11.5902 14.25 12.0002 14.25C12.4102 14.25 12.7502 14.59 12.7502 15V18Z' />
 			</svg>
 		),
 	},
@@ -101,31 +101,62 @@ const menuItems = [
 	},
 ]
 
+// Mobile Sidebar Component
+export const MobileSideBar = ({ onItemClick }: { onItemClick: () => void }) => {
+	const pathname = usePathname()
+
+	return (
+		<nav className='space-y-1 p-4'>
+			{menuItems.map(item => {
+				const isActive = pathname.startsWith(item.href)
+				return (
+					<Link
+						key={item.href}
+						href={item.href}
+						onClick={onItemClick}
+						className={`flex items-center gap-3 p-3 rounded-md transition-colors hover:text-[#282F3D] ${
+							isActive ? 'text-[#282F3D] bg-gray-100' : 'text-[#99A7C4]'
+						}`}
+					>
+						{item.icon}
+						<span className='font-medium text-base leading-6 tracking-[0.16px]'>
+							{item.label}
+						</span>
+					</Link>
+				)
+			})}
+		</nav>
+	)
+}
+
 const SideBar = () => {
 	const pathname = usePathname()
 
 	return (
-		<div className='w-64 min-h-screen p-4 max-lg:hidden'>
-			<nav className='space-y-2'>
-				{menuItems.map(item => {
-					const isActive = pathname.startsWith(item.href)
-					return (
-						<Link
-							key={item.href}
-							href={item.href}
-							className={`flex items-center gap-3 p-2 rounded-md transition-colors hover:text-[#282F3D] ${
-								isActive ? 'text-[#282F3D]' : 'text-[#99A7C4]'
-							}`}
-						>
-							{item.icon}
-							<span className='font-medium text-base leading-6 tracking-[0.16px]'>
-								{item.label}
-							</span>
-						</Link>
-					)
-				})}
-			</nav>
-		</div>
+		<>
+			{/* Desktop Sidebar */}
+			<div className='hidden lg:block w-64 min-h-screen p-4'>
+				<nav className='space-y-2'>
+					{menuItems.map(item => {
+						const isActive = pathname.startsWith(item.href)
+						return (
+							<Link
+								key={item.href}
+								href={item.href}
+								className={`flex items-center gap-3 p-2 rounded-md transition-colors hover:text-[#282F3D] ${
+									isActive ? 'text-[#282F3D]' : 'text-[#99A7C4]'
+								}`}
+							>
+								{item.icon}
+								<span className='font-medium text-base leading-6 tracking-[0.16px]'>
+									{item.label}
+								</span>
+							</Link>
+						)
+					})}
+				</nav>
+			</div>
+		</>
 	)
 }
 

@@ -21,7 +21,7 @@ const ProfieSocial = ({ formData, setFormData }: ProfieSocialProps) => {
 	}
 
 	return (
-		<div className='flex flex-col lg:flex-row items-start md:justify-between gap-8 md:gap-20'>
+		<div className='flex flex-col xl:flex-row items-start xl:justify-between gap-8 xl:gap-20'>
 			<ProfileMainHeading
 				title='Social Profiles'
 				description='Where can people find you online?'

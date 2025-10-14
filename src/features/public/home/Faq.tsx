@@ -43,52 +43,66 @@ const Faq: React.FC = () => {
 	]
 
 	return (
-		<div className='flex flex-col items-center w-full py-[120px]'>
-			<div className='flex items-start justify-between max-w-[1200px] w-full min-[1500px]:max-w-[1440px] max-sm:flex-col max-sm:gap-[40px]'>
-				<div className='max-w-[600px] w-full'>
-					<p className='py-[6px] px-[12px] rounded-full bg-[#F4F6FC] text-[#364057] text-[14px] font-[500] flex items-center gap-[2px] w-fit'>
-						<Image src={flash} alt='flash' width={16} height={16} />
+		<div className='flex flex-col items-center w-full py-12 md:py-20 lg:py-[120px] px-4 sm:px-6 lg:px-8'>
+			<div className='flex items-start justify-between max-w-[1200px] w-full min-[1500px]:max-w-[1440px] flex-col lg:flex-row gap-8 lg:gap-12'>
+				{/* Left Section - Header */}
+				<div className='w-full lg:max-w-[500px] xl:max-w-[600px]'>
+					<div className='py-2 px-3 sm:py-[6px] sm:px-[12px] rounded-full bg-[#F4F6FC] text-[#364057] text-xs sm:text-sm md:text-[14px] font-[500] flex items-center gap-1 sm:gap-[2px] w-fit'>
+						<Image
+							src={flash}
+							alt='flash'
+							width={14}
+							height={14}
+							className='w-3 h-3 sm:w-4 sm:h-4'
+						/>
 						FAQ
-					</p>
-					<h2 className='text-[#282F3D] text-[48px] leading-[56px] font-[700] pt-4'>
+					</div>
+					<h2 className='text-[#282F3D] text-2xl sm:text-3xl md:text-4xl lg:text-[48px] leading-7 sm:leading-9 md:leading-[52px] lg:leading-[56px] font-[700] pt-3 sm:pt-4 lg:pt-4'>
 						Everything you need to know in one place
 					</h2>
 				</div>
 
-				<div className='space-y-[4px] max-w-full'>
+				{/* Right Section - FAQ Items */}
+				<div className='space-y-3 sm:space-y-[4px] w-full lg:max-w-[500px] xl:max-w-[634px]'>
 					{faqs.map((faq, index) => (
 						<div
 							key={index}
-							className={`cursor-pointer rounded-[12px] px-[20px] py-[16px] w-[634px] bg-[#F4F6FC] border border-[#FFFFFF0D] transition-all duration-300 ease-in-out overflow-hidden ${
+							className={`cursor-pointer rounded-lg sm:rounded-[12px] px-4 sm:px-5 lg:px-[20px] py-3 sm:py-4 lg:py-[16px] w-full bg-[#F4F6FC] border border-[#FFFFFF0D] transition-all duration-300 ease-in-out overflow-hidden ${
 								activeIndex === index
 									? 'max-h-[500px]'
-									: 'max-h-[56px] max-sm:max-h-[76px]'
-							} max-sm:max-w-[300px] max-sm:w-full sm:max-w-[634px] sm:w-full`}
+									: 'max-h-[60px] sm:max-h-[56px]'
+							}`}
 						>
 							<div
-								className='flex justify-between items-center'
+								className='flex justify-between items-start gap-3 sm:gap-4'
 								onClick={() => toggleFaq(index)}
 							>
-								<p className='text-[#282F3D] text-[18px] font-[500] leading-[28px]'>
+								<p className='text-[#282F3D] text-sm sm:text-base lg:text-[18px] font-[500] leading-5 sm:leading-8  flex-1'>
 									{faq.question}
 								</p>
-								<Image
-									src={arrow}
-									alt='arrow'
-									width={24}
-									height={24}
-									className={`transition-all duration-200 ${
+								<div
+									className={`flex-shrink-0 transition-all duration-200 mt-1 ${
 										activeIndex === index ? 'rotate-180' : 'rotate-0'
 									}`}
-								/>
+								>
+									<Image
+										src={arrow}
+										alt='arrow'
+										width={20}
+										height={20}
+										className='w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6'
+									/>
+								</div>
 							</div>
 
 							<div
-								className={`transition-opacity duration-300 ${
-									activeIndex === index ? 'opacity-100 pt-[12px]' : 'opacity-0'
+								className={`transition-all duration-300 ${
+									activeIndex === index
+										? 'opacity-100 pt-3 sm:pt-[12px] max-h-[1000px]'
+										: 'opacity-0 max-h-0 overflow-hidden'
 								}`}
 							>
-								<p className='text-[#364057] text-[16px] font-[500] leading-[24px]'>
+								<p className='text-[#364057] text-sm sm:text-[16px] font-[400] sm:font-[500] leading-5 sm:leading-6 lg:leading-[24px]'>
 									{faq.answer}
 								</p>
 							</div>
