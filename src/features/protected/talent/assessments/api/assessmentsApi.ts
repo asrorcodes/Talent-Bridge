@@ -20,4 +20,28 @@ export const assessmentsApi = {
 		)
 		return response.data
 	},
+
+	submitTest: async (
+		assessmentId: number,
+		stageId: number,
+		payload: SubmitTestRequest
+	) => {
+		const response = await axiosInstance.post(
+			`/talent/assessments/${assessmentId}/stages/${stageId}/submit`,
+			payload
+		)
+		return response.data
+	},
+
+	submitTheory: async (
+		assessmentId: number,
+		stageId: number,
+		payload: SubmitTheoryRequest
+	) => {
+		const response = await axiosInstance.post(
+			`/talent/assessments/${assessmentId}/stages/${stageId}/submit`,
+			payload
+		)
+		return response.data
+	},
 }

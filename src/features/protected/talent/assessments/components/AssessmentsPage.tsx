@@ -4,20 +4,14 @@ import React, { useState } from 'react'
 import { useAssessments } from '../hooks/useAssessments'
 import { AssessmentTabs } from './AssessmentTabs'
 import { AssessmentTab } from '../types/assessment'
+import AssessmentsPageSkeleton from './ui/AssessmentsPageSkeleton'
 
 const AssessmentsPage: React.FC = () => {
 	const [activeTab, setActiveTab] = useState<AssessmentTab>('new')
 	const { categorizedAssessments, isLoading, error } = useAssessments()
 
 	if (isLoading) {
-		return (
-			<div className='min-h-screen flex items-center justify-center bg-gray-50'>
-				<div className='text-center'>
-					<div className='animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto'></div>
-					<p className='mt-4 text-gray-600'>Loading assessments...</p>
-				</div>
-			</div>
-		)
+		return <AssessmentsPageSkeleton />
 	}
 
 	if (error) {

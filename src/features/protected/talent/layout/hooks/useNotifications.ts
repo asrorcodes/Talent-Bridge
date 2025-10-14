@@ -15,7 +15,7 @@ export const useNotifications = (page = 0, size = 10) => {
 	const { data: count = 0, isLoading: countLoading } = useQuery({
 		queryKey: ['notifications-count'],
 		queryFn: notificationsApi.getCount,
-		refetchInterval: 10000,
+		// refetchInterval: 10000,
 	})
 
 	const markAsReadMutation = useMutation({
