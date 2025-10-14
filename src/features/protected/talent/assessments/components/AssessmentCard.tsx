@@ -6,13 +6,6 @@ import { Assessment } from '../types/assessment'
 import { Button } from '@/components/ui/button'
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar'
 import 'react-circular-progressbar/dist/styles.css'
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from '@/components/ui/dialog'
 import { Card, CardContent } from '@/components/ui/card'
 import { StageProgress } from './StageProgress'
 import { AssessmentModal } from './AssessmentModal'
@@ -97,8 +90,14 @@ export const AssessmentCard: React.FC<{
 							<div className='flex justify-center pt-4'>
 								<div className='w-20 h-20'>
 									<CircularProgressbar
-										value={assessment.totalScore}
-										text={`${assessment.totalScore}%`}
+										value={Math.min(
+											100,
+											Math.max(0, Number(assessment.totalScore))
+										)}
+										text={`${Math.min(
+											100,
+											Math.max(0, Number(assessment.totalScore))
+										).toFixed(1)}%`}
 										strokeWidth={10}
 										styles={buildStyles({
 											pathColor: '#07B012',

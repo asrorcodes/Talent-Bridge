@@ -77,13 +77,13 @@ const ProfileDropdown: React.FC<Props> = ({ profile }) => {
 							/>
 							<div className='flex-1'>
 								<h3 className='font-medium text-sm sm:text-base'>
-									{profile.firstName} {profile.lastName}
+									{profile?.firstName} {profile?.lastName}
 								</h3>
 								<p className='text-xs text-gray-500 truncate'>
-									{profile.email}
+									{profile?.email}
 								</p>
 								<p className='text-[11px] text-gray-400 truncate'>
-									{profile.roles?.[0]?.name || 'User'}
+									{profile?.roles?.[0]?.name || 'User'}
 								</p>
 							</div>
 						</div>

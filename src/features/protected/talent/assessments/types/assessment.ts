@@ -11,6 +11,9 @@ export interface AssessmentStage {
 	startTime: string | null
 	endTime: string | null
 	questions?: any[]
+
+	assessmentCompleted?: boolean
+	totalScore?: number | null
 }
 
 export interface Assessment {
