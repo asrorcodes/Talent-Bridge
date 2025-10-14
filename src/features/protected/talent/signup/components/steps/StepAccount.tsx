@@ -120,7 +120,6 @@ const StepAccount: React.FC<StepAccountProps> = ({ onNext }) => {
 
 	return (
 		<form className='space-y-4 mt-6' onSubmit={handleSubmit}>
-			{/* Name fields */}
 			<div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
 				{renderInput('text', 'Enter your first name', firstName, e =>
 					setFirstName(e.target.value)
@@ -224,39 +223,7 @@ const StepAccount: React.FC<StepAccountProps> = ({ onNext }) => {
 					>
 						{step1Mutation.isPending ? 'Sending...' : 'Continue'}
 					</button>
-				</>
-			) : (
-				<>
-					{/* OTP */}
-					<p className='text-center font-medium text-[#282F3D]'>
-						Enter the 6-digit code sent to{' '}
-						<span className='font-semibold'>{email}</span>
-					</p>
-
-					<OtpInput value={otp} onChange={setOtp} length={6} />
-
-					<button
-						type='submit'
-						disabled={!isFormValid || verifyEmailMutation.isPending}
-						className={`w-full mt-6 py-3 text-white rounded-[12px] font-medium text-[16px] transition-all duration-300 ${
-							isFormValid ? 'bg-[#07B012]' : 'bg-[#07B01280] cursor-not-allowed'
-						}`}
-					>
-						{verifyEmailMutation.isPending
-							? 'Verifying...'
-							: 'Verify & Continue'}
-					</button>
-
-					<button
-						type='button'
-						onClick={() => setShowOtp(false)}
-						className='w-full mt-2 py-3 bg-gray-200 rounded-[12px] font-medium text-[16px]'
-					>
-						Back
-					</button>
-				</>
-
-			)}
+			
 
 			{/* Password */}
 			{renderInput(
