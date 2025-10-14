@@ -120,7 +120,6 @@ const StepAccount: React.FC<StepAccountProps> = ({ onNext }) => {
 
 	return (
 		<form className='space-y-4 mt-6' onSubmit={handleSubmit}>
-			{/* Name fields */}
 			<div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
 				{renderInput('text', 'Enter your first name', firstName, e =>
 					setFirstName(e.target.value)
@@ -130,14 +129,101 @@ const StepAccount: React.FC<StepAccountProps> = ({ onNext }) => {
 				)}
 			</div>
 
-			{/* Email */}
-			{renderInput(
-				'email',
-				'Enter your email',
-				email,
-				e => setEmail(e.target.value),
-				FaEnvelope
-			)}
+					{/* Email */}
+					{renderInput(
+						'email',
+						'Enter your email',
+						email,
+						e => setEmail(e.target.value),
+						FaEnvelope
+					)}
+
+					{/* Password */}
+					{renderInput(
+						'password',
+						'Password',
+						password,
+						e => setPassword(e.target.value),
+						FaLock,
+						{
+							isPassword: true,
+							toggleShow: () => setShowPassword(!showPassword),
+							show: showPassword,
+						}
+					)}
+
+					{renderInput(
+						'password',
+						'Confirm password',
+						confirmPassword,
+						e => setConfirmPassword(e.target.value),
+						FaLock,
+						{
+							isPassword: true,
+							toggleShow: () => setShowConfirmPassword(!showConfirmPassword),
+							show: showConfirmPassword,
+						}
+					)}
+
+					{/* Country input */}
+					<div className='relative'>
+						{renderInput(
+							'text',
+							'Search for your country',
+							country,
+							e => {
+								setCountry(e.target.value)
+								
+								setIsDropdownOpen(true) // har typingda ochish
+							},
+							FaMapMarkerAlt
+						)}
+
+						{isDropdownOpen && (
+							<ul className='absolute z-20 w-full bg-white border rounded max-h-44 overflow-y-auto mt-1 shadow-md'>
+								{countriesLoading ? (
+									<li className='flex justify-center py-3'>
+										<Loader2 className='animate-spin w-5 h-5 text-green-500' />
+									</li>
+								) : countries && countries.length > 0 ? (
+									countries.map(c => (
+										<li
+											key={c.id}
+											className='px-3 py-2 hover:bg-green-100 cursor-pointer'
+											onMouseDown={() => {
+												// onClick o‘rniga
+												setCountry(c.name)
+												setIsDropdownOpen(false)
+											}}
+										>
+											{c.name}
+										</li>
+									))
+								) : (
+									<li className='px-3 py-2 text-gray-400'>No results</li>
+								)}
+							</ul>
+						)}
+					</div>
+
+					{/* Terms */}
+					<p className='text-center text-[12px] text-[#697696] pt-6 px-6'>
+						By registering or continuing, you agree to the{' '}
+						<span className='text-[#07B012]'>privacy policy</span> and consent
+						to the processing of your personal data.
+					</p>
+
+					{/* Submit */}
+					<button
+						type='submit'
+						disabled={!isFormValid || step1Mutation.isPending}
+						className={`w-full py-3 text-white rounded-[12px] font-medium text-[16px] transition-all duration-300 ${
+							isFormValid ? 'bg-[#07B012]' : 'bg-[#07B01280] cursor-not-allowed'
+						}`}
+					>
+						{step1Mutation.isPending ? 'Sending...' : 'Continue'}
+					</button>
+			
 
 			{/* Password */}
 			{renderInput(

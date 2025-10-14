@@ -1,118 +1,123 @@
-'use client'
-import React, { useState } from 'react'
-import registerEmail from '@/assets/icons/registerEmail.svg'
-import registerPassword from '@/assets/icons/registerPassword.svg'
-import { FaEye, FaEyeSlash } from 'react-icons/fa'
+"use client";
+import React, { useState } from "react";
+import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { useLogin } from "../hooks/useLogin";
 
-const LoginForm = ({
-	firstName,
-	lastName,
-	companyEmail,
-	password,
-	confirmPassword,
-	setFirstName,
-	setLastName,
-	setCompanyEmail,
-	setPassword,
-	setConfirmPassword,
-}: any) => {
-	const [showPassword, setShowPassword] = useState(false)
-	const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+const LoginForm = ({ goToForgot }: { goToForgot: () => void }) => {
+  const router = useRouter();
 
-	const renderInput = (
-		type: string,
-		placeholder: string,
-		value: string,
-		onChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
-		className = '',
-		icon?: string
-	) => (
-		<input
-			type={type}
-			placeholder={placeholder}
-			value={value}
-			onChange={onChange}
-			style={
-				icon
-					? {
-							backgroundImage: `url(${icon})`,
-							backgroundRepeat: 'no-repeat',
-							backgroundPosition: '16px center',
-							paddingLeft: '45px',
-					  }
-					: undefined
-			}
-			className={`py-[14px] px-[16px] w-full bg-white rounded-[12px] border border-[#E2E6F5] focus:outline-[#99A7C4] placeholder:text-[#697696] ${className}`}
-		/>
-	)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const { mutate: loginMutate, isPending, error } = useLogin();
 
-	return (
-		<div className='pt-[28px] flex flex-col items-end w-full'>
-			{renderInput('text', 'Enter your first name', firstName, e =>
-				setFirstName(e.target.value)
-			)}
+  const isFormValid = email.trim() !== "" && password.trim() !== "";
 
-			{renderInput(
-				'text',
-				'Enter your last name',
-				lastName,
-				e => setLastName(e.target.value),
-				'mt-4'
-			)}
+  const validateEmail = (email: string) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-			{renderInput(
-				'email',
-				'Enter your company email',
-				companyEmail,
-				e => setCompanyEmail(e.target.value),
-				'mt-4',
-				registerEmail.src
-			)}
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
 
-			<select className='py-[14px] px-[16px] mt-4 w-full bg-white rounded-[12px] border border-[#E2E6F5] focus:outline-[#99A7C4] text-[#697696]'>
-				<option value=''>Select a country</option>
-				<option value='us'>United States</option>
-				<option value='uk'>United Kingdom</option>
-				<option value='uz'>Uzbekistan</option>
-			</select>
+    if (!validateEmail(email)) {
+      toast.error("Invalid email format!");
+      return;
+    }
 
-			{/* Password input with eye icon */}
-			<div className='relative w-full mt-4'>
-				{renderInput(
-					showPassword ? 'text' : 'password',
-					'Create your password',
-					password,
-					e => setPassword(e.target.value),
-					'pr-10',
-					registerPassword.src
-				)}
-				<div
-					className='absolute right-4 top-1/2 -translate-y-1/2 text-[#697696] cursor-pointer'
-					onClick={() => setShowPassword(!showPassword)}
-				>
-					{showPassword ? <FaEye size={20} /> : <FaEyeSlash size={20} />}
-				</div>
-			</div>
+    if (password.trim().length < 6) {
+      toast.error("Password must be at least 6 characters!");
+      return;
+    }
 
-			{/* Confirm password input with eye icon */}
-			<div className='relative w-full mt-4'>
-				{renderInput(
-					showConfirmPassword ? 'text' : 'password',
-					'Confirm your password',
-					confirmPassword,
-					e => setConfirmPassword(e.target.value),
-					'pr-10',
-					registerPassword.src
-				)}
-				<div
-					className='absolute right-4 top-1/2 -translate-y-1/2 text-[#697696] cursor-pointer'
-					onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-				>
-					{showConfirmPassword ? <FaEye size={20} /> : <FaEyeSlash size={20} />}
-				</div>
-			</div>
-		</div>
-	)
-}
+    loginMutate(
+      { email, password },
+      {
+        onSuccess: () => {
+          toast.success("Login successful!");
+          router.push("/hr/dashboard");
+        },
+        onError: (err: any) => {
+          toast.error(err?.response?.data?.message || "Login failed!");
+        },
+      }
+    );
+  };
 
-export default LoginForm
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="pt-[28px] w-full flex flex-col justify-between gap-10"
+    >
+      <div className="flex flex-col gap-5">
+        {/* Email */}
+        <div className="relative w-full group">
+          <input
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full rounded-xl border border-[#E2E6F5] bg-white py-4 px-4 pl-12 text-[16px]
+              shadow-sm transition-all duration-200
+              focus:outline-none focus:ring-2 focus:ring-[#07B012] focus:border-[#07B012]
+              placeholder:text-[#99A7C4] group-hover:shadow-md"
+          />
+          <FaEnvelope
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#99A7C4] group-focus-within:text-[#07B012]"
+            size={20}
+          />
+        </div>
+
+        {/* Password */}
+        <div className="relative w-full group">
+          <input
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded-xl border border-[#E2E6F5] bg-white py-4 px-4 pl-12 pr-12 text-[16px]
+              shadow-sm transition-all duration-200
+              focus:outline-none focus:ring-2 focus:ring-[#07B012] focus:border-[#07B012]
+              placeholder:text-[#99A7C4] group-hover:shadow-md"
+          />
+          <FaLock
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#99A7C4] group-focus-within:text-[#07B012]"
+            size={20}
+          />
+          <div
+            className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[#99A7C4] hover:text-[#07B012]"
+            onClick={() => setShowPassword((prev) => !prev)}
+          >
+            {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+          </div>
+        </div>
+
+        {/* Forgot Password */}
+        <button
+          type="button"
+          onClick={goToForgot}
+          className="text-[#07B012] font-semibold hover:underline self-end text-[15px]"
+        >
+          Forgot password?
+        </button>
+      </div>
+
+      {/* Submit */}
+      <button
+        type="submit"
+        disabled={!isFormValid || isPending}
+        className={`w-full py-4 text-white rounded-xl font-semibold text-[16px] shadow-md transition-all duration-200 
+          ${
+            !isFormValid || isPending
+              ? "bg-[#07B01266] cursor-not-allowed"
+              : "bg-[#07B012] hover:bg-[#05930F] hover:shadow-lg"
+          }`}
+      >
+        {isPending ? "Signing in..." : "Sign in"}
+      </button>
+    </form>
+  );
+};
+
+export default LoginForm;

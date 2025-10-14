@@ -1,15 +1,15 @@
-'use client'
+"use client";
 
-import JobsCard from './JobsCard'
-import ScheduleCard from './ScheduleCard'
+import JobCard from "../../jobs/components/JobCard";
+import ScheduleCard from "./ScheduleCard";
 
 const DashboardPage = () => {
-	return (
-		<section className='w-full flex flex-col gap-5 lg:flex-row'>
-			<JobsCard />
-			<ScheduleCard />
-		</section>
-	)
-}
+  return (
+    <section className="w-full flex flex-col gap-5 lg:flex-row">
+      <JobCard hasAssessment={true} />
+      <ScheduleCard />
+    </section>
+  );
+};
 
-export default DashboardPage
+export default DashboardPage;
