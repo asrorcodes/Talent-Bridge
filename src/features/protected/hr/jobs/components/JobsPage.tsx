@@ -13,6 +13,8 @@ import { FiSearch } from "react-icons/fi";
 import { useState } from "react";
 import JobCard from "./JobCard";
 import JobCreateModal from "./create-job/JobCreateModal"; // Adjust the import path as needed
+import { FaCalendarCheck } from "react-icons/fa";
+import { FaNoteSticky } from "react-icons/fa6";
 
 const filterOptions = [
   "Location",
@@ -23,13 +25,23 @@ const filterOptions = [
 
 const JobsPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const [selectedButton, setSelectedButton] = useState("withAssesment");
+  const [hasAssessment, setHasAssessment] = useState(true);
   const handleOpenModal = () => {
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
+  };
+
+  const selectWith = () => {
+    setSelectedButton("withAssesment");
+    setHasAssessment(true);
+  };
+  const selectWithOut = () => {
+    setSelectedButton("withOutAssesment");
+    setHasAssessment(false);
   };
 
   return (
@@ -71,11 +83,33 @@ const JobsPage: React.FC = () => {
             </Select>
           ))}
         </div>
+        <div className="flex items-center gap-5">
+          <div
+            onClick={selectWith}
+            className={`flex gap-2 items-center border-b-2 border-green-500 p-3 ${
+              selectedButton === "withAssesment" ? "font-bold" : "text-gray-500"
+            }`}
+          >
+            <FaNoteSticky />
+            <button>Jobs with assessments</button>
+          </div>
+          <div
+            onClick={selectWithOut}
+            className={`flex gap-2 items-center border-b-2 border-green-500 p-3 ${
+              selectedButton === "withOutAssesment"
+                ? "font-bold"
+                : "text-gray-500"
+            }`}
+          >
+            <FaCalendarCheck />
+            <button>Jobs without assessments</button>
+          </div>
+        </div>
       </div>
 
       {/* Job Cards */}
       <div className="grid grid-cols-1 gap-4 mt-4">
-        <JobCard />
+        <JobCard hasAssessment={hasAssessment} />
       </div>
 
       {/* Modal Overlay */}

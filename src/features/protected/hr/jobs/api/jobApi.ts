@@ -1,6 +1,7 @@
 import axiosInstance from "@/shared/api/axiosInstance";
 
 export type SearchJobsPayload = {
+  hasAssessment: boolean;
   page: number;
   size: number;
 };
@@ -42,3 +43,6 @@ export const jobDetail = async (id: number) => {
   const res = await axiosInstance.post(`/hr/jobs/${id}/details`, {});
   return res.data;
 };
+
+
+

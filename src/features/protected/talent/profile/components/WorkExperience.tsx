@@ -58,7 +58,6 @@ const WorkExperience = ({ formData }: WorkExperienceProps) => {
 
 	const handleSave = () => {
 		// Bu yerda API chaqiruvi yoki state yangilash bo'ladi
-		console.log('Saving new experience:', newExperience)
 		setIsAdding(false)
 		setNewExperience({
 			jobTitle: '',

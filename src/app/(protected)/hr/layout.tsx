@@ -53,7 +53,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <SideBar />
         <main className="flex-1">{children}</main>
       </div>
-      {pathname === "/hr/dashboard" || <AssessmentOptions />}
+      {/* {pathname === "/hr/dashboard" || <AssessmentOptions />} */}
     </div>
   );
 }

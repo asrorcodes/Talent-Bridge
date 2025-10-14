@@ -3,17 +3,18 @@
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import trash from "@/assets/icons/trash.svg";
-import edit from "@/assets/icons/edit.svg";
 import { useSearchJobs } from "../hooks/useJob";
-import InfoBox from "../../dashboard/components/InfoBox";
 import { FaMoneyBill, FaSuitcase } from "react-icons/fa";
 import { deleteJob } from "../api/jobApi";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-
-const JobCard = () => {
+type JobCardProps = {
+  hasAssessment?: any; // ❗️ optional qilib qo‘ydik
+};
+const JobCard = ({ hasAssessment }: JobCardProps) => {
   const router = useRouter();
   const { data, isLoading, isError, refetch } = useSearchJobs({
+    hasAssessment: hasAssessment,
     page: 0,
     size: 100,
   });
@@ -45,20 +46,26 @@ const JobCard = () => {
     }
   };
 
+  const redirectUrl = (id: number) => {
+    hasAssessment
+      ? router.push(`/hr/jobs/${id}`)
+      : router.push(`/hr/jobs/withoutAssesment/${id}`);
+  };
+
   return (
     <div className="space-y-5 w-full rounded-2xl">
       {jobs.map((job: any, index: any) => (
         <Card
-          onClick={() => router.push(`/hr/jobs/${job.id}`)}
+          onClick={() => redirectUrl(job?.id)}
           key={index}
           className="bg-white rounded-2xl p-5 border border-[#E2E6F5] relative shadow-[0_0_1px_0_#1C293D14]"
         >
           <div className="absolute top-4 right-4 flex gap-2">
-            <button className="p-2 rounded-[10px] bg-[#EBEFFA]">
-              <Image src={edit} alt="edit" />
-            </button>
             <button
-              onClick={() => deletejobs(job.id)}
+              onClick={(e) => {
+                e.stopPropagation(); // ✅ Card click ishlamaydi
+                deletejobs(job.id);
+              }}
               className="p-2 rounded-[10px] bg-[#E800001A]"
             >
               <Image src={trash} alt="trash" />
@@ -105,6 +112,8 @@ const JobCard = () => {
           </CardContent>
         </Card>
       ))}
+
+      {/* {!hasAssessment && <AssessmentOptions />} */}
     </div>
   );
 };

@@ -144,7 +144,7 @@ const TalentCard = () => {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 mt-5">
       {talents.map((talent) => (
         <div
           key={talent.userId}
@@ -155,13 +155,9 @@ const TalentCard = () => {
               : ""
           }`}
         >
-          <Checkbox
-            checked={selectedTalents.includes(talent.userId)}
-            onCheckedChange={() => handleTalentSelect(talent.userId)}
-            className="data-[state=checked]:bg-green-600 data-[state=checked]:border-green-600 mt-1"
-          />
+         
 
-          <div className="flex-1">
+          <div className="flex-1 mt-1">
             {/* Header */}
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-4">
@@ -200,32 +196,29 @@ const TalentCard = () => {
                   <p className="text-sm text-[#697696] font-medium">
                     Experience
                   </p>
-                  <div className="flex items-center gap-2 mt-2 text-sm text-[#282F3D] font-semibold">
+                  <div className="flex items-center gap-2 mt-2 text-sm border-[#32C949] font-semibold">
                     <FaSuitcase className="text-[#32C949]" />
                     <span>{talent.yearsOfExperience} years</span>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="w-full px-5 py-3 bg-blue-50 border-l-4 border-blue-500 rounded-xl">
+              <Card className="w-full px-5 py-3 bg-[#07B0120D] border-l-4 border-[#32C949] rounded-xl">
                 <CardContent className="p-0">
                   <p className="text-sm text-[#697696] font-medium">Location</p>
-                  <div className="flex items-center gap-2 mt-2 text-sm text-[#282F3D] font-semibold">
-                    <FaMapMarkerAlt className="text-blue-500" />
+                  <div className="flex items-center gap-2 mt-2 text-sm border-[#32C949] font-semibold">
+                    <FaMapMarkerAlt className="text-[#32C949]" />
                     <span>{talent.countryName}</span>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="w-full px-5 py-3 bg-purple-50 border-l-4 border-purple-500 rounded-xl">
+              <Card className="w-full px-5 py-3 bg-[#07B0120D] border-l-4 border-[#32C949] rounded-xl">
                 <CardContent className="p-0">
-                  <p className="text-sm text-[#697696] font-medium">Roles</p>
+                  <p className="text-sm text-[#697696] font-medium">Role</p>
                   <div className="flex items-center gap-2 mt-2 text-sm text-[#282F3D] font-semibold">
-                    <FaStar className="text-purple-500" />
-                    <span>
-                      {talent.roles.length} role
-                      {talent.roles.length > 1 ? "s" : ""}
-                    </span>
+                    <FaStar className="text-[#32C949]" />
+                    <span>{talent.roles[0].name}</span>
                   </div>
                 </CardContent>
               </Card>

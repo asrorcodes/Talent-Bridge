@@ -90,9 +90,10 @@ export default function StepTwo({
 
   const isSalaryValid = () => validateSalary() === "";
 
-  const isSubmitDisabled = isSubmitting || 
-    !jobTitle.trim() || 
-    !jobDescription.trim() || 
+  const isSubmitDisabled =
+    isSubmitting ||
+    !jobTitle.trim() ||
+    !jobDescription.trim() ||
     !isSalaryValid();
 
   return (
@@ -188,7 +189,7 @@ export default function StepTwo({
           disabled={isSubmitDisabled}
           className="px-6 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isSubmitting ? "Submitting..." : "Submit ✅"}
+          {isSubmitting ? "Submitting..." : "Submit "}
         </button>
       </div>
     </div>

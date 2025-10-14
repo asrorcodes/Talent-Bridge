@@ -3,6 +3,7 @@
 import { useState } from "react";
 import StepOne from "./StepOne";
 import StepTwo from "./StepTwo";
+import JobCreateSuccess from "./JobCreateSuccess"; // ✅ qo‘shildi
 import { createJob, type CreateJobPayload } from "../../api/jobApi";
 
 interface FormData {
@@ -18,8 +19,8 @@ interface FormData {
 export default function JobCreateModal() {
   const [step, setStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false); // ✅ yangi holat
 
-  // ✅ barcha step ma'lumotlarini shu yerda saqlaymiz
   const [formData, setFormData] = useState<FormData>({
     roleId: 0,
     skills: [],
@@ -30,7 +31,6 @@ export default function JobCreateModal() {
     maxSalary: 0,
   });
 
-  // ✅ Har bir stepda kelgan data-ni yangilovchi funksiya
   const updateFormData = (newData: Partial<FormData>) => {
     setFormData((prev) => ({ ...prev, ...newData }));
   };
@@ -48,10 +48,10 @@ export default function JobCreateModal() {
         minSalary: fullData.minSalary,
         maxSalary: fullData.maxSalary,
       };
-      console.log("📤 API ga yuborilayotgan data:", payload);
+
       await createJob(payload);
-      console.log("Job created successfully");
-      // Optionally: close modal, reset form, show success message
+
+      // Formani tozalaymiz
       setStep(1);
       setFormData({
         roleId: 0,
@@ -62,33 +62,40 @@ export default function JobCreateModal() {
         minSalary: 0,
         maxSalary: 0,
       });
+
+      // ✅ Success modalni ochamiz
+      setIsSuccess(true);
     } catch (error) {
-      console.error("Error creating job:", error);
-      // Optionally: show error message
+      console.error("❌ Error creating job:", error);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="w-[1000px] h-[600px] bg-white rounded-xl p-6 overflow-y-auto">
-      {step === 1 && (
-        <StepOne
-          data={formData}
-          onNext={() => setStep(2)}
-          onBack={() => {}}
-          updateData={updateFormData}
-        />
-      )}
-      {step === 2 && (
-        <StepTwo
-          data={formData}
-          onBack={() => setStep(1)}
-          onSubmit={handleSubmit}
-          updateData={updateFormData}
-          isSubmitting={isSubmitting}
-        />
-      )}
+    <div className="relative">
+      <div className="w-[1000px] h-[600px] bg-white rounded-xl p-6 overflow-y-auto">
+        {step === 1 && (
+          <StepOne
+            data={formData}
+            onNext={() => setStep(2)}
+            onBack={() => {}}
+            updateData={updateFormData}
+          />
+        )}
+        {step === 2 && (
+          <StepTwo
+            data={formData}
+            onBack={() => setStep(1)}
+            onSubmit={handleSubmit}
+            updateData={updateFormData}
+            isSubmitting={isSubmitting}
+          />
+        )}
+      </div>
+
+      {/* ✅ JobCreateSuccess modali */}
+      {isSuccess && <JobCreateSuccess onClose={() => setIsSuccess(false)} />}
     </div>
   );
 }
