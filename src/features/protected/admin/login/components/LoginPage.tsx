@@ -1,17 +1,22 @@
 'use client'
 import React from 'react'
-import { Toaster } from 'react-hot-toast'
 import LoginBanner from './LoginBanner'
 import LoginForm from './LoginForm'
 import Link from 'next/link'
+import { IoChevronBack } from 'react-icons/io5'
 
 const LoginPage = () => {
 	return (
 		<div className='flex h-screen bg-white'>
-			<Toaster position='top-right' reverseOrder={false} />
 			<LoginBanner />
 			<div className='flex-1 overflow-y-auto'>
 				<div className='max-w-[600px] mx-auto lg:py-[64px] py-4 px-5 flex flex-col min-h-screen'>
+					<Link
+						href='/'
+						className='w-9 h-9 bg-[#EBEFFA] rounded-[16px] flex items-center justify-center'
+					>
+						<IoChevronBack className='text-xl text-[#99A7C4]' />
+					</Link>
 					<div className='flex-grow'>
 						<h2 className='text-[#282F3D] text-[28px] font-[700] mt-[28px]'>
 							Welcome back!

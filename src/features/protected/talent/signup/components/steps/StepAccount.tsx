@@ -260,7 +260,8 @@ const StepAccount: React.FC<StepAccountProps> = ({ onNext }) => {
 					country,
 					e => {
 						setCountry(e.target.value)
-						setIsDropdownOpen(true)
+
+						setIsDropdownOpen(true) // har typingda ochish
 					},
 					FaMapMarkerAlt
 				)}
@@ -277,6 +278,7 @@ const StepAccount: React.FC<StepAccountProps> = ({ onNext }) => {
 									key={c.id}
 									className='px-3 py-2 hover:bg-green-100 cursor-pointer'
 									onMouseDown={() => {
+										// onClick o‘rniga
 										setCountry(c.name)
 										setIsDropdownOpen(false)
 									}}
@@ -298,7 +300,7 @@ const StepAccount: React.FC<StepAccountProps> = ({ onNext }) => {
 				the processing of your personal data.
 			</p>
 
-			{/* Submit button */}
+			{/* Submit */}
 			<button
 				type='submit'
 				disabled={!isFormValid || step1Mutation.isPending}
