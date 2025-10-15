@@ -1,11 +1,14 @@
+"use client";
+
+import { Suspense } from "react";
 import MessagesPage from "@/features/protected/hr/messages/components/MessagesPage";
 
-const page = () => {
+const Page = () => {
   return (
-    <div>
+    <Suspense fallback={<div>Loading messages...</div>}>
       <MessagesPage />
-    </div>
+    </Suspense>
   );
 };
 
-export default page;
+export default Page;

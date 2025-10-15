@@ -26,7 +26,8 @@ const ViewAssessment = () => {
   const [assesment, setAssesment] = useState<any>(null);
   const [talents, setTalents] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const assesmentId = searchParams.get("assesmentId"); // bu yerda 53 chiqadi
+  const assesmentId = searchParams.get("assesmentId"); 
+  const assesmentId2 = Number(assesmentId)
   const jobAssesmentGet = async () => {
     try {
       setLoading(true);
@@ -41,7 +42,7 @@ const ViewAssessment = () => {
 
   const talent = async () => {
     try {
-      const response = await jobAssesmentTalents(assesmentId);
+      const response = await jobAssesmentTalents(assesmentId2);
       setTalents(response?.data);
     } catch (error) {
       console.error("Error fetching job details:", error);
