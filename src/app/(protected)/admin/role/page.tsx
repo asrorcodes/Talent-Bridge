@@ -1,5 +1,11 @@
-const Role = () => {
-	return <div>Role</div>
-}
+import AdminRole from "@/features/protected/admin/role/components/AdminRole";
 
-export default Role
+const Role = () => {
+  return (
+    <>
+      <AdminRole />
+    </>
+  );
+};
+
+export default Role;

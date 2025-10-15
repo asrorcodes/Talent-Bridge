@@ -26,7 +26,8 @@ const ViewAssessment = () => {
   const [assesment, setAssesment] = useState<any>(null);
   const [talents, setTalents] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const assesmentId = searchParams.get("assesmentId"); // bu yerda 53 chiqadi
+  const assesmentId = searchParams.get("assesmentId"); 
+  const assesmentId2 = Number(assesmentId)
   const jobAssesmentGet = async () => {
     try {
       setLoading(true);
@@ -41,7 +42,7 @@ const ViewAssessment = () => {
 
   const talent = async () => {
     try {
-      const response = await jobAssesmentTalents(jobDetailId);
+      const response = await jobAssesmentTalents(assesmentId2);
       setTalents(response?.data);
     } catch (error) {
       console.error("Error fetching job details:", error);
@@ -194,7 +195,14 @@ const ViewAssessment = () => {
                 </Card>
               </div>
               <div className="flex justify-end gap-4 mt-10">
-                <button className="py-2 px-5 bg-gray-200 hover:bg-gray-300 transition rounded-lg text-gray-700 font-medium">
+                <button
+                  onClick={() =>
+                    router.push(
+                      `/hr/massage?userId=${t?.userId}`
+                    )
+                  }
+                  className="py-2 px-5 bg-gray-200 hover:bg-gray-300 transition rounded-lg text-gray-700 font-medium"
+                >
                   Request Interview
                 </button>
                 <button

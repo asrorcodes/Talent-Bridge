@@ -19,6 +19,8 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import Statistic from "./statistic/Statistic";
 import { useLogout } from "../login/hooks/useLogout";
+import NotificationPanel from "../../talent/layout/components/NotificationPanel";
+import { useNotifications } from "../../talent/layout/hooks/useNotifications";
 
 const Navbar: React.FC = () => {
   const [openMenu, setOpenMenu] = useState<"status" | "profile" | null>(null);
@@ -26,6 +28,9 @@ const Navbar: React.FC = () => {
   const pathname = usePathname();
   const logout = useLogout();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const { notifications, count, markAsRead, markAllAsRead, isLoading } =
+    useNotifications(0, 10);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -53,9 +58,23 @@ const Navbar: React.FC = () => {
         </Link>
 
         <div ref={dropdownRef} className="flex items-center gap-4 relative">
-          {/* Notifications */}
-          <span className="bg-[#1C7229] p-3 rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition">
-            <Image src={notificationBadge} alt="notification" />
+          {/* Notifications Button */}
+          <span
+            onClick={() => setOpen(true)}
+            className="bg-[#1C7229] p-2 sm:p-3 rounded-[10px] sm:rounded-[12px] cursor-pointer hover:bg-[#1a5e26] transition relative"
+          >
+            <Image
+              src={notificationBadge}
+              alt="notification"
+              width={20}
+              height={20}
+              className="w-5 h-5"
+            />
+            {count > 0 && (
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-green-500 text-white text-[10px] flex items-center justify-center">
+                {count}
+              </span>
+            )}
           </span>
 
           {/* Heart */}
@@ -173,6 +192,26 @@ const Navbar: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* Notification Panel */}
+          <NotificationPanel
+            open={open}
+            onClose={() => setOpen(false)}
+            onMarkAllRead={() => markAllAsRead()}
+            onToggleRead={(id) => markAsRead(id)}
+            notifications={
+              isLoading
+                ? []
+                : notifications.map((n) => ({
+                    id: n.id,
+                    title: n.title,
+                    message: n.content,
+                    date: new Date(n.createdAt).toLocaleString(),
+                    type: n.isRead ? "success" : "warning",
+                    isRead: n.isRead,
+                  }))
+            }
+          />
         </div>
       </div>
 
