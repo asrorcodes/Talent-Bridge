@@ -41,7 +41,7 @@ const ViewAssessment = () => {
 
   const talent = async () => {
     try {
-      const response = await jobAssesmentTalents(jobDetailId);
+      const response = await jobAssesmentTalents(assesmentId);
       setTalents(response?.data);
     } catch (error) {
       console.error("Error fetching job details:", error);
@@ -194,7 +194,14 @@ const ViewAssessment = () => {
                 </Card>
               </div>
               <div className="flex justify-end gap-4 mt-10">
-                <button className="py-2 px-5 bg-gray-200 hover:bg-gray-300 transition rounded-lg text-gray-700 font-medium">
+                <button
+                  onClick={() =>
+                    router.push(
+                      `/hr/massage?userId=${t?.userId}`
+                    )
+                  }
+                  className="py-2 px-5 bg-gray-200 hover:bg-gray-300 transition rounded-lg text-gray-700 font-medium"
+                >
                   Request Interview
                 </button>
                 <button

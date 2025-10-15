@@ -1,5 +1,11 @@
-const Hr = () => {
-	return <div>Hr</div>
-}
+import HrPage from "@/features/protected/admin/hr/components/HrPage";
 
-export default Hr
+const Hr = () => {
+  return (
+    <>
+      <HrPage />
+    </>
+  );
+};
+
+export default Hr;
