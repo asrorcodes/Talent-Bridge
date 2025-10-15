@@ -1,4 +1,3 @@
-// QuestionsPage.tsx
 'use client'
 import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -30,30 +29,8 @@ import {
 } from '../hooks/useQuestions'
 import { QuestionFormData } from '../types/question'
 import { TestQuestion, Role } from '../api/questionsApi'
-
-// Mock roles
-const MOCK_ROLES: Role[] = [
-	{
-		id: 1,
-		name: 'Frontend Developer',
-		description: 'Develops client-side applications',
-	},
-	{
-		id: 2,
-		name: 'Backend Developer',
-		description: 'Develops server-side applications and APIs',
-	},
-	{
-		id: 3,
-		name: 'Project Manager',
-		description: 'Manages projects and teams',
-	},
-	{
-		id: 4,
-		name: 'QA Engineer',
-		description: 'Ensures software quality',
-	},
-]
+import { RiFileExcel2Fill } from 'react-icons/ri'
+import { usePublicRoles } from '@/hooks/publicHooks/usePublicRoles'
 
 const QuestionsPage: React.FC = () => {
 	const [filters, setFilters] = useState({
@@ -75,7 +52,13 @@ const QuestionsPage: React.FC = () => {
 	const [mode, setMode] = useState<'add' | 'edit'>('add')
 	const [showMobileFilters, setShowMobileFilters] = useState(false)
 
+	// Role search uchun state
+	const [roleSearch, setRoleSearch] = useState('')
+	const [showRoleList, setShowRoleList] = useState(false)
+	const [highlightedIndex, setHighlightedIndex] = useState(0)
+
 	const { data, isLoading } = useQuestions(filters)
+	const { data: roles = [] } = usePublicRoles(roleSearch)
 	const createMutation = useCreateQuestion()
 	const updateMutation = useUpdateQuestion()
 	const deleteMutation = useDeleteQuestion()
@@ -170,29 +153,71 @@ const QuestionsPage: React.FC = () => {
 					</div>
 
 					<div className='w-full grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-1 gap-3'>
-						{/* Role Filter */}
-						<Select
-							value={filters.roleId ? filters.roleId.toString() : 'all'}
-							onValueChange={value =>
-								setFilters({
-									...filters,
-									roleId: value === 'all' ? undefined : parseInt(value),
-									page: 0,
-								})
-							}
-						>
-							<SelectTrigger className='h-11 px-4 bg-white rounded-xl shadow-sm border-slate-200 w-full'>
-								<SelectValue placeholder='Role' />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value='all'>All Roles</SelectItem>
-								{MOCK_ROLES.map(role => (
-									<SelectItem key={role.id} value={role.id.toString()}>
-										{role.name}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
+						{/* Role Filter - Endi search qilish mumkin */}
+						<div className='relative'>
+							<Input
+								placeholder='Search roles...'
+								value={roleSearch}
+								onChange={e => {
+									setRoleSearch(e.target.value)
+									setShowRoleList(true)
+									setHighlightedIndex(0)
+								}}
+								onFocus={() => setShowRoleList(true)}
+								onBlur={() => setTimeout(() => setShowRoleList(false), 200)}
+								className='h-11 px-4 bg-white rounded-xl shadow-sm border-slate-200 w-full'
+							/>
+
+							{/* Role search results */}
+							{showRoleList && roleSearch && (
+								<div className='absolute z-10 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border bg-white shadow'>
+									{roles.length > 0 ? (
+										roles.map((role, index) => {
+											const isHighlighted = index === highlightedIndex
+											return (
+												<div
+													key={role.id}
+													className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
+														isHighlighted ? 'bg-gray-200' : ''
+													}`}
+													onMouseEnter={() => setHighlightedIndex(index)}
+													onClick={() => {
+														setFilters({
+															...filters,
+															roleId: role.id,
+															page: 0,
+														})
+														setRoleSearch(role.name)
+														setShowRoleList(false)
+													}}
+												>
+													{role.name}
+												</div>
+											)
+										})
+									) : (
+										<div className='px-4 py-2 text-gray-500'>
+											No roles found
+										</div>
+									)}
+								</div>
+							)}
+
+							{/* Selected role display */}
+							{filters.roleId && (
+								<div className='flex flex-wrap gap-2 mt-2'>
+									<span
+										className='px-3 py-1 text-sm bg-[#F4F6FC] text-[#697696] rounded-full cursor-pointer'
+										onClick={() => {
+											setFilters({ ...filters, roleId: undefined })
+											setRoleSearch('')
+										}}
+									>
+										{roles.find(r => r.id === filters.roleId)?.name} ✕
+									</span>
+								</div>
+							)}
+						</div>
 
 						{/* Difficulty Filter */}
 						<Select
@@ -218,7 +243,7 @@ const QuestionsPage: React.FC = () => {
 							size='icon'
 							className='h-11 w-11 p-3 bg-white rounded-xl shadow-sm border-slate-200 hidden lg:flex'
 						>
-							<Filter className='h-5 w-5' />
+							<RiFileExcel2Fill className='text-green-700' />
 						</Button>
 
 						{/* Desktop Add Question Button */}
@@ -236,7 +261,7 @@ const QuestionsPage: React.FC = () => {
 			</div>
 
 			{/* Table Container with Horizontal Scroll */}
-			<div className='self-stretch bg-white rounded-2xl border border-slate-200 overflow-hidden '>
+			<div className='self-stretch bg-white rounded-2xl border border-slate-200 overflow-hidden'>
 				<QuestionsTable
 					questions={questions}
 					onEdit={handleEditQuestion}
@@ -336,7 +361,7 @@ const QuestionsPage: React.FC = () => {
 						: undefined
 				}
 				isLoading={createMutation.isPending || updateMutation.isPending}
-				roles={MOCK_ROLES}
+				roles={roles.map(r => ({ ...r, description: r.description ?? '' }))}
 				mode={mode}
 			/>
 
