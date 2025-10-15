@@ -21,7 +21,7 @@ const menuItems = [
 	{ name: 'Talents', icon: Users, href: '/admin/talents' },
 	{ name: 'HR', icon: Briefcase, href: '/admin/hr' },
 	{ name: 'Company', icon: Building2, href: '/admin/company' },
-	{ name: 'Assessments', icon: ClipboardList, href: '/admin/assessments' },
+	{ name: 'Questions', icon: ClipboardList, href: '/admin/questions' },
 	{ name: 'Discover', icon: Compass, href: '/admin/discover' },
 	{ name: 'Plan', icon: Shield, href: '/admin/plan' },
 	{ name: 'Role', icon: Medal, href: '/admin/role' },

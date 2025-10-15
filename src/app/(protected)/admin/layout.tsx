@@ -58,7 +58,9 @@ export default function AdminLayout({
 			<AdminSidebar />
 			<div className='flex flex-1 flex-col overflow-hidden'>
 				<AdminNavbar />
-				<main className='flex-1 overflow-y-auto p-6 bg-white'>{children}</main>
+				<main className='flex-1 overflow-y-auto p-6 bg-[#F4F6FC]'>
+					{children}
+				</main>
 			</div>
 		</div>
 	)
